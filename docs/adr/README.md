@@ -20,3 +20,4 @@ File name: `NNNN-short-title.md`. Sections:
 | --- | --- | --- |
 | [0001](0001-qr-code-access-model.md) | How people who scan a QR code get access | Accepted |
 | [0002](0002-free-tier-services-only.md) | Free-tier services only | Accepted |
+| [0003](0003-database-and-database-library.md) | Database and database library | Accepted |
