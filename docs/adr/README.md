@@ -1,0 +1,22 @@
+# Architecture Decision Records
+
+Short records of the decisions that shape this project: what we chose, why,
+and what we gave up. Each ADR is written once. When a decision changes, a new
+ADR supersedes the old one.
+
+## Format
+
+File name: `NNNN-short-title.md`. Sections:
+
+- **Status**: Proposed, Accepted, or Superseded by NNNN
+- **Context**: the problem and the forces at play
+- **Decision**: what we will do
+- **Alternatives considered**: what else we looked at, and why not
+- **Consequences**: what gets easier, what gets harder
+
+## Index
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-qr-code-access-model.md) | How people who scan a QR code get access | Accepted |
+| [0002](0002-free-tier-services-only.md) | Free-tier services only | Accepted |

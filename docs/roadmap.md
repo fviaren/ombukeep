@@ -1,0 +1,100 @@
+# Roadmap
+
+The plan in small milestones. Each one leaves the app working, gets its own
+branch and pull request, and ends with something you can try in the browser.
+
+## Milestones
+
+### M0. Decisions (documents only)
+
+- ADRs for free-tier services and hosting, database and database library,
+  login, photo storage and processing, video, and styling.
+- **Done when** each choice has a short, accepted "why".
+
+### M1. Project skeleton
+
+- Next.js app with strict TypeScript, formatting and linting.
+- Design tokens: colours, spacing, type, light and dark mode.
+- Vitest, Playwright with axe, and checks that run on every pull request.
+- First deploy to Vercel, with preview deployments for pull requests.
+- First version of the README.
+- **Done when** a plain page is live and every check passes.
+
+### M2. Owner accounts
+
+- Database and first tables: users, albums, pages.
+- Sign up, sign in, sign out, email verification, password reset.
+- Demo account with fictional sample content.
+- **Done when** you can create an account and land on an empty "My albums"
+  screen.
+
+### M3. Albums and pages (text only)
+
+- Albums: title, optional description, optional cover. No album types.
+- Pages: one kind of page with a title, a description and an optional date.
+  The kind of date (exact day, month, season, year) is decided here.
+- Create, edit, reorder and delete, fully usable by keyboard.
+- **Done when** you can build a whole album's structure.
+
+### M4. Short links and QR codes
+
+- A permanent `/p/<code>` link for every page (ADR 0001).
+- QR code per page, and a printable sticker sheet per album.
+- **Done when** you can print a sheet, scan a sticker with a phone and reach
+  the right page.
+
+### M5. Viewer access
+
+- Album password and the "This album is private" screen.
+- Remembered devices, limits on password guesses, "log everyone out".
+- **Done when** a phone without access sees nothing, a phone with the
+  password sees the page, and tests prove both.
+
+### M6. Photos
+
+- Choose photos, read the capture date, strip location data and resize in the
+  browser, then upload straight to storage.
+- Optional date per photo, prefilled from the photo when available.
+- Thumbnails, an accessible gallery and full-screen viewer, alt text.
+- **Done when** photos show only to allowed viewers, and a test confirms no
+  location data is stored.
+
+### M7. Videos
+
+- Convert in the browser, upload to storage, with progress and a fallback for
+  browsers that can't convert.
+- Signed playback in an accessible player.
+- **Done when** a video uploaded from a phone plays for an allowed viewer,
+  and only for them.
+
+### M8. Polish and showcase
+
+- Landing page, demo content, full README with screenshots and architecture
+  notes.
+- Manual accessibility pass, privacy review, album export.
+- Name ideas.
+- **Done when** it's ready to link from the portfolio.
+
+### M9. Invite links
+
+- Personal links that can be revoked one at a time (ADR 0001).
+
+## Decisions for later
+
+- **Page dates (M3):** which precision to support, such as an exact day,
+  month, season ("Summer 1987") or year only.
+- **Photo and video dates (M6, M7):** read the date from the file's metadata
+  before it is stripped, prefill it, and let the owner edit it. Scanned
+  photos and photos forwarded through chat apps often carry a wrong date or
+  none, so the date must always be editable and optional.
+
+## Ideas after launch
+
+- **Ordering by date:** sort photos within a page, and pages within an album,
+  by their dates.
+- **Timeline view:** show an album or a page along a timeline.
+- **Audio memories:** audio files as media items, and recording a voice note
+  straight in the browser.
+- **Starter pages:** when creating an album, optionally pick a set of
+  suggested page titles (for example, a wedding: "Getting ready",
+  "Ceremony", "Party"). They are normal pages; no page types.
