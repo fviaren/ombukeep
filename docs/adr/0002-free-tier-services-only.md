@@ -23,13 +23,13 @@ Forces:
 
 1. **Services:**
 
-   | Need | Service | Why this one |
-   | --- | --- | --- |
-   | Hosting | Vercel (Hobby plan) | Free for personal, non-commercial projects; preview deployment per pull request |
-   | Database | Neon (free plan) | Plain Postgres; free plan is enough for text data |
-   | Photo and video files | Cloudflare R2 | 10 GB storage free per month, and no charge when files are viewed |
-   | Email | Resend (free plan) | Password reset and verification emails from our domain |
-   | Code and checks | GitHub | Free repositories and automated checks |
+   | Need                  | Service             | Why this one                                                                    |
+   | --------------------- | ------------------- | ------------------------------------------------------------------------------- |
+   | Hosting               | Vercel (Hobby plan) | Free for personal, non-commercial projects; preview deployment per pull request |
+   | Database              | Neon (free plan)    | Plain Postgres; free plan is enough for text data                               |
+   | Photo and video files | Cloudflare R2       | 10 GB storage free per month, and no charge when files are viewed               |
+   | Email                 | Resend (free plan)  | Password reset and verification emails from our domain                          |
+   | Code and checks       | GitHub              | Free repositories and automated checks                                          |
 
    Login runs inside our own app (to be chosen in a later ADR), so it needs no
    service.

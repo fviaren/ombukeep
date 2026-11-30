@@ -1,0 +1,64 @@
+@layer base {
+  html {
+    background-color: var(--color-surface);
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: var(--line-height-tight);
+  }
+
+  h1 {
+    font-size: var(--font-size-heading-1);
+    font-weight: var(--font-weight-thin);
+  }
+
+  h2 {
+    font-size: var(--font-size-heading-2);
+    font-weight: var(--font-weight-thin);
+  }
+
+  /* Too small for a thin weight to stay readable */
+  h3 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-s);
+  }
+
+  /* Elements focused by script (such as main after a skip link) shouldn't
+     show a ring the user didn't ask for */
+  [tabindex="-1"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+  }
+}

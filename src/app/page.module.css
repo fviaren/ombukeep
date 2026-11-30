@@ -1,0 +1,18 @@
+.hero {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: var(--measure);
+}
+
+.lead {
+  font-size: var(--font-size-lead);
+}
+
+.status {
+  justify-self: start;
+  padding: var(--space-2xs) var(--space-s);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-full);
+}

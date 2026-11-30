@@ -1,0 +1,18 @@
+/* Hidden off-screen until a keyboard user tabs to it */
+.skipLink {
+  position: absolute;
+  inset-block-start: var(--space-s);
+  inset-inline-start: var(--space-s);
+  z-index: 1;
+  padding: var(--space-2xs) var(--space-s);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-full);
+  transform: translateY(calc(-100% - 2 * var(--space-s)));
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.skipLink:focus-visible {
+  transform: none;
+}

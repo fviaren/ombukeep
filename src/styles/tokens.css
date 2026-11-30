@@ -1,0 +1,97 @@
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Spacing */
+    --space-3xs: 0.25rem;
+    --space-2xs: 0.5rem;
+    --space-xs: 0.75rem;
+    --space-s: 1rem;
+    --space-m: 1.5rem;
+    --space-l: 2rem;
+    --space-xl: 3rem;
+    --space-2xl: 4rem;
+    --space-3xl: 6rem;
+
+    /* Type. Thin weights are only for large sizes, where thin strokes stay
+       readable; everything people read is regular or heavier. */
+    --font-heading: var(--font-quicksand), ui-rounded, system-ui, sans-serif;
+    --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+    --font-size-small: 0.9375rem;
+    --font-size-body: 1.125rem;
+    --font-size-lead: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    --font-size-heading-3: 1.5rem;
+    --font-size-heading-2: clamp(2rem, 1.7rem + 1.5vw, 2.75rem);
+    --font-size-heading-1: clamp(2.5rem, 1.9rem + 3vw, 4.5rem);
+    --font-weight-thin: 300;
+    --font-weight-regular: 400;
+    --font-weight-strong: 600;
+    --line-height-tight: 1.15;
+    --line-height-body: 1.6;
+    --measure: 65ch;
+
+    /* Shape: rounded to match the type */
+    --radius-s: 0.5rem;
+    --radius-m: 1rem;
+    --radius-l: 1.5rem;
+    --radius-full: 999px;
+
+    /* Layout */
+    --page-max-inline-size: 72rem;
+    --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+
+    /* Focus */
+    --focus-ring-width: 3px;
+    --focus-ring-offset: 2px;
+
+    /* Motion */
+    --duration-fast: 150ms;
+    --duration-base: 250ms;
+    --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-base: 0ms;
+    }
+  }
+
+  /* Colour theme. Everything colour-related is grouped under one selector so
+     an album can swap the whole set with data-theme (see docs/roadmap.md,
+     "Album themes"). "paper" is the default theme. Every text pairing meets
+     WCAG AA in both light and dark mode. */
+  :root,
+  [data-theme="paper"] {
+    /* Primitives: only used inside this block */
+    --paper-50: #fbf7f2;
+    --paper-100: #f4ede4;
+    --paper-200: #e8dfd5;
+    --paper-500: #8f8076;
+    --paper-700: #6b5e55;
+    --paper-900: #2b2420;
+    --umber-50: #f3ece4;
+    --umber-300: #b8aa9d;
+    --umber-500: #8c7e72;
+    --umber-800: #3a322c;
+    --umber-900: #26211d;
+    --umber-950: #1c1815;
+    --terracotta-300: #ee9468;
+    --terracotta-600: #a84b25;
+    --red-300: #f4a39a;
+    --red-700: #b42318;
+
+    /* Semantic tokens: what components use */
+    --color-surface: light-dark(var(--paper-50), var(--umber-950));
+    --color-surface-raised: light-dark(#fff, var(--umber-900));
+    --color-surface-sunken: light-dark(var(--paper-100), #000);
+    --color-text: light-dark(var(--paper-900), var(--umber-50));
+    --color-text-muted: light-dark(var(--paper-700), var(--umber-300));
+    --color-border: light-dark(var(--paper-200), var(--umber-800));
+    --color-border-strong: light-dark(var(--paper-500), var(--umber-500));
+    --color-accent: light-dark(var(--terracotta-600), var(--terracotta-300));
+    --color-on-accent: light-dark(#fff, var(--umber-950));
+    --color-danger: light-dark(var(--red-700), var(--red-300));
+    --color-focus: var(--color-accent);
+  }
+}
