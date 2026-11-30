@@ -22,3 +22,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0002](0002-free-tier-services-only.md) | Free-tier services only | Accepted |
 | [0003](0003-database-and-database-library.md) | Database and database library | Accepted |
 | [0004](0004-owner-login.md) | Owner login | Accepted |
+| [0005](0005-photo-processing-storage-and-delivery.md) | Photo processing, storage and delivery | Accepted |
