@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment: never commit real settings or secrets
+.env*
+!.env.example
+
+# Vercel
+.vercel/
+
+# OS and editors
+.DS_Store
+Thumbs.db
