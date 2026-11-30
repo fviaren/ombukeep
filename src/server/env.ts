@@ -10,7 +10,8 @@ const developmentSecret = "development-only-secret-not-for-production-use";
 const envSchema = z
   .object({
     DATABASE_URL: z.url().optional(),
-    PGLITE_DATA_DIR: z.string().min(1).default(".pglite"),
+    // Inside node_modules so the dev server doesn't watch it for code changes
+    PGLITE_DATA_DIR: z.string().min(1).default("node_modules/.cache/scrapbook-pglite"),
     BETTER_AUTH_SECRET: z.string().min(32).default(developmentSecret),
     BETTER_AUTH_URL: z.url().optional(),
     RESEND_API_KEY: z.string().min(1).optional(),

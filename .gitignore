@@ -28,6 +28,5 @@ Thumbs.db
 .claude/settings.local.json
 
 # Local database (PGlite)
-.pglite/
-.pglite-e2e/
+.pglite*/
 .e2e-outbox/
