@@ -1,0 +1,17 @@
+export const site = {
+  name: "Scrapbook",
+  description: "A private digital scrapbook with a QR code for every page.",
+  home: {
+    heading: "The moments worth keeping",
+    lead: "Private albums for a baby's first year, a wedding, a trip, a pet or a whole life story.",
+    body: "Every page gets its own QR code to stick in your printed scrapbook. Family and friends scan it to see the photos and videos, and nobody else can.",
+    status: "Scrapbook is being built. Albums aren't available yet.",
+  },
+  notFound: {
+    heading: "We can't find this page",
+    body: "The link may be mistyped, or the page may have been removed.",
+  },
+  footer: {
+    note: "A portfolio project. Private by default.",
+  },
+} as const;

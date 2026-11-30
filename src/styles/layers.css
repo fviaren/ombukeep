@@ -1,0 +1,4 @@
+/* Declares the cascade order once. Later layers win over earlier ones, and
+   component CSS Modules are unlayered, so they always win over all of these
+   without specificity fights (ADR 0007). */
+@layer reset, tokens, base;
