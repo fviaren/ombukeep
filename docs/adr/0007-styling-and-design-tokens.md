@@ -35,8 +35,9 @@ Forces:
    - print styles
 
    The order is fixed with cascade layers (`@layer reset, tokens, base,
-   components`), so component styles always win over global ones without
+components`), so component styles always win over global ones without
    specificity fights.
+
 3. **Design tokens as CSS custom properties, in two levels:**
    - **Primitives:** the raw palette, the spacing scale, the type scale,
      radii and durations. They are only used inside the tokens file.

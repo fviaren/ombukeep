@@ -41,11 +41,12 @@ Forces:
    Re-encoding from pixels means none of the original metadata can survive,
    in any of the places formats hide it. The original file never leaves the
    device and is not kept.
+
 2. **Upload straight to R2 with signed links.** The flow:
    1. The browser asks our server to add a photo to a page.
    2. The server checks the owner's session, that they own the page, their
       storage quota and the file sizes (ADR 0002, ADR 0004). It then creates
-      a media item marked *pending*, and returns one upload link per size.
+      a media item marked _pending_, and returns one upload link per size.
       Each link is valid for about 10 minutes and is locked to one file
       location and content type.
    3. The browser uploads the files directly to R2, so the files never pass
@@ -54,9 +55,9 @@ Forces:
    5. The server verifies each file without decoding it. It reads only the
       first few kilobytes from R2 and checks that the file really is a JPEG,
       that its size and dimensions are within limits, and that it contains
-      no metadata block. Only then is the item marked *ready*. A file that
+      no metadata block. Only then is the item marked _ready_. A file that
       fails is deleted.
-   6. A daily job deletes *pending* items older than a day, along with their
+   6. A daily job deletes _pending_ items older than a day, along with their
       files.
 3. **Storage layout.** One private bucket, never public and with no public
    domain. Files are stored under random keys (`media/<random id>/large.jpg`).

@@ -54,13 +54,13 @@ Forces:
    - The original is never uploaded as-is.
 3. **Upload and verification,** the same flow as photos (ADR 0005):
    - **Before upload:** the server checks the session, page ownership,
-     quota, size and duration. It creates a *pending* media item and returns
+     quota, size and duration. It creates a _pending_ media item and returns
      short-lived signed upload links.
    - **Large files are uploaded in parts** (multipart upload), so a dropped
      mobile connection only retries one part, not the whole video.
    - **After upload:** the server reads the start of the file to confirm it
      is an MP4 within limits and contains no location or other metadata.
-     Only then is it marked *ready*.
+     Only then is it marked _ready_.
    - **Clean-up:** the same daily job removes pending items that were never
      finished.
 4. **Playback** uses the browser's own `<video>` player, with built-in
