@@ -4,8 +4,9 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. The project skeleton is in place (milestone
-> M1); albums, pages and uploads are next. See the [roadmap](docs/roadmap.md).
+> **Status:** early development. Owners can create an account, confirm their
+> email and sign in (milestone M2); creating albums and pages is next. See the
+> [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -48,6 +49,17 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 | Videos    | Converted in the browser, stored in Cloudflare R2   | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
 | Testing   | Vitest, Playwright with axe, in Chromium and WebKit | —                                                              |
 
+## Owner accounts
+
+- Email and password, with required email confirmation and password reset.
+- Passwords need 12 or more characters and are checked against known data
+  breaches; only a short, anonymous fragment of its hash leaves the server.
+- Repeated wrong passwords are slowed down, with limits stored in the database
+  so they work across serverless functions.
+- Sessions last 30 days while in use. The account page lists every device and
+  can sign out all the others.
+- Messages never reveal whether an email address has an account.
+
 ## Accessibility
 
 - Semantic HTML, full keyboard support, visible focus and a skip link.
@@ -66,7 +78,20 @@ npm ci
 npm run dev
 ```
 
-Then open <http://localhost:3000>.
+Then open <http://localhost:3000>. Nothing else is needed: no accounts, no
+settings, no internet connection
+([ADR 0008](docs/adr/0008-pglite-for-development-and-tests.md)).
+
+- **Database:** locally, the app runs on [PGlite](https://pglite.dev), a real
+  Postgres inside the Node.js process. Its data lives in
+  `node_modules/.cache/scrapbook-pglite`, so `npm ci` starts you fresh.
+  Migrations run automatically on start.
+- **Emails:** confirmation and password reset links are printed in the
+  terminal where the app runs.
+- **Demo account:** sign in as `demo@example.com` with the password
+  `try-the-scrapbook-demo` to see sample albums. All demo content is fictional.
+- **Settings:** `.env.example` lists every setting, with what it does. Copy it
+  to `.env.local` to change any of them.
 
 To run the browser tests, install the test browsers once:
 
@@ -74,20 +99,31 @@ To run the browser tests, install the test browsers once:
 npx playwright install chromium webkit
 ```
 
-No environment variables are needed yet. `.env.example` lists them as they
-arrive.
+Only one app server can use the local database at a time. Stop `npm run dev`
+before running `npm ci`.
+
+## Deploying
+
+The live site and pull-request previews run on Vercel with a Neon database.
+Neon is added through Vercel's marketplace, which sets `DATABASE_URL` and gives
+every preview its own copy of the database. Migrations run during the Vercel
+build (`npm run vercel-build`). Deployed sites also need `BETTER_AUTH_SECRET`
+and `RESEND_API_KEY`, and production needs `BETTER_AUTH_URL`; the app refuses
+to start without them.
 
 ## Commands
 
-| Command            | What it does                                        |
-| ------------------ | --------------------------------------------------- |
-| `npm run dev`      | Start the development server                        |
-| `npm run build`    | Build for production                                |
-| `npm start`        | Serve the production build                          |
-| `npm run check`    | Type check, lint code and CSS, and check formatting |
-| `npm test`         | Run unit tests                                      |
-| `npm run test:e2e` | Build, then run browser and accessibility tests     |
-| `npm run format`   | Format all files with Prettier                      |
+| Command               | What it does                                        |
+| --------------------- | --------------------------------------------------- |
+| `npm run dev`         | Start the development server                        |
+| `npm run build`       | Build for production                                |
+| `npm start`           | Serve the production build                          |
+| `npm run check`       | Type check, lint code and CSS, and check formatting |
+| `npm test`            | Run unit tests                                      |
+| `npm run test:e2e`    | Build, then run browser and accessibility tests     |
+| `npm run format`      | Format all files with Prettier                      |
+| `npm run db:generate` | Create a migration after changing the schema        |
+| `npm run db:migrate`  | Apply migrations to the database in `DATABASE_URL`  |
 
 Every pull request runs the checks, unit tests and browser tests on GitHub
 Actions.
@@ -98,13 +134,22 @@ Actions.
 docs/
   adr/            Architecture Decision Records
   roadmap.md      Milestones and ideas for later
+drizzle/          SQL migrations, generated from the schema
 e2e/              Browser and accessibility tests (Playwright)
 src/
   app/            Routes, layouts and their private components
   components/     Components shared across areas
-  content/        Site copy (landing and help text)
+  content/        Site copy and the fictional demo content
+  lib/            Code shared by the browser and the server
+  server/         Server-only code: database, login, emails, queries
   styles/         Reset, design tokens and base styles
+  test/           Helpers for unit tests
 ```
+
+Code in `src/server` imports `server-only`, so it can never end up in the
+browser. Queries for an owner's data need an `OwnerId`, which only a verified
+session can produce: forgetting the owner check is a type error, not a data
+leak.
 
 ## How this project is built
 
