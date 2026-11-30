@@ -23,3 +23,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0003](0003-database-and-database-library.md) | Database and database library | Accepted |
 | [0004](0004-owner-login.md) | Owner login | Accepted |
 | [0005](0005-photo-processing-storage-and-delivery.md) | Photo processing, storage and delivery | Accepted |
+| [0006](0006-video-conversion-storage-and-playback.md) | Video conversion, storage and playback | Accepted |
