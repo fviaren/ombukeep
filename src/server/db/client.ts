@@ -13,7 +13,10 @@ const createDatabase = () => {
   if (env.DATABASE_URL) {
     return { kind: "neon", db: drizzleNeon({ client: neon(env.DATABASE_URL), schema }) } as const;
   }
-  const client = new PGlite(path.resolve(env.PGLITE_DATA_DIR));
+  // The build runs several workers that never query the database, and
+  // PGlite allows one process per folder, so the build gets a throwaway one
+  const isBuilding = process.env.NEXT_PHASE === "phase-production-build";
+  const client = isBuilding ? new PGlite() : new PGlite(path.resolve(env.PGLITE_DATA_DIR));
   return { kind: "pglite", db: drizzlePglite({ client, schema }) } as const;
 };
 
