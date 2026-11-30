@@ -4,6 +4,11 @@ import { expect, test } from "@playwright/test";
 const pages = [
   { name: "home", path: "/", status: 200 },
   { name: "page not found", path: "/this-page-does-not-exist", status: 404 },
+  { name: "sign in", path: "/sign-in", status: 200 },
+  { name: "sign up", path: "/sign-up", status: 200 },
+  { name: "check your inbox", path: "/check-email", status: 200 },
+  { name: "forgot password", path: "/forgot-password", status: 200 },
+  { name: "reset password", path: "/reset-password", status: 200 },
 ] as const;
 
 const colorSchemes = ["light", "dark"] as const;
