@@ -1,0 +1,41 @@
+import "server-only";
+import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { neon } from "@neondatabase/serverless";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import { env } from "@/server/env";
+import * as schema from "./schema";
+
+// Neon when deployed, PGlite locally and in tests (ADR 0008)
+const createDatabase = () => {
+  if (env.DATABASE_URL) {
+    return { kind: "neon", db: drizzleNeon({ client: neon(env.DATABASE_URL), schema }) } as const;
+  }
+  const client = new PGlite(path.resolve(env.PGLITE_DATA_DIR));
+  return { kind: "pglite", db: drizzlePglite({ client, schema }) } as const;
+};
+
+type DatabaseConnection = ReturnType<typeof createDatabase>;
+
+// One connection per server process. Kept on globalThis because hot reloading
+// in development re-runs this module, and PGlite allows one owner per folder.
+const globalForDatabase = globalThis as typeof globalThis & {
+  databaseConnection?: DatabaseConnection;
+};
+
+const connection = (globalForDatabase.databaseConnection ??= createDatabase());
+
+export const db = connection.db;
+
+export type Database = typeof db;
+
+export const prepareDatabase = async () => {
+  // Neon is migrated during the Vercel build; PGlite on server start
+  if (connection.kind === "pglite") {
+    await migratePglite(connection.db, {
+      migrationsFolder: path.resolve(process.cwd(), "drizzle"),
+    });
+  }
+};
