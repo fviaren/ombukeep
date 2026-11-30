@@ -14,7 +14,11 @@ branch and pull request, and ends with something you can try in the browser.
 ### M1. Project skeleton
 
 - Next.js app with strict TypeScript, formatting and linting.
-- Design tokens: colours, spacing, type, light and dark mode.
+- Design tokens: colours, spacing, type, light and dark mode. First palette
+  "Paper and terracotta", with Quicksand for headings and Nunito for body
+  text. Thin weights only at large sizes.
+- Colour tokens are scoped so a whole set can be swapped for one album
+  (prepares album themes, see below).
 - Vitest, Playwright with axe, and checks that run on every pull request.
 - First deploy to Vercel, with preview deployments for pull requests.
 - First version of the README.
@@ -90,6 +94,11 @@ branch and pull request, and ends with something you can try in the browser.
 
 ## Ideas after launch
 
+- **Album themes:** the owner picks a theme for each album, which sets its
+  colours for viewers. The first themes are "Paper" (terracotta), "Sage"
+  and "Plum". Every theme defines light and dark colours and must pass the
+  same contrast tests. In the code it is an `AlbumTheme`; users see the word
+  "Theme".
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
 - **Timeline view:** show an album or a page along a timeline.
