@@ -4,8 +4,8 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Owners can create an account, confirm their
-> email and sign in (milestone M2); creating albums and pages is next. See the
+> **Status:** early development. Owners can create an account and build albums
+> of text pages (milestone M3); QR codes are next. See the
 > [roadmap](docs/roadmap.md).
 
 ## The idea
@@ -58,7 +58,23 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   so they work across serverless functions.
 - Sessions last 30 days while in use. The account page lists every device and
   can sign out all the others.
-- Messages never reveal whether an email address has an account.
+- Messages never reveal whether an email address has an account. Signing up
+  with a registered address shows the usual page and emails that address's
+  owner instead.
+- Password fields have a "Show password" button.
+
+## Albums and pages
+
+- Albums have a title and a description; pages add an optional date.
+- Dates are as precise as you know them: an exact day, a month, a season or
+  just a year. Seasons follow the southern hemisphere, so "Summer 1987" means
+  December to February. The database refuses half-written dates.
+- Pages are reordered with "Move up" and "Move down" buttons. The keyboard stays
+  on the button and screen readers hear the new position.
+- Deleting asks first, on its own page, and says exactly what will be lost.
+- Another owner's album returns the same 404 as one that doesn't exist.
+- Every change goes through a server action that checks the session and
+  validates input with Zod, so forms keep working on slow connections.
 
 ## Accessibility
 
