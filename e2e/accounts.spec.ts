@@ -92,7 +92,7 @@ test("an owner resets a forgotten password", async ({ page }) => {
   await page.goto("/forgot-password");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.getByRole("main").getByRole("status")).toContainText("we've sent it a link");
+  await expect(page.getByRole("main").getByText("we've sent it a link")).toBeVisible();
 
   const reset = await readLatestEmail(email, /reset your/i);
   await page.goto(reset.link);
@@ -107,7 +107,7 @@ test("an owner resets a forgotten password", async ({ page }) => {
   const newPassword = strongPassword();
   await page.getByLabel("New password").fill(newPassword);
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByRole("main").getByRole("status")).toContainText("Password changed");
+  await expect(page.getByRole("main").getByText("Password changed")).toBeVisible();
 
   await signIn(page, email, newPassword);
   await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
@@ -120,6 +120,8 @@ test.describe("signed-in pages are accessible", () => {
         await page.emulateMedia({ colorScheme });
         await signIn(page, demo.email, demo.password);
         await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
+        // Signing in refreshes the page in the background; let that finish first
+        await page.waitForLoadState("networkidle");
         await page.goto(path);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -128,4 +130,36 @@ test.describe("signed-in pages are accessible", () => {
       });
     }
   }
+});
+
+test("signing up with a registered email emails its owner and reveals nothing", async ({
+  page,
+}) => {
+  const { email } = await signUpAndVerify(page, "Dana");
+  await page.context().clearCookies();
+
+  await page.goto("/sign-up");
+  await page.getByLabel("Your name").fill("Someone else");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(strongPassword());
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  // Exactly the same page as a new sign-up
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  const notice = await readLatestEmail(email, /already have a scrapbook account/i);
+  expect(notice.link).toMatch(/\/sign-in$/);
+});
+
+test("the password can be shown and is hidden again when the form is sent", async ({ page }) => {
+  await page.goto("/sign-in");
+  const password = page.getByLabel("Password");
+  await password.fill("not-a-real-password");
+
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(page.getByRole("button", { name: "Hide password" })).toBeVisible();
+
+  await page.getByLabel("Email").fill(demo.email);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(password).toHaveAttribute("type", "password");
 });

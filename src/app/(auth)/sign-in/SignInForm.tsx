@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
+import { PasswordField } from "@/components/PasswordField/PasswordField";
 import { TextField } from "@/components/TextField/TextField";
 import { authClient } from "@/lib/auth-client";
 import type { FormState } from "../auth-errors";
@@ -41,13 +42,7 @@ export const SignInForm = ({ notice }: SignInFormProps) => {
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {state.status === "idle" && notice && <FormMessage tone="success">{notice}</FormMessage>}
       <TextField label="Email" name="email" type="email" autoComplete="email" required />
-      <TextField
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-      />
+      <PasswordField label="Password" name="password" autoComplete="current-password" required />
       <Button type="submit" isBusy={state.status === "submitting"}>
         Sign in
       </Button>

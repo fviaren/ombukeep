@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
+import { PasswordField } from "@/components/PasswordField/PasswordField";
 import { TextField } from "@/components/TextField/TextField";
 import { authClient } from "@/lib/auth-client";
 import type { FormState } from "../auth-errors";
@@ -42,11 +43,10 @@ export const SignUpForm = () => {
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <TextField label="Your name" name="name" autoComplete="name" required maxLength={80} />
       <TextField label="Email" name="email" type="email" autoComplete="email" required />
-      <TextField
+      <PasswordField
         label="Password"
         hint="At least 12 characters. A few random words work well."
         name="password"
-        type="password"
         autoComplete="new-password"
         required
         minLength={12}

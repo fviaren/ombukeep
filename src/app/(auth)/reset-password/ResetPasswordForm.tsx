@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
-import { TextField } from "@/components/TextField/TextField";
+import { PasswordField } from "@/components/PasswordField/PasswordField";
 import { authClient } from "@/lib/auth-client";
 import type { FormState } from "../auth-errors";
 import { describeAuthError } from "../auth-errors";
@@ -38,11 +38,10 @@ export const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      <TextField
+      <PasswordField
         label="New password"
         hint="At least 12 characters. You'll be signed out on all your devices."
         name="password"
-        type="password"
         autoComplete="new-password"
         required
         minLength={12}

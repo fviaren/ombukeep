@@ -27,6 +27,34 @@ export const verificationEmail = ({ to, name, link }: EmailContent): Email => {
   };
 };
 
+type ExistingAccountContent = { to: string; name: string; signInLink: string; resetLink: string };
+
+export const existingAccountEmail = ({
+  to,
+  name,
+  signInLink,
+  resetLink,
+}: ExistingAccountContent): Email => {
+  const paragraphs = [
+    `Hi ${name},`,
+    "Someone tried to create a Scrapbook account with this email address, but you already have one.",
+    "If it was you, sign in with your existing account. Forgot your password? You can choose a new one.",
+    "If it wasn't you, you can ignore this email. Nothing has changed.",
+  ];
+  return {
+    to,
+    link: signInLink,
+    subject: "You already have a Scrapbook account",
+    text: `${paragraphs.join("\n\n")}\n\nSign in: ${signInLink}\nReset your password: ${resetLink}`,
+    html: `
+<div style="font-family: sans-serif; font-size: 16px; line-height: 1.6; color: #2b2420; max-width: 32rem;">
+  ${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n  ")}
+  <p><a href="${escapeHtml(signInLink)}" style="color: #a84b25;">Sign in</a></p>
+  <p><a href="${escapeHtml(resetLink)}" style="color: #a84b25;">Reset your password</a></p>
+</div>`,
+  };
+};
+
 export const passwordResetEmail = ({ to, name, link }: EmailContent): Email => {
   const paragraphs = [
     `Hi ${name},`,
