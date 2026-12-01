@@ -4,8 +4,8 @@ import { demo } from "@/content/demo";
 import { createAlbum } from "@/server/albums/queries";
 import { auth } from "@/server/auth/auth";
 import { db } from "@/server/db/client";
-import { pages } from "@/server/db/schema";
 import { toOwnerIdFromVerifiedSession } from "@/server/owner";
+import { createPage } from "@/server/pages/queries";
 
 // Creates the fictional demo owner with sample albums, once. It skips the
 // sign-up flow (and its email), so the address doesn't need a real inbox.
@@ -27,14 +27,12 @@ export const ensureDemoAccount = async () => {
 
   const ownerId = toOwnerIdFromVerifiedSession(user.id);
   for (const album of demo.albums) {
-    const created = await createAlbum(db, ownerId, album);
-    await db.insert(pages).values(
-      album.pages.map((page, position) => ({
-        albumId: created.id,
-        position,
-        title: page.title,
-        description: page.description,
-      })),
-    );
+    const created = await createAlbum(db, ownerId, {
+      title: album.title,
+      description: album.description,
+    });
+    for (const page of album.pages) {
+      await createPage(db, ownerId, created.id, page);
+    }
   }
 };
