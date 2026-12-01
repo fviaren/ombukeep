@@ -11,6 +11,8 @@ export const describeAuthError = (error: AuthError) => {
       return "Confirm your email first. We've sent you a new link.";
     case "PASSWORD_COMPROMISED":
       return "This password has appeared in a data breach. Choose a different one.";
+    case "PASSWORD_UNCHANGED":
+      return "That's your current password. Choose a different one, or sign in with it.";
     case "PASSWORD_TOO_SHORT":
       return "Use at least 12 characters.";
     case "INVALID_TOKEN":

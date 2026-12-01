@@ -20,7 +20,8 @@ test("a new owner signs up, confirms their email and signs out", async ({ page }
 
   await page.getByRole("link", { name: "Account" }).click();
   await expect(page.getByText("(this device)")).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  // Sign out is always in the header
+  await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
 
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
@@ -85,7 +86,7 @@ test("repeated wrong passwords are slowed down", async ({ page }) => {
 });
 
 test("an owner resets a forgotten password", async ({ page }) => {
-  const { email } = await signUpAndVerify(page, "Cleo");
+  const { email, password } = await signUpAndVerify(page, "Cleo");
   await page.context().clearCookies();
 
   await page.goto("/forgot-password");
@@ -95,6 +96,14 @@ test("an owner resets a forgotten password", async ({ page }) => {
 
   const reset = await readLatestEmail(email, /reset your/i);
   await page.goto(reset.link);
+
+  // The current password is refused
+  await page.getByLabel("New password").fill(password);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "That's your current password",
+  );
+
   const newPassword = strongPassword();
   await page.getByLabel("New password").fill(newPassword);
   await page.getByRole("button", { name: "Save new password" }).click();

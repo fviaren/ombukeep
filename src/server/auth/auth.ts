@@ -8,6 +8,7 @@ import { accounts, rateLimits, sessions, users, verifications } from "@/server/d
 import { sendEmail } from "@/server/email/send-email";
 import { passwordResetEmail, verificationEmail } from "@/server/email/templates";
 import { env } from "@/server/env";
+import { rejectUnchangedPassword } from "./reject-unchanged-password";
 
 const oneHour = 60 * 60;
 const oneDay = 24 * oneHour;
@@ -17,15 +18,15 @@ const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
   .map((host) => `https://${host}`);
 
 // Links in emails point here. Production sets BETTER_AUTH_URL and previews use
-// their branch address. Locally it's left out, so it follows whichever port
-// the dev server got.
-const baseURL = env.BETTER_AUTH_URL ?? vercelOrigins.at(-1);
+// their branch address. Locally it follows whichever port the dev server got.
+const baseURL = env.BETTER_AUTH_URL ??
+  vercelOrigins.at(-1) ?? { allowedHosts: ["localhost:*"], protocol: "http" as const };
 
 // Owner login (ADR 0004)
 export const auth = betterAuth({
   appName: "Scrapbook",
   secret: env.BETTER_AUTH_SECRET,
-  ...(baseURL ? { baseURL } : {}),
+  baseURL,
   trustedOrigins: vercelOrigins,
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -80,5 +81,6 @@ export const auth = betterAuth({
       "/send-verification-email": { window: oneHour, max: 5 },
     },
   },
+  hooks: { before: rejectUnchangedPassword },
   plugins: [haveIBeenPwned(), nextCookies()],
 });
