@@ -1,4 +1,5 @@
 import "server-only";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { neon } from "@neondatabase/serverless";
@@ -15,9 +16,14 @@ const createDatabase = () => {
   }
   // The build runs several workers that never query the database, and
   // PGlite allows one process per folder, so the build gets a throwaway one
-  const isBuilding = process.env.NEXT_PHASE === "phase-production-build";
-  const client = isBuilding ? new PGlite() : new PGlite(path.resolve(env.PGLITE_DATA_DIR));
-  return { kind: "pglite", db: drizzlePglite({ client, schema }) } as const;
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return { kind: "pglite", db: drizzlePglite({ client: new PGlite(), schema }) } as const;
+  }
+  // PGlite creates only the last folder, and right after npm ci the parent
+  // folders don't exist yet
+  const dataDir = path.resolve(env.PGLITE_DATA_DIR);
+  mkdirSync(dataDir, { recursive: true });
+  return { kind: "pglite", db: drizzlePglite({ client: new PGlite(dataDir), schema }) } as const;
 };
 
 type DatabaseConnection = ReturnType<typeof createDatabase>;
