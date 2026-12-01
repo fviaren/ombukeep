@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { precisions, seasons } from "@/lib/partial-date";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -103,6 +104,7 @@ export const albums = pgTable(
   (table) => [
     index("albums_owner_id_idx").on(table.ownerId),
     check("albums_title_length", sql`char_length(${table.title}) between 1 and 120`),
+    check("albums_description_length", sql`char_length(${table.description}) <= 2000`),
   ],
 );
 
@@ -116,11 +118,28 @@ export const pages = pgTable(
     position: integer("position").notNull(),
     title: text("title").notNull(),
     description: text("description"),
+    // A PartialDate (src/lib/partial-date.ts) spread over columns
+    datePrecision: text("date_precision", { enum: precisions }),
+    dateYear: integer("date_year"),
+    dateMonth: integer("date_month"),
+    dateDay: integer("date_day"),
+    dateSeason: text("date_season", { enum: seasons }),
     ...timestamps,
   },
   (table) => [
     index("pages_album_id_position_idx").on(table.albumId, table.position),
     check("pages_title_length", sql`char_length(${table.title}) between 1 and 120`),
+    check("pages_description_length", sql`char_length(${table.description}) <= 2000`),
     check("pages_position_not_negative", sql`${table.position} >= 0`),
+    // Each precision fills exactly its own columns, so half-written dates
+    // can't be stored
+    check(
+      "pages_date_shape",
+      sql`(${table.datePrecision} is null and ${table.dateYear} is null and ${table.dateMonth} is null and ${table.dateDay} is null and ${table.dateSeason} is null)
+        or (${table.datePrecision} = 'day' and ${table.dateYear} is not null and ${table.dateMonth} between 1 and 12 and ${table.dateDay} between 1 and 31 and ${table.dateSeason} is null)
+        or (${table.datePrecision} = 'month' and ${table.dateYear} is not null and ${table.dateMonth} between 1 and 12 and ${table.dateDay} is null and ${table.dateSeason} is null)
+        or (${table.datePrecision} = 'season' and ${table.dateYear} is not null and ${table.dateSeason} is not null and ${table.dateMonth} is null and ${table.dateDay} is null)
+        or (${table.datePrecision} = 'year' and ${table.dateYear} is not null and ${table.dateMonth} is null and ${table.dateDay} is null and ${table.dateSeason} is null)`,
+    ),
   ],
 );
