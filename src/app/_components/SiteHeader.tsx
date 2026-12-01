@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/Container/Container";
+import { SignOutButton } from "@/components/SignOutButton/SignOutButton";
 import { site } from "@/content/site";
 import { getSession } from "@/server/auth/session";
 import styles from "./SiteHeader.module.css";
@@ -23,6 +24,9 @@ export const SiteHeader = async () => {
                   </li>
                   <li>
                     <Link href="/account">Account</Link>
+                  </li>
+                  <li>
+                    <SignOutButton />
                   </li>
                 </>
               ) : (
