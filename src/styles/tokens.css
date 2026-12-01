@@ -93,6 +93,7 @@
     --color-accent: light-dark(var(--terracotta-600), var(--terracotta-300));
     --color-on-accent: light-dark(#fff, var(--umber-950));
     --color-danger: light-dark(var(--red-700), var(--red-300));
+    --color-on-danger: light-dark(#fff, var(--umber-950));
     --color-focus: var(--color-accent);
   }
 }

@@ -87,6 +87,22 @@ export const formatPartialDate = (date: PartialDate) => {
   }
 };
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
+// For <time dateTime>: as precise as the date itself. A season has no
+// standard format, so it falls back to its year.
+export const toDateTimeAttribute = (date: PartialDate) => {
+  switch (date.precision) {
+    case "day":
+      return `${date.year}-${pad(date.month)}-${pad(date.day)}`;
+    case "month":
+      return `${date.year}-${pad(date.month)}`;
+    case "season":
+    case "year":
+      return String(date.year);
+  }
+};
+
 // The same date as database columns, and back (see the pages table)
 
 export type PartialDateColumns = {
@@ -130,6 +146,23 @@ const dateFieldsSchema = z.object({
   dateMonth: optionalNumber,
   dateSeason: z.string().trim().default(""),
   dateYear: optionalNumber,
+});
+
+export type DateFieldValues = {
+  datePrecision: Precision | "";
+  dateDay: string;
+  dateMonth: string;
+  dateSeason: string;
+  dateYear: string;
+};
+
+// Prefills the date fields when editing a page
+export const toDateFieldValues = (date: PartialDate | null): DateFieldValues => ({
+  datePrecision: date?.precision ?? "",
+  dateDay: date?.precision === "day" ? toDateTimeAttribute(date) : "",
+  dateMonth: date && "month" in date ? String(date.month) : "",
+  dateSeason: date?.precision === "season" ? date.season : "",
+  dateYear: date && date.precision !== "day" ? String(date.year) : "",
 });
 
 export type DateFieldsResult =

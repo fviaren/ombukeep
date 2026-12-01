@@ -62,6 +62,7 @@ const pairings = [
   ["--color-on-accent", "--color-accent", 4.5],
   ["--color-danger", "--color-surface", 4.5],
   ["--color-danger", "--color-surface-raised", 4.5],
+  ["--color-on-danger", "--color-danger", 4.5],
   ["--color-border-strong", "--color-surface", 3],
   ["--color-border-strong", "--color-surface-raised", 3],
   ["--color-focus", "--color-surface", 3],

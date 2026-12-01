@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState, useTransition } from "react";
+import { Button } from "@/components/Button/Button";
+import type { MoveDirection } from "@/server/pages/queries";
+import { movePageAction } from "../actions";
+import styles from "./page.module.css";
+
+type PageListItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  date: { label: string; dateTime: string } | null;
+};
+
+type PageListProps = Readonly<{ albumId: string; pages: readonly PageListItem[] }>;
+
+export const PageList = ({ albumId, pages }: PageListProps) => {
+  const [announcement, setAnnouncement] = useState("");
+
+  return (
+    <>
+      <ol className={styles.list}>
+        {pages.map((page, index) => (
+          <li className={styles.item} key={page.id}>
+            <div className={styles.itemText}>
+              <h3>{page.title}</h3>
+              {page.date && (
+                <p className={styles.date}>
+                  <time dateTime={page.date.dateTime}>{page.date.label}</time>
+                </p>
+              )}
+              {page.description && <p className={styles.excerpt}>{page.description}</p>}
+            </div>
+            <PageActions
+              albumId={albumId}
+              page={page}
+              isFirst={index === 0}
+              isLast={index === pages.length - 1}
+              onAnnounce={setAnnouncement}
+            />
+          </li>
+        ))}
+      </ol>
+      <p className="visuallyHidden" role="status">
+        {announcement}
+      </p>
+    </>
+  );
+};
+
+type PageActionsProps = Readonly<{
+  albumId: string;
+  page: PageListItem;
+  isFirst: boolean;
+  isLast: boolean;
+  onAnnounce: (message: string) => void;
+}>;
+
+const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActionsProps) => {
+  const [isPending, startTransition] = useTransition();
+  const upRef = useRef<HTMLButtonElement>(null);
+  const downRef = useRef<HTMLButtonElement>(null);
+
+  const handleMove = (direction: MoveDirection) => {
+    if (isPending) return;
+    const isAtEdge = direction === "up" ? isFirst : isLast;
+    if (isAtEdge) {
+      onAnnounce(`“${page.title}” is already ${direction === "up" ? "first" : "last"}.`);
+      return;
+    }
+    startTransition(async () => {
+      const { message } = await movePageAction(albumId, page.id, page.title, direction);
+      onAnnounce(message);
+      // The list re-orders around the button; keep the keyboard on it
+      (direction === "up" ? upRef : downRef).current?.focus();
+    });
+  };
+
+  return (
+    <div className={styles.itemActions}>
+      <Button
+        ref={upRef}
+        variant="secondary"
+        size="small"
+        isBusy={isPending}
+        aria-disabled={isFirst || undefined}
+        onClick={() => handleMove("up")}
+      >
+        Move up<span className="visuallyHidden"> “{page.title}”</span>
+      </Button>
+      <Button
+        ref={downRef}
+        variant="secondary"
+        size="small"
+        isBusy={isPending}
+        aria-disabled={isLast || undefined}
+        onClick={() => handleMove("down")}
+      >
+        Move down<span className="visuallyHidden"> “{page.title}”</span>
+      </Button>
+      <Link className={styles.itemLink} href={`/albums/${albumId}/pages/${page.id}/edit`}>
+        Edit<span className="visuallyHidden"> “{page.title}”</span>
+      </Link>
+      <Link className={styles.itemLink} href={`/albums/${albumId}/pages/${page.id}/delete`}>
+        Delete<span className="visuallyHidden"> “{page.title}”</span>
+      </Link>
+    </div>
+  );
+};
