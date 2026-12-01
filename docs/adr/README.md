@@ -25,3 +25,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0005](0005-photo-processing-storage-and-delivery.md) | Photo processing, storage and delivery   | Accepted |
 | [0006](0006-video-conversion-storage-and-playback.md) | Video conversion, storage and playback   | Accepted |
 | [0007](0007-styling-and-design-tokens.md)             | Styling and design tokens                | Accepted |
+| [0008](0008-pglite-for-development-and-tests.md)      | PGlite for local development and tests   | Accepted |
