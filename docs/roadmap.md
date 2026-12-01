@@ -44,7 +44,9 @@ branch and pull request, and ends with something you can try in the browser.
   - When someone signs up with an address that already has an account, email
     that address ("Someone tried to create an account with this email. If it
     was you, sign in or reset your password."). The form keeps showing the
-    same "Check your inbox" page, so it still reveals nothing.
+    same "Check your inbox" page, so it still reveals nothing. That page
+    always adds, for everyone: "Already have an account with this email?
+    We've sent you a link to sign in instead."
 - **Done when** you can build a whole album's structure.
 
 ### M4. Short links and QR codes
