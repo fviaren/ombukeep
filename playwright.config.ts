@@ -28,8 +28,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
     env: {
-      PGLITE_DATA_DIR: ".pglite-e2e",
-      EMAIL_OUTBOX_DIR: ".e2e-outbox",
+      PGLITE_DATA_DIR: "node_modules/.cache/scrapbook-pglite-e2e",
+      EMAIL_OUTBOX_DIR: "node_modules/.cache/scrapbook-e2e-outbox",
       BETTER_AUTH_URL: `http://localhost:${port}`,
       DEMO_ACCOUNT: "on",
       SIGNUP_MODE: "open",

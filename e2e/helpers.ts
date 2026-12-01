@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
-const outbox = path.resolve(".e2e-outbox");
+const outbox = path.resolve("node_modules/.cache/scrapbook-e2e-outbox");
 
 type OutboxEmail = { to: string; subject: string; link: string };
 
