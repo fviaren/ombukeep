@@ -48,11 +48,13 @@ export const DateFields = ({ defaultValues, error }: DateFieldsProps) => {
         <label className={fieldStyles.label} htmlFor={`${id}-precision`}>
           How exact is it?
         </label>
+        {/* Uncontrolled on purpose: when React resets the form after an
+            error, the browser restores defaultValue, which matches the state */}
         <select
           className={fieldStyles.input}
           id={`${id}-precision`}
           name="datePrecision"
-          value={precision}
+          defaultValue={defaultValues.datePrecision}
           onChange={(event) => setPrecision(event.target.value as Precision | "")}
         >
           {precisionOptions.map((option) => (
