@@ -1,0 +1,16 @@
+.message {
+  padding: var(--space-xs) var(--space-s);
+  background-color: var(--color-surface-sunken);
+  border-inline-start: 4px solid;
+  border-radius: var(--radius-s);
+}
+
+.error {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.success {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}

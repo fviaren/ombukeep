@@ -36,6 +36,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // PGlite ships WebAssembly files that must not be bundled
+  serverExternalPackages: ["@electric-sql/pglite"],
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

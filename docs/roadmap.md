@@ -38,12 +38,30 @@ branch and pull request, and ends with something you can try in the browser.
 - Pages: one kind of page with a title, a description and an optional date.
   The kind of date (exact day, month, season, year) is decided here.
 - Create, edit, reorder and delete, fully usable by keyboard.
+- Leftovers from M2 testing:
+  - A "Show password" button in password fields, with an accessible label,
+    keyboard support, and the field hidden again after the form is sent.
+  - When someone signs up with an address that already has an account, email
+    that address ("Someone tried to create an account with this email. If it
+    was you, sign in or reset your password."). The form keeps showing the
+    same "Check your inbox" page, so it still reveals nothing. That page
+    always adds, for everyone: "Already have an account with this email?
+    We've sent you a link to sign in instead."
 - **Done when** you can build a whole album's structure.
 
 ### M4. Short links and QR codes
 
 - A permanent `/p/<code>` link for every page (ADR 0001).
 - QR code per page, and a printable sticker sheet per album.
+- A text label printed under each QR code, so printed stickers can be told
+  apart:
+  - It defaults to the page title. The owner can change it per page, with a
+    character limit that keeps it readable at sticker size (around 40
+    characters, up to two lines; the exact limit is set when the sticker size
+    is designed).
+  - Optionally, the album name as a smaller second line, when there's room.
+  - The label is printed only. It's never part of the QR code or the short
+    link, which stay meaningless to anyone who sees them.
 - **Done when** you can print a sheet, scan a sticker with a phone and reach
   the right page.
 

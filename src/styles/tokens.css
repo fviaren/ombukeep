@@ -76,6 +76,7 @@
     --umber-800: #3a322c;
     --umber-900: #26211d;
     --umber-950: #1c1815;
+    --umber-975: #141110;
     --terracotta-300: #ee9468;
     --terracotta-600: #a84b25;
     --red-300: #f4a39a;
@@ -84,7 +85,7 @@
     /* Semantic tokens: what components use */
     --color-surface: light-dark(var(--paper-50), var(--umber-950));
     --color-surface-raised: light-dark(#fff, var(--umber-900));
-    --color-surface-sunken: light-dark(var(--paper-100), #000);
+    --color-surface-sunken: light-dark(var(--paper-100), var(--umber-975));
     --color-text: light-dark(var(--paper-900), var(--umber-50));
     --color-text-muted: light-dark(var(--paper-700), var(--umber-300));
     --color-border: light-dark(var(--paper-200), var(--umber-800));

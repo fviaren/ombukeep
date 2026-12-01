@@ -1,0 +1,131 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { demo } from "../src/content/demo";
+import {
+  readLatestEmail,
+  signIn,
+  signUpAndVerify,
+  strongPassword,
+  useOwnIpAddress,
+} from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await useOwnIpAddress(page);
+});
+
+test("a new owner signs up, confirms their email and signs out", async ({ page }) => {
+  await signUpAndVerify(page, "Ana");
+
+  await expect(page.getByRole("heading", { name: "Start your first album, Ana" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Account" }).click();
+  await expect(page.getByText("(this device)")).toBeVisible();
+  // Sign out is always in the header
+  await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
+
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("a password that appeared in a data breach is refused", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Your name").fill("Breach");
+  await page.getByLabel("Email").fill(`breach-${Date.now()}@example.com`);
+  await page.getByLabel("Password").fill("password1234");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("data breach");
+});
+
+test("an unverified owner can't sign in yet", async ({ page }) => {
+  const email = `unverified-${Date.now()}@example.com`;
+  const password = strongPassword();
+  await page.goto("/sign-up");
+  await page.getByLabel("Your name").fill("Unverified");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+
+  await signIn(page, email, password);
+
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Confirm your email first");
+});
+
+test.describe("signed-out visitors", () => {
+  for (const path of ["/albums", "/account"]) {
+    test(`are sent to sign in from ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/sign-in$/);
+    });
+  }
+});
+
+test("owners only see their own albums", async ({ page }) => {
+  await signIn(page, demo.email, demo.password);
+  const [firstAlbum] = demo.albums;
+  await expect(page.getByRole("heading", { name: firstAlbum.title })).toBeVisible();
+  await page.context().clearCookies();
+
+  await signUpAndVerify(page, "Ben");
+
+  await expect(page.getByRole("heading", { name: firstAlbum.title })).toHaveCount(0);
+});
+
+test("repeated wrong passwords are slowed down", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(demo.email);
+  await page.getByLabel("Password").fill("not-the-right-password");
+  const signInButton = page.getByRole("button", { name: "Sign in" });
+
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    await signInButton.click();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  }
+
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Too many attempts");
+});
+
+test("an owner resets a forgotten password", async ({ page }) => {
+  const { email, password } = await signUpAndVerify(page, "Cleo");
+  await page.context().clearCookies();
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("we've sent it a link");
+
+  const reset = await readLatestEmail(email, /reset your/i);
+  await page.goto(reset.link);
+
+  // The current password is refused
+  await page.getByLabel("New password").fill(password);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "That's your current password",
+  );
+
+  const newPassword = strongPassword();
+  await page.getByLabel("New password").fill(newPassword);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Password changed");
+
+  await signIn(page, email, newPassword);
+  await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
+});
+
+test.describe("signed-in pages are accessible", () => {
+  for (const path of ["/albums", "/account"]) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`${path} in ${colorScheme} mode`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await signIn(page, demo.email, demo.password);
+        await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
+        await page.goto(path);
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
+  }
+});
