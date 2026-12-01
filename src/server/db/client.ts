@@ -40,11 +40,31 @@ export const db = connection.db;
 
 export type Database = typeof db;
 
+// PGlite writes its files from inside this process. Stopping the server with
+// Ctrl+C in the middle of a write can damage them, so close it first.
+const closeOnExit = (client: PGlite) => {
+  const close = async () => {
+    await client.close().catch(() => undefined);
+    process.exit(0);
+  };
+  process.once("SIGINT", close);
+  process.once("SIGTERM", close);
+};
+
 export const prepareDatabase = async () => {
   // Neon is migrated during the Vercel build; PGlite on server start
-  if (connection.kind === "pglite") {
+  if (connection.kind !== "pglite") return;
+  try {
     await migratePglite(connection.db, {
       migrationsFolder: path.resolve(process.cwd(), "drizzle"),
     });
+  } catch (error) {
+    throw new Error(
+      `The local database in ${env.PGLITE_DATA_DIR} couldn't be opened. If it was damaged, ` +
+        "stop the server and delete that folder: a fresh one, with the demo account, is " +
+        "created on the next start. Only local test data is lost.",
+      { cause: error },
+    );
   }
+  closeOnExit(connection.db.$client);
 };
