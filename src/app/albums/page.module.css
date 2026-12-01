@@ -3,9 +3,18 @@
   gap: var(--space-l);
 }
 
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  align-items: center;
+  justify-content: space-between;
+}
+
 .empty {
   display: grid;
   gap: var(--space-s);
+  max-inline-size: var(--measure);
   padding: var(--space-l);
   background-color: var(--color-surface-sunken);
   border-radius: var(--radius-l);
@@ -25,19 +34,59 @@
 }
 
 .album {
+  position: relative;
   display: grid;
+  align-content: start;
   gap: var(--space-2xs);
   padding: var(--space-m);
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-l);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  &:has(.albumLink:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
 
   & h2 {
     font-size: var(--font-size-heading-3);
     font-weight: var(--font-weight-strong);
   }
+}
 
-  & p {
-    color: var(--color-text-muted);
+.albumLink {
+  color: var(--color-text);
+  text-decoration: none;
+
+  /* Stretches the link over the whole card */
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-l);
+    content: "";
   }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.count {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+}
+
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }

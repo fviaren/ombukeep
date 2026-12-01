@@ -5,6 +5,9 @@ const port = 3100;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Gentle on a laptop; GitHub runners use their default
+  workers: process.env.CI ? undefined : 2,
+  timeout: process.env.CI ? 30_000 : 60_000,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   // Sign-up hashes a password and checks it against known breaches, which
@@ -24,7 +27,9 @@ export default defineConfig({
   // PGlite database, with emails written to files (ADR 0008)
   webServer: {
     command: `node e2e/reset-test-data.mjs && npm run build && npm run start -- --port ${port}`,
-    port,
+    // A real page, not just an open port: the first request also sets up the
+    // database and the demo account
+    url: `http://localhost:${port}/sign-in`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
     env: {

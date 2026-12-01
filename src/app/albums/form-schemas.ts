@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { parseDateFields } from "@/lib/partial-date";
+
+export const titleMaxLength = 120;
+export const descriptionMaxLength = 2000;
+
+const title = (what: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `Give the ${what} a title.`)
+    .max(titleMaxLength, `Keep the title to ${titleMaxLength} characters.`);
+
+const description = z
+  .string()
+  .trim()
+  .max(descriptionMaxLength, `Keep the description to ${descriptionMaxLength} characters.`)
+  .transform((value) => value || null);
+
+export const albumFormSchema = z.object({ title: title("album"), description });
+
+const pageTextSchema = z.object({ title: title("page"), description });
+
+// Reads every form field as a string, so errors can send them back
+export const readFormValues = (formData: FormData) =>
+  Object.fromEntries(
+    [...formData.entries()]
+      .filter(([key]) => !key.startsWith("$"))
+      .map(([key, value]) => [key, typeof value === "string" ? value : ""]),
+  );
+
+const firstErrors = (error: z.ZodError) =>
+  Object.fromEntries(
+    Object.entries(z.flattenError(error).fieldErrors).map(([field, messages]) => [
+      field,
+      (messages as string[] | undefined)?.[0],
+    ]),
+  );
+
+export const parseAlbumForm = (values: Record<string, string>) => {
+  const parsed = albumFormSchema.safeParse(values);
+  return parsed.success
+    ? ({ success: true, data: parsed.data } as const)
+    : ({ success: false, fieldErrors: firstErrors(parsed.error) } as const);
+};
+
+export const parsePageForm = (values: Record<string, string>) => {
+  const text = pageTextSchema.safeParse(values);
+  const date = parseDateFields(values);
+  const fieldErrors = {
+    ...(text.success ? {} : firstErrors(text.error)),
+    ...(date.success ? {} : { date: date.message }),
+  };
+  if (!text.success || !date.success) return { success: false, fieldErrors } as const;
+  return { success: true, data: { ...text.data, date: date.date } } as const;
+};

@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { parseAlbumForm, parsePageForm } from "./form-schemas";
+
+describe("parseAlbumForm", () => {
+  it("trims text and turns an empty description into none", () => {
+    expect(parseAlbumForm({ title: "  Our trip  ", description: "   " })).toEqual({
+      success: true,
+      data: { title: "Our trip", description: null },
+    });
+  });
+
+  it("explains a missing title", () => {
+    expect(parseAlbumForm({ title: " ", description: "" })).toEqual({
+      success: false,
+      fieldErrors: { title: "Give the album a title." },
+    });
+  });
+
+  it("refuses a title over 120 characters", () => {
+    const result = parseAlbumForm({ title: "a".repeat(121), description: "" });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("parsePageForm", () => {
+  it("reads text and a partial date together", () => {
+    expect(
+      parsePageForm({
+        title: "First snow",
+        description: "Cold paws.",
+        datePrecision: "season",
+        dateSeason: "winter",
+        dateYear: "2026",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        title: "First snow",
+        description: "Cold paws.",
+        date: { precision: "season", year: 2026, season: "winter" },
+      },
+    });
+  });
+
+  it("reports title and date problems at the same time", () => {
+    const result = parsePageForm({
+      title: "",
+      description: "",
+      datePrecision: "year",
+      dateYear: "",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(Object.keys(result.fieldErrors).sort()).toEqual(["date", "title"]);
+    }
+  });
+});

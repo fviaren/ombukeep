@@ -1,15 +1,23 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import styles from "./Button.module.css";
+
+export type ButtonVariant = "primary" | "secondary" | "danger";
 
 type ButtonProps = Readonly<
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
-    variant?: "primary" | "secondary";
+    variant?: ButtonVariant;
+    size?: "regular" | "small";
     isBusy?: boolean;
+    ref?: Ref<HTMLButtonElement>;
   }
 >;
 
+export const buttonClassName = (variant: ButtonVariant, size: "regular" | "small" = "regular") =>
+  `${styles.button} ${styles[variant]} ${size === "small" ? styles.small : ""}`;
+
 export const Button = ({
   variant = "primary",
+  size = "regular",
   isBusy = false,
   type = "button",
   ...props
@@ -18,8 +26,8 @@ export const Button = ({
   <button
     {...props}
     type={type}
-    className={`${styles.button} ${styles[variant]}`}
-    aria-disabled={isBusy || undefined}
+    className={buttonClassName(variant, size)}
+    aria-disabled={isBusy || props["aria-disabled"] || undefined}
     data-busy={isBusy || undefined}
   />
 );

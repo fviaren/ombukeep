@@ -94,6 +94,9 @@ branch and pull request, and ends with something you can try in the browser.
 - Landing page, demo content, full README with screenshots and architecture
   notes.
 - Manual accessibility pass, privacy review, album export.
+- Delete confirmations open in a dialog (native `<dialog>`, focus starting on
+  "Keep it"). The Delete link keeps pointing to the confirmation page, which
+  stays the fallback without JavaScript.
 - Name ideas.
 - **Done when** it's ready to link from the portfolio.
 
@@ -103,8 +106,6 @@ branch and pull request, and ends with something you can try in the browser.
 
 ## Decisions for later
 
-- **Page dates (M3):** which precision to support, such as an exact day,
-  month, season ("Summer 1987") or year only.
 - **Photo and video dates (M6, M7):** read the date from the file's metadata
   before it is stripped, prefill it, and let the owner edit it. Scanned
   photos and photos forwarded through chat apps often carry a wrong date or
@@ -125,3 +126,6 @@ branch and pull request, and ends with something you can try in the browser.
 - **Starter pages:** when creating an album, optionally pick a set of
   suggested page titles (for example, a wedding: "Getting ready",
   "Ceremony", "Party"). They are normal pages; no page types.
+- **Drag and drop:** reorder pages, and later photos, by dragging with a mouse
+  or finger. The "Move up" and "Move down" buttons stay, as the keyboard,
+  screen reader and voice control option WCAG 2.2 asks for.

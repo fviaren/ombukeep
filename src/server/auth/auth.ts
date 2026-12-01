@@ -8,7 +8,7 @@ import { accounts, rateLimits, sessions, users, verifications } from "@/server/d
 import { sendEmail } from "@/server/email/send-email";
 import { passwordResetEmail, verificationEmail } from "@/server/email/templates";
 import { env } from "@/server/env";
-import { rejectUnchangedPassword } from "./reject-unchanged-password";
+import { beforeAuthRequest } from "./hooks";
 
 const oneHour = 60 * 60;
 const oneDay = 24 * oneHour;
@@ -81,6 +81,6 @@ export const auth = betterAuth({
       "/send-verification-email": { window: oneHour, max: 5 },
     },
   },
-  hooks: { before: rejectUnchangedPassword },
+  hooks: { before: beforeAuthRequest },
   plugins: [haveIBeenPwned(), nextCookies()],
 });
