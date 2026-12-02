@@ -90,8 +90,9 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 - QR codes are drawn on the server as SVG, with enough error correction to
   survive a scratched sticker.
 - A sticker sheet per album prints on A4 or US Letter, with regular or small
-  stickers, cut lines and a label under each code. Printing leaves out
-  everything else on the screen, and always prints on white.
+  stickers, cut lines and a label under each code. The screen shows each sheet
+  at real size, scaled down on phones. Printing leaves out everything else on
+  the screen, and always prints on white.
 
 ## Accessibility
 

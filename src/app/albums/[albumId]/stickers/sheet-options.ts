@@ -3,6 +3,14 @@ import { z } from "zod";
 export const papers = ["a4", "letter"] as const;
 export type Paper = (typeof papers)[number];
 
+export const paperSizes = {
+  a4: { widthCm: 21, heightCm: 29.7 },
+  letter: { widthCm: 21.59, heightCm: 27.94 },
+} as const satisfies Record<Paper, { widthCm: number; heightCm: number }>;
+
+// What every printer can reach
+export const paperMarginCm = 1;
+
 export const stickerSizes = ["regular", "small"] as const;
 export type StickerSize = (typeof stickerSizes)[number];
 

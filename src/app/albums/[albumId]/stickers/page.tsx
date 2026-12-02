@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Form from "next/form";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Button } from "@/components/Button/Button";
@@ -16,7 +17,14 @@ import { getSiteOrigin } from "@/server/site-origin";
 import styles from "./page.module.css";
 import { PrintButton } from "./PrintButton";
 import type { SearchParams } from "./sheet-options";
-import { parseSheetOptions, stickerLayouts, stickersPerSheet, toSheets } from "./sheet-options";
+import {
+  paperMarginCm,
+  paperSizes,
+  parseSheetOptions,
+  stickerLayouts,
+  stickersPerSheet,
+  toSheets,
+} from "./sheet-options";
 
 export const metadata: Metadata = { title: "Print QR stickers" };
 
@@ -56,12 +64,19 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
   });
   const sheets = toSheets(stickers, stickersPerSheet(options.size));
   const layout = stickerLayouts[options.size];
+  const paper = paperSizes[options.paper];
+  // Sizes in centimetres, without units: the CSS turns them into lengths
   const sheetStyle = {
+    "--paper-width": paper.widthCm,
+    "--paper-height": paper.heightCm,
+    "--paper-margin": paperMarginCm,
     "--columns": layout.columns,
-    "--sticker-width": `${layout.widthCm}cm`,
-    "--sticker-height": `${layout.heightCm}cm`,
-    "--qr-size": `${layout.qrCm}cm`,
+    "--rows": layout.rows,
+    "--sticker-width": layout.widthCm,
+    "--sticker-height": layout.heightCm,
+    "--qr-size": layout.qrCm,
   } as CSSProperties;
+  const slots = Array.from({ length: stickersPerSheet(options.size) }, (_, index) => index);
 
   return (
     <Container>
@@ -90,7 +105,13 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
           </p>
         ) : (
           <>
-            <form className={`${styles.options} ${styles.screenOnly}`} method="get">
+            {/* Updates the preview without losing the scroll position, and
+                still works as a plain form without JavaScript */}
+            <Form
+              className={`${styles.options} ${styles.screenOnly}`}
+              action={`/albums/${album.id}/stickers`}
+              scroll={false}
+            >
               <input type="hidden" name="pick" value="1" />
               <fieldset className={styles.fieldset}>
                 <legend>Paper</legend>
@@ -148,7 +169,7 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
                   Update preview
                 </Button>
               </div>
-            </form>
+            </Form>
 
             {stickers.length === 0 ? (
               <p className={styles.screenOnly}>Choose at least one page to print.</p>
@@ -173,22 +194,30 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
                       <h2 className={styles.screenOnly} id={`sheet-${index + 1}`}>
                         Sheet {index + 1} of {sheets.length}
                       </h2>
-                      <ul className={styles.grid}>
-                        {sheet.map((sticker) => (
-                          <li className={styles.sticker} key={sticker.id}>
-                            <div className={styles.qr}>
-                              <QrCode
-                                value={sticker.url}
-                                label={`QR code linking to ${sticker.url}`}
-                              />
-                            </div>
-                            <p className={styles.label}>{sticker.label}</p>
-                            {options.withAlbumTitle && (
-                              <p className={styles.albumTitle}>{album.title}</p>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className={styles.paper} data-paper={options.paper}>
+                        {/* Empty places on the sheet, shown on screen only */}
+                        <div className={styles.slots} aria-hidden="true">
+                          {slots.map((slot) => (
+                            <div className={styles.slot} key={slot} />
+                          ))}
+                        </div>
+                        <ul className={styles.grid}>
+                          {sheet.map((sticker) => (
+                            <li className={styles.sticker} key={sticker.id}>
+                              <div className={styles.qr}>
+                                <QrCode
+                                  value={sticker.url}
+                                  label={`QR code linking to ${sticker.url}`}
+                                />
+                              </div>
+                              <p className={styles.label}>{sticker.label}</p>
+                              {options.withAlbumTitle && (
+                                <p className={styles.albumTitle}>{album.title}</p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </section>
                   ))}
                 </div>

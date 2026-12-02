@@ -70,6 +70,8 @@ test("an owner prints a sheet of labelled stickers", async ({ page }) => {
 });
 
 test("a long album starts a new sheet when one is full", async ({ page }) => {
+  // Adding 13 pages through the form takes a while on a busy machine
+  test.slow();
   await signUpAndVerify(page, "Noor");
   await createAlbum(page, "Thirteen moments");
   for (let index = 1; index <= 13; index++) {
@@ -78,6 +80,40 @@ test("a long album starts a new sheet when one is full", async ({ page }) => {
   await page.getByRole("link", { name: "Print QR stickers" }).click();
   await expect(page.getByText("13 stickers on 2 sheets.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sheet 2 of 2" })).toBeVisible();
+});
+
+test("the preview shows each sheet as paper and keeps its place", async ({ page }) => {
+  await signIn(page, demo.email, demo.password);
+  await page.getByRole("link", { name: demo.albums[0].title }).click();
+  await page.getByRole("link", { name: "Print QR stickers" }).click();
+
+  // Real size where it fits: 21 × 29.7 cm at 96 pixels per inch
+  const paper = page.getByRole("region", { name: "Sheet 1 of 1" }).locator("[data-paper]");
+  const cm = 96 / 2.54;
+  const a4 = await paper.boundingBox();
+  expect(a4?.width).toBeCloseTo(21 * cm, 0);
+  expect(a4?.height).toBeCloseTo(29.7 * cm, 0);
+
+  // Updating the preview leaves the options where they were on screen
+  const update = page.getByRole("button", { name: "Update preview" });
+  await page.getByLabel(/US Letter/).check();
+  await update.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(0);
+  await update.click();
+  await expect(page).toHaveURL(/paper=letter/);
+  await expect(paper).toHaveAttribute("data-paper", "letter");
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  const letter = await paper.boundingBox();
+  expect(letter?.width).toBeCloseTo(21.59 * cm, 0);
+  expect(letter?.height).toBeCloseTo(27.94 * cm, 0);
+
+  // Scaled down to fit a phone, with the paper's proportions
+  await page.setViewportSize({ width: 375, height: 812 });
+  const small = await paper.boundingBox();
+  expect(small?.width).toBeLessThan(375);
+  expect((small?.height ?? 0) / (small?.width ?? 1)).toBeCloseTo(27.94 / 21.59, 2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
 test.describe("the sticker sheet is accessible", () => {

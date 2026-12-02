@@ -103,6 +103,8 @@ branch and pull request, and ends with something you can try in the browser.
 - Delete confirmations open in a dialog (native `<dialog>`, focus starting on
   "Keep it"). The Delete link keeps pointing to the confirmation page, which
   stays the fallback without JavaScript.
+- The page screen's QR code moves into a dialog, opened by a "QR code" button
+  next to "Edit page" and "Delete page".
 - Name ideas.
 - **Done when** it's ready to link from the portfolio.
 
