@@ -51,17 +51,23 @@ branch and pull request, and ends with something you can try in the browser.
 
 ### M4. Short links and QR codes
 
-- A permanent `/p/<code>` link for every page (ADR 0001).
-- QR code per page, and a printable sticker sheet per album.
+- A permanent `/p/<code>` link for every page (ADR 0001). Codes are created
+  the first time a page needs one, and are never reused.
+- A screen for each page, with its QR code.
+- QR code per page, and a printable sticker sheet per album: A4 or US Letter,
+  regular (12 per sheet) or small (30 per sheet) stickers, and a choice of
+  pages.
 - A text label printed under each QR code, so printed stickers can be told
   apart:
-  - It defaults to the page title. The owner can change it per page, with a
-    character limit that keeps it readable at sticker size (around 40
-    characters, up to two lines; the exact limit is set when the sticker size
-    is designed).
-  - Optionally, the album name as a smaller second line, when there's room.
+  - It defaults to the page title, shortened when it's too long. The owner
+    can set their own label per page, up to 40 characters.
+  - Optionally, the album title as a smaller second line.
   - The label is printed only. It's never part of the QR code or the short
     link, which stay meaningless to anyone who sees them.
+- Until M5, only the owner can open a page from its QR code. Everyone else
+  sees "This album is private".
+- **Before printing real stickers:** choose the domain and set it as
+  `BETTER_AUTH_URL` in production. Printed codes keep that address forever.
 - **Done when** you can print a sheet, scan a sticker with a phone and reach
   the right page.
 

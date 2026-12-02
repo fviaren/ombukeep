@@ -5,7 +5,7 @@ export const site = {
     heading: "The moments worth keeping",
     lead: "Private albums for a baby's first year, a wedding, a trip, a pet or a whole life story.",
     body: "Every page gets its own QR code to stick in your printed scrapbook. Family and friends scan it to see the photos and videos, and nobody else can.",
-    status: "Scrapbook is being built. Albums aren't available yet.",
+    status: "Scrapbook is being built. Albums, pages and QR stickers work; photos are next.",
   },
   notFound: {
     heading: "We can't find this page",
