@@ -2,29 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { demo } from "../src/content/demo";
-import { signIn, signUpAndVerify, useOwnIpAddress } from "./helpers";
+import { addPage, createAlbum, signIn, signUpAndVerify, useOwnIpAddress } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await useOwnIpAddress(page);
 });
-
-const createAlbum = async (page: Page, title: string, description = "") => {
-  await page.getByRole("link", { name: "New album" }).first().click();
-  await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Description (optional)").fill(description);
-  await page.getByRole("button", { name: "Create album" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-};
-
-type NewPage = { title: string; date?: (page: Page) => Promise<void> };
-
-const addPage = async (page: Page, { title, date }: NewPage) => {
-  await page.getByRole("link", { name: "Add page" }).click();
-  await page.getByLabel("Title").fill(title);
-  await date?.(page);
-  await page.getByRole("button", { name: "Add page" }).click();
-  await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
-};
 
 const pageTitlesInOrder = (page: Page) =>
   page.getByRole("main").getByRole("listitem").locator("h3");

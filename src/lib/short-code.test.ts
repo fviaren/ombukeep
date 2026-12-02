@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   generateShortCode,
+  parseShortLinkPath,
   shortCodeAlphabet,
   shortCodeLength,
   shortCodeSchema,
@@ -31,4 +32,12 @@ describe("short codes", () => {
       expect(shortCodeSchema.safeParse(value).success).toBe(false);
     },
   );
+
+  it("are the only return address accepted after signing in", () => {
+    expect(parseShortLinkPath("/p/BCDF2345")).toBe("/p/bcdf2345");
+    for (const value of ["https://evil.example/p/bcdf2345", "//evil.example", "/albums", "/p/.."]) {
+      expect(parseShortLinkPath(value)).toBeNull();
+    }
+    expect(parseShortLinkPath(undefined)).toBeNull();
+  });
 });

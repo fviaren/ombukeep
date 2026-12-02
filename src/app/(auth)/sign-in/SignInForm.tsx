@@ -12,9 +12,9 @@ import type { FormState } from "../auth-errors";
 import { describeAuthError } from "../auth-errors";
 import styles from "../form.module.css";
 
-type SignInFormProps = Readonly<{ notice?: string | undefined }>;
+type SignInFormProps = Readonly<{ notice?: string | undefined; returnTo: string }>;
 
-export const SignInForm = ({ notice }: SignInFormProps) => {
+export const SignInForm = ({ notice, returnTo }: SignInFormProps) => {
   const router = useRouter();
   const [state, setState] = useState<FormState>({ status: "idle" });
 
@@ -33,7 +33,7 @@ export const SignInForm = ({ notice }: SignInFormProps) => {
       setState({ status: "error", message: describeAuthError(error) });
       return;
     }
-    router.push("/albums");
+    router.push(returnTo);
     router.refresh();
   };
 

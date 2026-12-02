@@ -37,3 +37,11 @@ export const generateShortCode = (): ShortCode => {
 };
 
 export const shortLinkPath = (code: ShortCode) => `/p/${code}`;
+
+// Only a short link may be a return address after signing in, so a crafted
+// "next" can't send someone to another site
+export const parseShortLinkPath = (value: unknown) => {
+  if (typeof value !== "string" || !value.startsWith("/p/")) return null;
+  const code = shortCodeSchema.safeParse(value.slice("/p/".length));
+  return code.success ? shortLinkPath(code.data) : null;
+};

@@ -1,0 +1,9 @@
+.notice {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: var(--measure);
+
+  & h1 {
+    font-size: var(--font-size-heading-2);
+  }
+}

@@ -1,0 +1,65 @@
+.page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
+.date {
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.description {
+  max-inline-size: var(--measure);
+  font-size: var(--font-size-lead);
+  white-space: pre-line;
+}
+
+.sticker {
+  display: grid;
+  gap: var(--space-m);
+  justify-items: start;
+  max-inline-size: var(--measure);
+  padding: var(--space-m);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+.details {
+  display: grid;
+  gap: var(--space-xs);
+
+  & dt {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-muted);
+  }
+}
+
+/* Long addresses wrap instead of widening the page on phones */
+.link {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}

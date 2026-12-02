@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "@playwright/test";
@@ -64,4 +65,30 @@ export const signIn = async (page: Page, email: string, password: string) => {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
+};
+
+export const createAlbum = async (page: Page, title: string, description = "") => {
+  await page.getByRole("link", { name: "New album" }).first().click();
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Description (optional)").fill(description);
+  await page.getByRole("button", { name: "Create album" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+};
+
+export type NewPage = { title: string; date?: (page: Page) => Promise<void> };
+
+export const addPage = async (page: Page, { title, date }: NewPage) => {
+  await page.getByRole("link", { name: "Add page" }).click();
+  await page.getByLabel("Title").fill(title);
+  await date?.(page);
+  await page.getByRole("button", { name: "Add page" }).click();
+  await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
+};
+
+// The WCAG rules every screen is checked against
+export const expectNoAccessibilityViolations = async (page: Page) => {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
 };
