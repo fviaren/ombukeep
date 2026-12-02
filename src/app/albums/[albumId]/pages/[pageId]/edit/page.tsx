@@ -38,6 +38,7 @@ const EditPagePage = async ({ params }: EditPagePageProps) => {
           initialValues={{
             title: page.title,
             description: page.description ?? "",
+            stickerLabel: page.stickerLabel ?? "",
             ...toDateFieldValues(page.date),
           }}
           submitLabel="Save changes"

@@ -7,13 +7,18 @@ import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { TextArea } from "@/components/TextArea/TextArea";
 import { TextField } from "@/components/TextField/TextField";
 import type { DateFieldValues } from "@/lib/partial-date";
+import { stickerLabelMaxLength } from "@/lib/sticker-label";
 import { DateFields } from "./DateFields";
 import { descriptionMaxLength, titleMaxLength } from "./form-schemas";
 import type { FormState } from "./form-state";
 import { idleFormState } from "./form-state";
 import styles from "./forms.module.css";
 
-export type PageFormValues = { title: string; description: string } & DateFieldValues;
+export type PageFormValues = {
+  title: string;
+  description: string;
+  stickerLabel: string;
+} & DateFieldValues;
 
 type PageFormProps = Readonly<{
   action: (previous: FormState, formData: FormData) => Promise<FormState>;
@@ -32,12 +37,19 @@ export const PageForm = ({ action, initialValues, submitLabel, cancelHref }: Pag
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <TextField
         label="Title"
-        hint="Also printed under the page's QR code later."
         name="title"
         defaultValue={values.title}
         error={errors.title}
         required
         maxLength={titleMaxLength}
+      />
+      <TextField
+        label="Sticker label (optional)"
+        hint={`Printed under the page's QR code, up to ${stickerLabelMaxLength} characters. Leave it empty to use the title, shortened if needed.`}
+        name="stickerLabel"
+        defaultValue={values.stickerLabel}
+        error={errors.stickerLabel}
+        maxLength={stickerLabelMaxLength}
       />
       <TextArea
         label="Description (optional)"
