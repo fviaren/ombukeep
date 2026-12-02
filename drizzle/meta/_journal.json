@@ -15,6 +15,13 @@
       "when": 1796101721333,
       "tag": "0001_page_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796180618864,
+      "tag": "0002_short_links_and_sticker_labels",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseDateFields } from "@/lib/partial-date";
+import { stickerLabelMaxLength } from "@/lib/sticker-label";
 
 export const titleMaxLength = 120;
 export const descriptionMaxLength = 2000;
@@ -19,7 +20,14 @@ const description = z
 
 export const albumFormSchema = z.object({ title: title("album"), description });
 
-const pageTextSchema = z.object({ title: title("page"), description });
+const stickerLabel = z
+  .string()
+  .trim()
+  .max(stickerLabelMaxLength, `Keep the sticker label to ${stickerLabelMaxLength} characters.`)
+  .default("")
+  .transform((value) => value || null);
+
+const pageTextSchema = z.object({ title: title("page"), description, stickerLabel });
 
 // Reads every form field as a string, so errors can send them back
 export const readFormValues = (formData: FormData) =>

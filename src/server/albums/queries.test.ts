@@ -24,7 +24,12 @@ describe("album queries are scoped to their owner", () => {
 
   it("lists only the owner's albums, with page counts", async () => {
     const trip = await createAlbum(db, alice, { title: "Alice's trip", description: null });
-    await createPage(db, alice, trip.id, { title: "Day one", description: null, date: null });
+    await createPage(db, alice, trip.id, {
+      title: "Day one",
+      description: null,
+      date: null,
+      stickerLabel: null,
+    });
     await createAlbum(db, bob, { title: "Bob's wedding", description: null });
 
     const aliceAlbums = await listAlbums(db, alice);
