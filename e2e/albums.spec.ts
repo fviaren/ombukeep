@@ -119,7 +119,7 @@ test("another owner's album looks like it doesn't exist", async ({ page }) => {
   await signIn(page, demo.email, demo.password);
   await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
 
-  for (const path of ["", "/edit", "/delete", "/pages/new"]) {
+  for (const path of ["", "/edit", "/delete", "/pages/new", "/stickers"]) {
     const response = await page.goto(`${albumUrl}${path}`);
     expect(response?.status()).toBe(404);
     await expect(page.getByText("Private diary")).toHaveCount(0);

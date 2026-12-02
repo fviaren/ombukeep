@@ -1,0 +1,13 @@
+.qrCode {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.paper {
+  fill: var(--color-qr-paper);
+}
+
+.ink {
+  fill: var(--color-qr-ink);
+}

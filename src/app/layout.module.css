@@ -6,3 +6,9 @@
 .main {
   padding-block: var(--space-2xl);
 }
+
+@media print {
+  .main {
+    padding-block: 0;
+  }
+}

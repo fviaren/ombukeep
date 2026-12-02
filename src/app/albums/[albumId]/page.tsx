@@ -48,9 +48,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
         <section className={styles.pages} aria-labelledby="pages-heading">
           <h2 id="pages-heading">Pages</h2>
           {pages.length === 0 ? (
-            <p>
-              No pages yet. Each page gets its own QR code later, so think of one page per moment.
-            </p>
+            <p>No pages yet. Each page gets its own QR code, so think of one page per moment.</p>
           ) : (
             <PageList
               albumId={album.id}
@@ -67,8 +65,13 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
               }))}
             />
           )}
-          <div>
+          <div className={styles.actions}>
             <ButtonLink href={`/albums/${album.id}/pages/new`}>Add page</ButtonLink>
+            {pages.length > 0 && (
+              <ButtonLink variant="secondary" href={`/albums/${album.id}/stickers`}>
+                Print QR stickers
+              </ButtonLink>
+            )}
           </div>
         </section>
       </div>

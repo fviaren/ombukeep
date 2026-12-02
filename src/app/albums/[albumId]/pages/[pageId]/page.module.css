@@ -42,6 +42,10 @@
   }
 }
 
+.qr {
+  inline-size: min(100%, 12rem);
+}
+
 .details {
   display: grid;
   gap: var(--space-xs);

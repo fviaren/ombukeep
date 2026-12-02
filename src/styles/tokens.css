@@ -44,6 +44,11 @@
     --focus-ring-width: 3px;
     --focus-ring-offset: 2px;
 
+    /* QR codes: scanners need dark modules on a light background, whatever
+       the theme or mode */
+    --color-qr-ink: #000;
+    --color-qr-paper: #fff;
+
     /* Motion */
     --duration-fast: 150ms;
     --duration-base: 250ms;
@@ -95,5 +100,16 @@
     --color-danger: light-dark(var(--red-700), var(--red-300));
     --color-on-danger: light-dark(#fff, var(--umber-950));
     --color-focus: var(--color-accent);
+  }
+
+  /* Paper is white, so print in light mode even from a dark screen, and
+     without a page colour that would only waste ink. It comes after the
+     theme so it wins. */
+  @media print {
+    :root {
+      color-scheme: light;
+
+      --color-surface: var(--color-qr-paper);
+    }
   }
 }

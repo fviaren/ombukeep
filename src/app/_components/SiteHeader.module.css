@@ -32,3 +32,10 @@
     font-weight: var(--font-weight-strong);
   }
 }
+
+/* Only the content is printed, such as a sticker sheet */
+@media print {
+  .header {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { QrCode } from "@/components/QrCode/QrCode";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
@@ -70,6 +71,9 @@ const PagePage = async (props: PagePageProps) => {
 
         <section className={styles.sticker} aria-labelledby="sticker-heading">
           <h2 id="sticker-heading">QR sticker</h2>
+          <div className={styles.qr}>
+            <QrCode value={shortLink} label={`QR code linking to ${shortLink}`} />
+          </div>
           <dl className={styles.details}>
             <div>
               <dt>Printed label</dt>
@@ -84,6 +88,13 @@ const PagePage = async (props: PagePageProps) => {
             The link never changes, even if you rename or move the page. Only you can open it until
             you share the album.
           </p>
+          <ButtonLink
+            variant="secondary"
+            size="small"
+            href={`/albums/${album.id}/stickers?pick=1&page=${page.id}`}
+          >
+            Print this sticker
+          </ButtonLink>
         </section>
       </div>
     </Container>

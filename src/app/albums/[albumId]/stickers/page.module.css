@@ -1,0 +1,179 @@
+.page {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: 40rem;
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+  padding: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+
+  & legend {
+    padding-inline: var(--space-2xs);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* Large enough to tap on a phone */
+.choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+
+  & input {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-accent);
+  }
+}
+
+.printBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+
+  & p {
+    flex: 1 1 20rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.sheets {
+  --label-size: 11pt;
+  --album-title-size: 8pt;
+
+  display: grid;
+  gap: var(--space-l);
+
+  &[data-size="small"] {
+    --label-size: 7.5pt;
+    --album-title-size: 6pt;
+  }
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-s);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* Real sizes on screen too, wrapping to fit the window */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--sticker-width));
+  padding: 0;
+  list-style: none;
+}
+
+.sticker {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 0.15cm;
+  align-content: start;
+  justify-items: center;
+  inline-size: var(--sticker-width);
+  block-size: var(--sticker-height);
+  padding: 0.3cm 0.25cm;
+  font-family: var(--font-body);
+  color: var(--color-qr-ink);
+  text-align: center;
+  background-color: var(--color-qr-paper);
+
+  /* Cut lines; shared edges overlap so they print once */
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -0.5px;
+  break-inside: avoid;
+}
+
+.qr {
+  inline-size: var(--qr-size);
+}
+
+.label {
+  display: -webkit-box;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--label-size);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.albumTitle {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--album-title-size);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Each sheet is one printed page, with margins every printer can reach */
+@page a4 {
+  size: a4;
+  margin: 1cm;
+}
+
+@page letter {
+  size: letter;
+  margin: 1cm;
+}
+
+@media print {
+  .screenOnly {
+    display: none;
+  }
+
+  .page,
+  .sheets {
+    display: block;
+  }
+
+  .a4 {
+    page: a4;
+  }
+
+  .letter {
+    page: letter;
+  }
+
+  .sheet {
+    display: block;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  .grid {
+    grid-template-columns: repeat(var(--columns), var(--sticker-width));
+    justify-content: center;
+  }
+}

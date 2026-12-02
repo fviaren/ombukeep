@@ -2,3 +2,10 @@
   inline-size: min(100% - 2 * var(--page-gutter), var(--page-max-inline-size));
   margin-inline: auto;
 }
+
+/* The page margins set by @page are enough on paper */
+@media print {
+  .container {
+    inline-size: auto;
+  }
+}

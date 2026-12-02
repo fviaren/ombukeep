@@ -66,6 +66,7 @@ test("everyone else learns only that the album is private", async ({ page }) => 
   await signIn(page, demo.email, demo.password);
   await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
   await expectPrivate();
+  expect((await page.goto(pageUrl))?.status()).toBe(404);
 
   // The owner, signed out on another phone, signs in and comes back to the page
   await page.context().clearCookies();
