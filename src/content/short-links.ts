@@ -18,7 +18,7 @@ export const shortLinkCopy = {
   preview: {
     withPassword: "You're previewing what visitors see after entering the album's password.",
     withoutPassword:
-      "You're previewing what visitors will see. Nobody else can open this album until you set a password.",
+      "You're previewing what visitors will see. Nobody outside the album's members can open it until an owner sets a password.",
   },
   forget: {
     hint: "On a shared or borrowed device? Forget the album here, and the password will be needed again.",

@@ -85,6 +85,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
         <section className={styles.sharing} aria-labelledby="sharing-heading">
           <h2 id="sharing-heading">Sharing</h2>
           <p>{hasPassword ? sharingCopy.withPassword : sharingCopy.withoutPassword}</p>
+          {!hasPassword && !isOwner(membership) && <p>{sharingCopy.stickers.askOwner}</p>}
           {devices !== null && (
             <p className={styles.sharingStatus}>
               {devices === 0

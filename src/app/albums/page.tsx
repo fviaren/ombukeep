@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { RoleBadge } from "@/components/RoleBadge/RoleBadge";
 import { listAlbums } from "@/server/albums/queries";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
@@ -43,7 +44,10 @@ const AlbumsPage = async () => {
                     {album.title}
                   </Link>
                 </h2>
-                <p className={styles.count}>{pluralPages(album.pageCount)}</p>
+                <p className={styles.meta}>
+                  <span>{pluralPages(album.pageCount)}</span>
+                  <RoleBadge role={album.role} />
+                </p>
                 {album.description && <p className={styles.excerpt}>{album.description}</p>}
               </li>
             ))}

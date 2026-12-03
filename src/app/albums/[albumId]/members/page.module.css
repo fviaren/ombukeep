@@ -1,0 +1,152 @@
+.page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: 48rem;
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+
+  & > p {
+    max-inline-size: var(--measure);
+  }
+}
+
+.list {
+  display: grid;
+  gap: var(--space-s);
+  padding: 0;
+  list-style: none;
+}
+
+/* Name and role on the left, buttons on the right; stacked when narrow */
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-2xs);
+  align-items: baseline;
+  min-inline-size: 0;
+}
+
+.name {
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  flex-basis: 100%;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.notice {
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--color-surface-sunken);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-m);
+}
+
+.invite {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.invited {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: 40rem;
+}
+
+.link {
+  display: grid;
+  gap: var(--space-3xs);
+
+  & label {
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  align-items: center;
+}
+
+.linkInput {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  background-color: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-s);
+}
+
+.copyStatus,
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.copyStatus:empty {
+  display: none;
+}
+
+/* A radio button with its role and what the role may do */
+.choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: baseline;
+  cursor: pointer;
+
+  & input {
+    flex-shrink: 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    accent-color: var(--color-accent);
+  }
+}
+
+.choiceLabel {
+  display: block;
+  font-weight: var(--font-weight-strong);
+}
+
+.choiceDescription {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}

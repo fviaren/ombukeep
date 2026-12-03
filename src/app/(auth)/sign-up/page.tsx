@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { parseReturnPath, withReturnPath } from "@/lib/return-path";
 import { getSession } from "@/server/auth/session";
 import { env } from "@/server/env";
 import styles from "../form.module.css";
@@ -8,8 +9,13 @@ import { SignUpForm } from "./SignUpForm";
 
 export const metadata: Metadata = { title: "Create an account" };
 
-const SignUpPage = async () => {
-  if (await getSession()) redirect("/albums");
+type SignUpPageProps = Readonly<{ searchParams: Promise<{ next?: string }> }>;
+
+const SignUpPage = async ({ searchParams }: SignUpPageProps) => {
+  // Someone invited to an album comes back to the invitation
+  const returnPath = parseReturnPath((await searchParams).next);
+  const returnTo = returnPath ?? "/albums";
+  if (await getSession()) redirect(returnTo);
 
   return (
     <>
@@ -17,10 +23,10 @@ const SignUpPage = async () => {
       {env.SIGNUP_MODE === "closed" ? (
         <p>New accounts aren&apos;t available right now.</p>
       ) : (
-        <SignUpForm />
+        <SignUpForm returnTo={returnTo} />
       )}
       <p className={styles.links}>
-        <Link href="/sign-in">Already have an account? Sign in</Link>
+        <Link href={withReturnPath("/sign-in", returnPath)}>Already have an account? Sign in</Link>
       </p>
     </>
   );

@@ -164,7 +164,7 @@ test("the owner signs everyone out, and changes or removes the password", async 
   await unlock(visitor, "second password");
   await expect(alertOn(visitor)).toHaveText(wrongPassword);
   await page.goto(albumUrl);
-  await expect(page.getByText(/^Only you can open this album/)).toBeVisible();
+  await expect(page.getByText(/^Only the album's members can open it/)).toBeVisible();
   await visitor.context().close();
 });
 
@@ -226,7 +226,7 @@ test("the owner previews what visitors see", async ({ page }) => {
   await page.getByRole("link", { name: "Preview as a visitor" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Canoes" })).toBeVisible();
   await expect(
-    page.getByText("Nobody else can open this album until you set a password."),
+    page.getByText(/Nobody outside the album's members can open it until an owner sets a password/),
   ).toContainText("previewing");
   await expect(page.getByRole("link", { name: "Edit page" })).toHaveCount(0);
   await page.getByRole("link", { name: /Next page\s*Campfire/ }).click();
