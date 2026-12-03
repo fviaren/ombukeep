@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { albumRoles } from "@/lib/album-role";
 import {
   bigint,
   boolean,
@@ -114,8 +115,7 @@ export const albums = pgTable(
   ],
 );
 
-export const albumRoles = ["owner", "editor"] as const;
-export type AlbumRole = (typeof albumRoles)[number];
+export { albumRoles, type AlbumRole } from "@/lib/album-role";
 
 // Who may change an album, and how (ADR 0010). The only source of truth for
 // access to an album's editing screens.
@@ -264,3 +264,14 @@ export const passwordGuesses = pgTable(
   },
   (table) => [index("password_guesses_album_id_idx").on(table.albumId)],
 );
+
+// How many invitations an account sent in its current 24-hour window
+// (ADR 0010). Kept apart from album_invitations, whose rows go with their
+// album, so deleting an album doesn't reset the count.
+export const invitationSends = pgTable("invitation_sends", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+  sent: integer("sent").notNull(),
+});

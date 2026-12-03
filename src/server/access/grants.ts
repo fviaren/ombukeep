@@ -1,26 +1,24 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { isUuid } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
 import { accessGrants } from "@/server/db/schema";
 import type { OwnerMembership } from "@/server/members/membership";
 import { findMembership } from "@/server/members/membership";
+import { createSecretToken, hashSecretToken } from "@/server/secret-token";
 import type { UserId } from "@/server/user-id";
 import { toAlbumAccess } from "./album-access";
 
 // About a year, so a visitor enters the password once per device (ADR 0001)
 export const grantLifetimeMs = 365 * 24 * 60 * 60 * 1000;
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
-
 // The token goes to the device; only its hash is stored
 export const createAccessGrant = async (db: Database, albumId: string, now = new Date()) => {
-  const token = randomBytes(32).toString("base64url");
+  const { token, tokenHash } = createSecretToken();
   const expiresAt = new Date(now.getTime() + grantLifetimeMs);
   await db
     .insert(accessGrants)
-    .values({ albumId, kind: "password", tokenHash: hashToken(token), createdAt: now, expiresAt });
+    .values({ albumId, kind: "password", tokenHash, createdAt: now, expiresAt });
   return { token, expiresAt };
 };
 
@@ -40,7 +38,7 @@ export const findAccessByToken = async (
     .where(
       and(
         eq(accessGrants.albumId, albumId),
-        eq(accessGrants.tokenHash, hashToken(token)),
+        eq(accessGrants.tokenHash, hashSecretToken(token)),
         isActive(now),
       ),
     );
@@ -79,7 +77,9 @@ export const revokeAccessGrants = async (
 export const deleteAccessGrant = (db: Database, albumId: string, token: string) =>
   db
     .delete(accessGrants)
-    .where(and(eq(accessGrants.albumId, albumId), eq(accessGrants.tokenHash, hashToken(token))));
+    .where(
+      and(eq(accessGrants.albumId, albumId), eq(accessGrants.tokenHash, hashSecretToken(token))),
+    );
 
 // Grants that can never be used again are removed whenever someone unlocks
 // the album, so no scheduled cleanup job is needed
