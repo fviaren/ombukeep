@@ -5,6 +5,10 @@ branch and pull request, and ends with something you can try in the browser.
 
 ## Milestones
 
+Co-owners and editors were added as M6 on 2026-12-02, so the later
+milestones moved up by one. ADRs 0005 and 0006, written before that, call
+photos M6 and videos M7; they are now M7 and M8.
+
 ### M0. Decisions (documents only)
 
 - ADRs for free-tier services and hosting, database and database library,
@@ -78,7 +82,21 @@ branch and pull request, and ends with something you can try in the browser.
 - **Done when** a phone without access sees nothing, a phone with the
   password sees the page, and tests prove both.
 
-### M6. Photos
+### M6. Co-owners and editors
+
+- An album can have several members, each an owner or an editor. Editors
+  change pages and add photos and videos. Owners can also manage sharing and
+  members, and delete the album.
+- Owners invite members by email. The invited person signs in or signs up to
+  accept, and owners can remove members. An album always keeps at least one
+  owner.
+- Every access check asks for the person's role in the album, not only
+  whether they created it. It comes before photos and videos, so their code
+  is written for roles from the start.
+- **Done when** an editor can change pages but not delete the album or change
+  its sharing, and tests prove what each role can and can't do.
+
+### M7. Photos
 
 - Choose photos, read the capture date, strip location data and resize in the
   browser, then upload straight to storage.
@@ -87,7 +105,7 @@ branch and pull request, and ends with something you can try in the browser.
 - **Done when** photos show only to allowed viewers, and a test confirms no
   location data is stored.
 
-### M7. Videos
+### M8. Videos
 
 - Convert in the browser, upload to storage, with progress and a fallback for
   browsers that can't convert.
@@ -95,7 +113,7 @@ branch and pull request, and ends with something you can try in the browser.
 - **Done when** a video uploaded from a phone plays for an allowed viewer,
   and only for them.
 
-### M8. Polish and showcase
+### M9. Polish and showcase
 
 - Landing page, demo content, full README with screenshots and architecture
   notes.
@@ -108,13 +126,13 @@ branch and pull request, and ends with something you can try in the browser.
 - Name ideas.
 - **Done when** it's ready to link from the portfolio.
 
-### M9. Invite links
+### M10. Invite links
 
 - Personal links that can be revoked one at a time (ADR 0001).
 
 ## Decisions for later
 
-- **Photo and video dates (M6, M7):** read the date from the file's metadata
+- **Photo and video dates (M7, M8):** read the date from the file's metadata
   before it is stripped, prefill it, and let the owner edit it. Scanned
   photos and photos forwarded through chat apps often carry a wrong date or
   none, so the date must always be editable and optional.
