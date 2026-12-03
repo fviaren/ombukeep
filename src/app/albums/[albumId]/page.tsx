@@ -75,11 +75,6 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
           )}
           <div className={styles.actions}>
             <ButtonLink href={`/albums/${album.id}/pages/new`}>Add page</ButtonLink>
-            {pages.length > 0 && (
-              <ButtonLink variant="secondary" href={`/albums/${album.id}/stickers`}>
-                Print QR stickers
-              </ButtonLink>
-            )}
           </div>
         </section>
 
@@ -97,6 +92,12 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
             <ButtonLink variant="secondary" href={`/albums/${album.id}/sharing`}>
               {hasPassword ? "Manage sharing" : "Set a password"}
             </ButtonLink>
+            {/* After the password: printed codes are only useful once it's set */}
+            {pages.length > 0 && (
+              <ButtonLink variant="secondary" href={`/albums/${album.id}/stickers`}>
+                Print QR stickers
+              </ButtonLink>
+            )}
             {firstCode && (
               <ButtonLink variant="secondary" href={`${shortLinkPath(firstCode)}/album?preview=1`}>
                 Preview as a visitor

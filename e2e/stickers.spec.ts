@@ -35,6 +35,13 @@ test("an owner prints a sheet of labelled stickers", async ({ page }) => {
 
   await page.getByRole("link", { name: "Print QR stickers" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Print QR stickers");
+  // Codes printed before sharing is set up would open for nobody
+  const sharingNote = page.getByRole("complementary", { name: "Sharing" });
+  await expect(sharingNote).toContainText("Nobody else can open these codes yet.");
+  await expect(sharingNote.getByRole("link", { name: "Set a password" })).toHaveAttribute(
+    "href",
+    /\/sharing$/,
+  );
   const stickers = page.getByRole("region", { name: /^Sheet/ }).getByRole("listitem");
   await expect(stickers).toHaveText([
     "On board!",
@@ -58,6 +65,7 @@ test("an owner prints a sheet of labelled stickers", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("banner")).toBeHidden();
   await expect(page.getByRole("button", { name: "Update preview" })).toBeHidden();
+  await expect(sharingNote).toBeHidden();
   await expect(page.getByRole("heading", { name: "Sheet 1 of 1" })).toBeHidden();
   await expect(stickers).toHaveCount(1);
   await expect(stickers.first()).toBeVisible();

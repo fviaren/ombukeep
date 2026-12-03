@@ -11,6 +11,11 @@ export const sharingCopy = {
   signOut:
     "Every device that opened the album will need the password again. Use this if the album was opened somewhere it shouldn't have been.",
   remove: "Only you will be able to open the album, and every visitor is signed out.",
+  stickers: {
+    withoutPassword:
+      "Nobody else can open these codes yet. Set a password so the people you share the album with can see its pages.",
+    withPassword: "Anyone who scans these codes needs the album's password to see the pages.",
+  },
   done: {
     "password-set": "Password saved.",
     "password-removed": "Password removed. Only you can open the album now.",

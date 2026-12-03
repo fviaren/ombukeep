@@ -4,8 +4,10 @@ import Form from "next/form";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Button } from "@/components/Button/Button";
+import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
 import { QrCode } from "@/components/QrCode/QrCode";
+import { sharingCopy } from "@/content/sharing";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
 import { findAlbum } from "@/server/albums/queries";
@@ -98,6 +100,22 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
             code leads to its page for as long as the page exists.
           </p>
         </header>
+
+        {/* Printing before sharing is set up would make codes nobody can open */}
+        <aside className={`${styles.sharingNote} ${styles.screenOnly}`} aria-label="Sharing">
+          {album.passwordHash === null ? (
+            <>
+              <p>{sharingCopy.stickers.withoutPassword}</p>
+              <div>
+                <ButtonLink size="small" href={`/albums/${album.id}/sharing`}>
+                  Set a password
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
+            <p>{sharingCopy.stickers.withPassword}</p>
+          )}
+        </aside>
 
         {pages.length === 0 ? (
           <p className={styles.screenOnly}>
