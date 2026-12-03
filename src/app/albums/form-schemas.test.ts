@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAlbumForm, parsePageForm } from "./form-schemas";
+import { parseAlbumForm, parseAlbumPasswordForm, parsePageForm } from "./form-schemas";
 
 describe("parseAlbumForm", () => {
   it("trims text and turns an empty description into none", () => {
@@ -66,5 +66,29 @@ describe("parsePageForm", () => {
     if (!result.success) {
       expect(Object.keys(result.fieldErrors).sort()).toEqual(["date", "title"]);
     }
+  });
+});
+
+describe("parseAlbumPasswordForm", () => {
+  it("accepts a few easy words, without the spaces around them", () => {
+    expect(parseAlbumPasswordForm({ password: " biscuit loves the beach " })).toEqual({
+      success: true,
+      data: { password: "biscuit loves the beach" },
+    });
+  });
+
+  it("asks for at least 8 characters", () => {
+    expect(parseAlbumPasswordForm({ password: "   short  " })).toEqual({
+      success: false,
+      fieldErrors: { password: "Use at least 8 characters." },
+    });
+    expect(parseAlbumPasswordForm({})).toMatchObject({ success: false });
+  });
+
+  it("refuses a password over 128 characters", () => {
+    expect(parseAlbumPasswordForm({ password: "a".repeat(129) })).toMatchObject({
+      success: false,
+      fieldErrors: { password: "Keep the password to 128 characters." },
+    });
   });
 });

@@ -20,7 +20,8 @@
   gap: var(--space-s);
 }
 
-.pages {
+.pages,
+.sharing {
   display: grid;
   gap: var(--space-m);
 
@@ -104,5 +105,13 @@
   min-block-size: 2.25rem;
   padding-inline: var(--space-2xs);
   font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.sharing {
+  max-inline-size: var(--measure);
+}
+
+.sharingStatus {
   font-weight: var(--font-weight-strong);
 }

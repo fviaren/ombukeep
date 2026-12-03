@@ -1,0 +1,30 @@
+.page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
+.status {
+  font-weight: var(--font-weight-strong);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-s);
+  justify-items: start;
+  max-inline-size: var(--measure);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+
+  & > form {
+    justify-self: stretch;
+  }
+}

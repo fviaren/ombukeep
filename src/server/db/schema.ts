@@ -101,6 +101,9 @@ export const albums = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description"),
+    // The album password as an argon2id hash (ADR 0001). Without one, only
+    // the owner can open the album.
+    passwordHash: text("password_hash"),
     ...timestamps,
   },
   (table) => [
@@ -170,4 +173,41 @@ export const shortLinks = pgTable(
       sql`${table.code} ~ ${sql.raw(`'^[${shortCodeAlphabet}]{${shortCodeLength}}$'`)}`,
     ),
   ],
+);
+
+export const accessGrantKinds = ["password"] as const;
+export type AccessGrantKind = (typeof accessGrantKinds)[number];
+
+// A device's access to an album (ADR 0001). The device keeps a random token
+// in a cookie; only its SHA-256 hash is stored, so a copy of the database
+// can't be used to open albums.
+export const accessGrants = pgTable(
+  "access_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: accessGrantKinds }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("access_grants_album_id_idx").on(table.albumId)],
+);
+
+// Wrong album passwords, counted per time window. One row per key: an album,
+// or an album together with the address the guesses came from.
+export const passwordGuesses = pgTable(
+  "password_guesses",
+  {
+    key: text("key").primaryKey(),
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+    wrongGuesses: integer("wrong_guesses").notNull(),
+  },
+  (table) => [index("password_guesses_album_id_idx").on(table.albumId)],
 );

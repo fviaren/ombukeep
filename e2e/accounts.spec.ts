@@ -6,11 +6,11 @@ import {
   signIn,
   signUpAndVerify,
   strongPassword,
-  useOwnIpAddress,
+  assignOwnIpAddress,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await useOwnIpAddress(page);
+  await assignOwnIpAddress(page);
 });
 
 test("a new owner signs up, confirms their email and signs out", async ({ page }) => {

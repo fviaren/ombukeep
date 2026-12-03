@@ -8,12 +8,15 @@ type PasswordFieldProps = Readonly<
   Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className" | "type"> & {
     label: string;
     hint?: string;
+    error?: string | undefined;
   }
 >;
 
-export const PasswordField = ({ label, hint, ...inputProps }: PasswordFieldProps) => {
+export const PasswordField = ({ label, hint, error, ...inputProps }: PasswordFieldProps) => {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -37,14 +40,15 @@ export const PasswordField = ({ label, hint, ...inputProps }: PasswordFieldProps
           {hint}
         </p>
       )}
-      <div className={styles.control}>
+      <div className={styles.control} data-invalid={error ? true : undefined}>
         <input
           {...inputProps}
           ref={inputRef}
           className={styles.input}
           id={id}
           type={isVisible ? "text" : "password"}
-          aria-describedby={hintId}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
@@ -59,6 +63,11 @@ export const PasswordField = ({ label, hint, ...inputProps }: PasswordFieldProps
           <span className="visuallyHidden"> password</span>
         </button>
       </div>
+      {error && (
+        <p className={styles.error} id={errorId}>
+          {error}
+        </p>
+      )}
       <span className="visuallyHidden" role="status">
         {isVisible ? "Your password is visible" : ""}
       </span>

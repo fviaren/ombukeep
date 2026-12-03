@@ -8,7 +8,9 @@ type DemoPage = {
 };
 
 // The public demo account (ADR 0004). Everything here is fictional, and the
-// sign-in details are meant to be shown on the landing page.
+// sign-in details and album passwords are meant to be shown on the landing
+// page, so visitors can try both sides (ADR 0001). One album has no password,
+// to show what an owner-only album looks like.
 export const demo = {
   name: "Demo",
   email: "demo@example.com",
@@ -17,6 +19,7 @@ export const demo = {
     {
       title: "Biscuit's first year",
       description: "A puppy, a lot of chewed shoes, and one very patient cat.",
+      visitorPassword: "biscuit loves the beach",
       pages: [
         {
           title: "Coming home",
@@ -40,6 +43,7 @@ export const demo = {
     },
     {
       title: "A weekend by the sea",
+      visitorPassword: null,
       description: "Three days of salty air, ice cream and too many photos of waves.",
       pages: [
         {

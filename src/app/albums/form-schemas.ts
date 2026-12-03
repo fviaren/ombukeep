@@ -29,6 +29,19 @@ const stickerLabel = z
 
 const pageTextSchema = z.object({ title: title("page"), description, stickerLabel });
 
+// Visitors type it on a phone, so length is the only rule; the limit on
+// guesses does the rest (ADR 0001)
+export const albumPasswordMinLength = 8;
+export const albumPasswordMaxLength = 128;
+
+const albumPasswordFormSchema = z.object({
+  password: z
+    .string()
+    .trim()
+    .min(albumPasswordMinLength, `Use at least ${albumPasswordMinLength} characters.`)
+    .max(albumPasswordMaxLength, `Keep the password to ${albumPasswordMaxLength} characters.`),
+});
+
 // Reads every form field as a string, so errors can send them back
 export const readFormValues = (formData: FormData) =>
   Object.fromEntries(
@@ -61,4 +74,11 @@ export const parsePageForm = (values: Record<string, string>) => {
   };
   if (!text.success || !date.success) return { success: false, fieldErrors } as const;
   return { success: true, data: { ...text.data, date: date.date } } as const;
+};
+
+export const parseAlbumPasswordForm = (values: Record<string, string>) => {
+  const parsed = albumPasswordFormSchema.safeParse(values);
+  return parsed.success
+    ? ({ success: true, data: parsed.data } as const)
+    : ({ success: false, fieldErrors: firstErrors(parsed.error) } as const);
 };

@@ -7,11 +7,11 @@ import {
   expectNoAccessibilityViolations,
   signIn,
   signUpAndVerify,
-  useOwnIpAddress,
+  assignOwnIpAddress,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await useOwnIpAddress(page);
+  await assignOwnIpAddress(page);
 });
 
 const longTitle = "The night we watched the stars from the deck until sunrise";

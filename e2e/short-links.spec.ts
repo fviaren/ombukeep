@@ -1,27 +1,18 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { demo } from "../src/content/demo";
 import {
   addPage,
   createAlbum,
   expectNoAccessibilityViolations,
+  openPageAndReadShortLink,
   signIn,
   signUpAndVerify,
-  useOwnIpAddress,
+  assignOwnIpAddress,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await useOwnIpAddress(page);
+  await assignOwnIpAddress(page);
 });
-
-// Opens a page from its album and reads the short link printed on its sticker
-const openPageAndReadShortLink = async (page: Page, title: string) => {
-  await page.getByRole("link", { name: title, exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-  const shortLink = await page.getByText(/\/p\/[a-z0-9]{8}$/).textContent();
-  if (!shortLink) throw new Error("No short link on the page");
-  return { pageUrl: page.url(), shortLink };
-};
 
 test("a short link takes the owner to the page", async ({ page }) => {
   await signUpAndVerify(page, "Jun");

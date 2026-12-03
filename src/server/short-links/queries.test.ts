@@ -1,13 +1,19 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { ShortCode } from "@/lib/short-code";
 import { shortCodeSchema } from "@/lib/short-code";
+import { toAlbumAccess } from "@/server/access/album-access";
 import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import { shortLinks, users } from "@/server/db/schema";
 import type { OwnerId } from "@/server/owner";
 import { toOwnerIdFromVerifiedSession } from "@/server/owner";
 import { createPage, deletePage } from "@/server/pages/queries";
 import { createTestDatabase, createTestUser } from "@/test/test-database";
-import { ensureShortLink, ensureShortLinks, resolveShortLink } from "./queries";
+import {
+  ensureAlbumShortLinks,
+  ensureShortLink,
+  ensureShortLinks,
+  resolveShortLink,
+} from "./queries";
 
 describe("short links", () => {
   let db: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -69,21 +75,26 @@ describe("short links", () => {
     expect(await db.select().from(shortLinks)).toEqual([]);
   });
 
-  it("sends the owner to the page", async () => {
+  it("tells whether the person opening it owns the page", async () => {
     const page = await addPage("Coming home");
     const code = await codeFor(page.id);
-    expect(await resolveShortLink(db, code, alice)).toEqual({
-      status: "owner",
-      albumId,
-      pageId: page.id,
-    });
+    const found = { status: "found", albumId, pageId: page.id };
+    expect(await resolveShortLink(db, code, alice)).toEqual({ ...found, isOwner: true });
+    expect(await resolveShortLink(db, code, bob)).toEqual({ ...found, isOwner: false });
+    expect(await resolveShortLink(db, code, null)).toEqual({ ...found, isOwner: false });
   });
 
-  it("tells everyone else only that the page is private", async () => {
-    const page = await addPage("Coming home");
-    const code = await codeFor(page.id);
-    expect(await resolveShortLink(db, code, bob)).toEqual({ status: "private" });
-    expect(await resolveShortLink(db, code, null)).toEqual({ status: "private" });
+  it("creates codes for every page of an album someone may see", async () => {
+    const pages = await Promise.all(["One", "Two"].map(addPage));
+    const otherAlbum = await createAlbum(db, bob, { title: "Bob's", description: null });
+    await createPage(db, bob, otherAlbum.id, {
+      title: "Not this one",
+      description: null,
+      date: null,
+      stickerLabel: null,
+    });
+    const codes = await ensureAlbumShortLinks(db, toAlbumAccess(albumId, "grant"));
+    expect([...codes.keys()].sort()).toEqual(pages.map((page) => page.id).sort());
   });
 
   it("keeps the code of a deleted page, so it's never reused", async () => {

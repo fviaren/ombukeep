@@ -64,6 +64,9 @@ const PagePage = async (props: PagePageProps) => {
             <ButtonLink variant="secondary" size="small" href={`${pageHref}/delete`}>
               Delete page
             </ButtonLink>
+            <ButtonLink variant="secondary" size="small" href={`${shortLinkPath(code)}?preview=1`}>
+              Preview as a visitor
+            </ButtonLink>
           </div>
         </header>
 
@@ -85,8 +88,8 @@ const PagePage = async (props: PagePageProps) => {
             </div>
           </dl>
           <p className={styles.hint}>
-            The link never changes, even if you rename or move the page. Only you can open it until
-            you share the album.
+            The link never changes, even if you rename or move the page. Only people with the
+            album&apos;s password can open it.
           </p>
           <ButtonLink
             variant="secondary"
