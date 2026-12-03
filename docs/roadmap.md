@@ -68,8 +68,7 @@ photos M6 and videos M7; they are now M7 and M8.
   - Optionally, the album title as a smaller second line.
   - The label is printed only. It's never part of the QR code or the short
     link, which stay meaningless to anyone who sees them.
-- Until M5, only the owner can open a page from its QR code. Everyone else
-  sees "This album is private".
+- Only the owner could open a page from its QR code until M5.
 - **Before printing real stickers:** choose the domain and set it as
   `BETTER_AUTH_URL` in production. Printed codes keep that address forever.
 - **Done when** you can print a sheet, scan a sticker with a phone and reach
@@ -77,8 +76,26 @@ photos M6 and videos M7; they are now M7 and M8.
 
 ### M5. Viewer access
 
-- Album password and the "This album is private" screen.
-- Remembered devices, limits on password guesses, "log everyone out".
+- One password per album, set, changed or removed on the album's Sharing
+  screen. It's hashed with argon2id, using Node's built-in implementation, so
+  no new dependency was needed. At least 8 characters, and spaces around it
+  are ignored, because phone keyboards add them.
+- The "This album is private" screen asks for the password. It gives the
+  same answer for a wrong password and for an album without one.
+- A device that enters the password is remembered for a year: an access
+  grant on the server, and a random token in a cookie scripts can't read.
+  Grants that can't be used any more are removed whenever someone unlocks the
+  album, so there's no scheduled cleanup job.
+- Wrong guesses: 10 per address and album every 15 minutes, and 100 per album
+  every hour.
+- The owner sees how many devices have access and can sign them all out.
+  Changing or removing the password does the same. A visitor can make a
+  borrowed device forget the album.
+- Read-only screens for visitors: each page, with previous and next links,
+  and the album's contents. They stay on short-link addresses. The owner can
+  preview them ("Preview as a visitor").
+- The demo's "Biscuit's first year" album has the password "biscuit loves the
+  beach", meant to be shown on the landing page.
 - **Done when** a phone without access sees nothing, a phone with the
   password sees the page, and tests prove both.
 
