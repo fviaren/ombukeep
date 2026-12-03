@@ -8,12 +8,12 @@ export const shortLinkCopy = {
       "This device will remember the password for a year. Some QR code apps open pages in their own browser, which may ask for it again. Opening the link in your usual browser avoids that.",
     wrongPassword: "That password isn't right. Check it and try again.",
     tooManyGuesses: "Too many wrong passwords were tried. Wait a while and try again.",
-    owner: "Made this album?",
+    owner: "Is this your album?",
     signIn: "Sign in to see the page",
   },
   unavailable: {
     heading: "This page is no longer available",
-    body: "Its owner removed it from the album. This QR code won't lead anywhere else.",
+    body: "It was removed from its album. This QR code won't lead anywhere else.",
   },
   preview: {
     withPassword: "You're previewing what visitors see after entering the album's password.",

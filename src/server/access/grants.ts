@@ -1,10 +1,12 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, isNotNull, isNull, lt, or } from "drizzle-orm";
-import { findAlbum, isUuid } from "@/server/albums/queries";
+import { isUuid } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
 import { accessGrants } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
+import type { OwnerMembership } from "@/server/members/membership";
+import { findMembership } from "@/server/members/membership";
+import type { UserId } from "@/server/user-id";
 import { toAlbumAccess } from "./album-access";
 
 // About a year, so a visitor enters the password once per device (ADR 0001)
@@ -45,37 +47,32 @@ export const findAccessByToken = async (
   return grant ? toAlbumAccess(albumId, "grant") : null;
 };
 
-// For the owner's own preview of what visitors see
-export const findAccessAsOwner = async (db: Database, ownerId: OwnerId, albumId: string) =>
-  (await findAlbum(db, ownerId, albumId)) ? toAlbumAccess(albumId, "owner") : null;
+// For a member's preview of what visitors see
+export const findAccessAsMember = async (db: Database, userId: UserId, albumId: string) =>
+  (await findMembership(db, userId, albumId)) ? toAlbumAccess(albumId, "member") : null;
 
 export const countActiveGrants = async (
   db: Database,
-  ownerId: OwnerId,
-  albumId: string,
+  ownership: OwnerMembership,
   now = new Date(),
 ) => {
-  if (!(await findAlbum(db, ownerId, albumId))) return 0;
   const [row] = await db
     .select({ total: count() })
     .from(accessGrants)
-    .where(and(eq(accessGrants.albumId, albumId), isActive(now)));
+    .where(and(eq(accessGrants.albumId, ownership.albumId), isActive(now)));
   return row?.total ?? 0;
 };
 
 // Signs out every device that opened the album with its password
 export const revokeAccessGrants = async (
   db: Database,
-  ownerId: OwnerId,
-  albumId: string,
+  ownership: OwnerMembership,
   now = new Date(),
 ) => {
-  if (!(await findAlbum(db, ownerId, albumId))) return false;
   await db
     .update(accessGrants)
     .set({ revokedAt: now })
-    .where(and(eq(accessGrants.albumId, albumId), isNull(accessGrants.revokedAt)));
-  return true;
+    .where(and(eq(accessGrants.albumId, ownership.albumId), isNull(accessGrants.revokedAt)));
 };
 
 // A visitor locking the album again on their own device

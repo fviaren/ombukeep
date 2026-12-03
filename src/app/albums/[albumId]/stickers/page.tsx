@@ -11,7 +11,8 @@ import { sharingCopy } from "@/content/sharing";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
+import { isOwner } from "@/server/members/membership";
 import { db } from "@/server/db/client";
 import { listPages } from "@/server/pages/queries";
 import { ensureShortLinks } from "@/server/short-links/queries";
@@ -43,18 +44,17 @@ const sizeLabels = {
 } as const;
 
 const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
-  const { ownerId } = await requireOwner();
-  const { albumId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
-  const pages = album ? await listPages(db, ownerId, album.id) : null;
-  if (!album || !pages) notFound();
+  const membership = await requireMembership((await params).albumId);
+  const album = await findAlbum(db, membership);
+  if (!album) notFound();
+  const pages = await listPages(db, membership);
 
   const options = parseSheetOptions(await searchParams);
   const isChosen = (pageId: string) => options.pages === "all" || options.pages.includes(pageId);
   const chosen = pages.filter((page) => isChosen(page.id));
   const codes = await ensureShortLinks(
     db,
-    ownerId,
+    membership,
     chosen.map((page) => page.id),
   );
   const origin = await getSiteOrigin();
@@ -106,11 +106,15 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
           {album.passwordHash === null ? (
             <>
               <p>{sharingCopy.stickers.withoutPassword}</p>
-              <div>
-                <ButtonLink size="small" href={`/albums/${album.id}/sharing`}>
-                  Set a password
-                </ButtonLink>
-              </div>
+              {isOwner(membership) ? (
+                <div>
+                  <ButtonLink size="small" href={`/albums/${album.id}/sharing`}>
+                    Set a password
+                  </ButtonLink>
+                </div>
+              ) : (
+                <p>{sharingCopy.stickers.askOwner}</p>
+              )}
             </>
           ) : (
             <p>{sharingCopy.stickers.withPassword}</p>

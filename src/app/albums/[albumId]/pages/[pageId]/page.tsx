@@ -8,7 +8,7 @@ import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
@@ -18,13 +18,12 @@ import styles from "./page.module.css";
 type PagePageProps = Readonly<{ params: Promise<{ albumId: string; pageId: string }> }>;
 
 const loadPage = async ({ params }: PagePageProps) => {
-  const { ownerId } = await requireOwner();
   const { albumId, pageId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
-  const page = await findPage(db, ownerId, pageId);
-  // Another owner's page looks exactly like one that doesn't exist
-  if (!album || !page || page.albumId !== album.id) notFound();
-  return { ownerId, album, page };
+  const membership = await requireMembership(albumId);
+  const album = await findAlbum(db, membership);
+  const page = await findPage(db, membership, pageId);
+  if (!album || !page) notFound();
+  return { membership, album, page };
 };
 
 export const generateMetadata = async (props: PagePageProps): Promise<Metadata> => {
@@ -33,8 +32,8 @@ export const generateMetadata = async (props: PagePageProps): Promise<Metadata> 
 };
 
 const PagePage = async (props: PagePageProps) => {
-  const { ownerId, album, page } = await loadPage(props);
-  const code = await ensureShortLink(db, ownerId, page.id);
+  const { membership, album, page } = await loadPage(props);
+  const code = await ensureShortLink(db, membership, page.id);
   if (!code) notFound();
   const shortLink = `${await getSiteOrigin()}${shortLinkPath(code)}`;
   const pageHref = `/albums/${album.id}/pages/${page.id}`;

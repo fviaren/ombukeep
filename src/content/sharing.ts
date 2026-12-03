@@ -15,6 +15,7 @@ export const sharingCopy = {
     withoutPassword:
       "Nobody else can open these codes yet. Set a password so the people you share the album with can see its pages.",
     withPassword: "Anyone who scans these codes needs the album's password to see the pages.",
+    askOwner: "Ask one of the album's owners to set a password.",
   },
   done: {
     "password-set": "Password saved.",

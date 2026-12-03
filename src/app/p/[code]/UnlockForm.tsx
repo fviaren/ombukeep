@@ -18,7 +18,7 @@ export const UnlockForm = ({ action }: UnlockFormProps) => {
     <form className={styles.unlock} action={formAction}>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {/* Not "current-password": a password manager would offer the
-          owner's own sign-in password here */}
+          member's own sign-in password here */}
       <PasswordField label="Album password" name="password" autoComplete="off" required />
       <div>
         <Button type="submit" isBusy={isPending}>

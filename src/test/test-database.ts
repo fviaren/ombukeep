@@ -19,3 +19,14 @@ export const createTestUser = async (
   await db.insert(schema.users).values({ id, name, email: `${name}@example.com` });
   return id;
 };
+
+// Adds someone to an album directly, for tests that don't go through an
+// invitation
+export const addTestMember = async (
+  db: Awaited<ReturnType<typeof createTestDatabase>>,
+  albumId: string,
+  userId: string,
+  role: schema.AlbumRole,
+) => {
+  await db.insert(schema.albumMembers).values({ albumId, userId, role });
+};

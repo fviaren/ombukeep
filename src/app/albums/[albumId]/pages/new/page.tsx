@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
 import { toDateFieldValues } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { createPageAction } from "../../../actions";
 import styles from "../../../forms.module.css";
@@ -15,9 +15,8 @@ export const metadata: Metadata = { title: "New page" };
 type NewPagePageProps = Readonly<{ params: Promise<{ albumId: string }> }>;
 
 const NewPagePage = async ({ params }: NewPagePageProps) => {
-  const { ownerId } = await requireOwner();
-  const { albumId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
+  const membership = await requireMembership((await params).albumId);
+  const album = await findAlbum(db, membership);
   if (!album) notFound();
 
   return (

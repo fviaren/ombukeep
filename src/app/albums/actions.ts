@@ -3,15 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAlbum, deleteAlbum, updateAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
+import { findMembership, findOwnership } from "@/server/members/membership";
 import type { MoveDirection } from "@/server/pages/queries";
 import { createPage, deletePage, movePage, updatePage } from "@/server/pages/queries";
 import { parseAlbumForm, parsePageForm, readFormValues } from "./form-schemas";
 import type { FormState } from "./form-state";
 
-// Every action checks the session itself and goes through the owner-scoped
-// queries, so a forged request can't touch another owner's data (ADR 0004).
+// Every action checks the session and the person's role in the album itself,
+// and goes through queries that need that proof, so a forged request can't
+// touch an album the person doesn't belong to (ADR 0004, ADR 0010).
+
+const membershipOf = async (albumId: string) => {
+  const { userId } = await requireUser();
+  return findMembership(db, userId, albumId);
+};
 
 const invalid = (
   fieldErrors: Partial<Record<string, string>>,
@@ -31,12 +38,12 @@ const notFound = (values: Record<string, string>): FormState => ({
 });
 
 export const createAlbumAction = async (_previous: FormState, formData: FormData) => {
-  const { ownerId } = await requireOwner();
+  const { userId } = await requireUser();
   const values = readFormValues(formData);
   const parsed = parseAlbumForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);
 
-  const album = await createAlbum(db, ownerId, parsed.data);
+  const { album } = await createAlbum(db, userId, parsed.data);
   revalidatePath("/albums");
   redirect(`/albums/${album.id}`);
 };
@@ -46,20 +53,22 @@ export const updateAlbumAction = async (
   _previous: FormState,
   formData: FormData,
 ) => {
-  const { ownerId } = await requireOwner();
+  const membership = await membershipOf(albumId);
   const values = readFormValues(formData);
+  if (!membership) return notFound(values);
   const parsed = parseAlbumForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);
 
-  const album = await updateAlbum(db, ownerId, albumId, parsed.data);
+  const album = await updateAlbum(db, membership, parsed.data);
   if (!album) return notFound(values);
   revalidatePath("/albums");
   redirect(`/albums/${album.id}`);
 };
 
 export const deleteAlbumAction = async (albumId: string) => {
-  const { ownerId } = await requireOwner();
-  await deleteAlbum(db, ownerId, albumId);
+  const { userId } = await requireUser();
+  const ownership = await findOwnership(db, userId, albumId);
+  if (ownership) await deleteAlbum(db, ownership);
   revalidatePath("/albums");
   redirect("/albums");
 };
@@ -69,13 +78,13 @@ export const createPageAction = async (
   _previous: FormState,
   formData: FormData,
 ) => {
-  const { ownerId } = await requireOwner();
+  const membership = await membershipOf(albumId);
   const values = readFormValues(formData);
+  if (!membership) return notFound(values);
   const parsed = parsePageForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);
 
-  const page = await createPage(db, ownerId, albumId, parsed.data);
-  if (!page) return notFound(values);
+  await createPage(db, membership, parsed.data);
   revalidatePath(`/albums/${albumId}`);
   redirect(`/albums/${albumId}`);
 };
@@ -86,20 +95,21 @@ export const updatePageAction = async (
   _previous: FormState,
   formData: FormData,
 ) => {
-  const { ownerId } = await requireOwner();
+  const membership = await membershipOf(albumId);
   const values = readFormValues(formData);
+  if (!membership) return notFound(values);
   const parsed = parsePageForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);
 
-  const page = await updatePage(db, ownerId, pageId, parsed.data);
+  const page = await updatePage(db, membership, pageId, parsed.data);
   if (!page) return notFound(values);
   revalidatePath(`/albums/${page.albumId}`);
   redirect(`/albums/${page.albumId}`);
 };
 
 export const deletePageAction = async (albumId: string, pageId: string) => {
-  const { ownerId } = await requireOwner();
-  await deletePage(db, ownerId, pageId);
+  const membership = await membershipOf(albumId);
+  if (membership) await deletePage(db, membership, pageId);
   revalidatePath(`/albums/${albumId}`);
   redirect(`/albums/${albumId}`);
 };
@@ -112,8 +122,10 @@ export const movePageAction = async (
   pageTitle: string,
   direction: MoveDirection,
 ): Promise<MoveAnnouncement> => {
-  const { ownerId } = await requireOwner();
-  const result = await movePage(db, ownerId, pageId, direction);
+  const membership = await membershipOf(albumId);
+  const result = membership
+    ? await movePage(db, membership, pageId, direction)
+    : ({ status: "not-found" } as const);
   revalidatePath(`/albums/${albumId}`);
   switch (result.status) {
     case "moved":

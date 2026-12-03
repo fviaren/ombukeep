@@ -1,33 +1,39 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createAlbum } from "@/server/albums/queries";
-import { users } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
-import { toOwnerIdFromVerifiedSession } from "@/server/owner";
-import { createTestDatabase, createTestUser } from "@/test/test-database";
+import { albums, users } from "@/server/db/schema";
+import type { AlbumMembership } from "@/server/members/membership";
+import { findMembership } from "@/server/members/membership";
+import type { UserId } from "@/server/user-id";
+import { toUserIdFromVerifiedSession } from "@/server/user-id";
+import { addTestMember, createTestDatabase, createTestUser } from "@/test/test-database";
 import { createPage, deletePage, findPage, listPages, movePage, updatePage } from "./queries";
 
 describe("page queries", () => {
   let db: Awaited<ReturnType<typeof createTestDatabase>>;
-  let alice: OwnerId;
-  let bob: OwnerId;
-  let albumId: string;
+  let alice: AlbumMembership;
+  let bob: UserId;
+  let bobsOwnAlbum: AlbumMembership;
 
   beforeAll(async () => {
     db = await createTestDatabase();
   }, 60_000);
 
   beforeEach(async () => {
+    // Deleting an account keeps albums with no owner left until account
+    // deletion is built (ADR 0010), so albums are cleared too
+    await db.delete(albums);
     await db.delete(users);
-    alice = toOwnerIdFromVerifiedSession(await createTestUser(db, "alice"));
-    bob = toOwnerIdFromVerifiedSession(await createTestUser(db, "bob"));
-    albumId = (await createAlbum(db, alice, { title: "Biscuit", description: null })).id;
+    const aliceId = toUserIdFromVerifiedSession(await createTestUser(db, "alice"));
+    bob = toUserIdFromVerifiedSession(await createTestUser(db, "bob"));
+    alice = (await createAlbum(db, aliceId, { title: "Biscuit", description: null })).ownership;
+    bobsOwnAlbum = (await createAlbum(db, bob, { title: "Bob's", description: null })).ownership;
   });
 
   const addPages = async (...titles: string[]) => {
     const created = [];
     for (const title of titles) {
       created.push(
-        await createPage(db, alice, albumId, {
+        await createPage(db, alice, {
           title,
           description: null,
           date: null,
@@ -41,8 +47,7 @@ describe("page queries", () => {
     });
   };
 
-  const titlesInOrder = async () =>
-    (await listPages(db, alice, albumId))?.map((page) => page.title);
+  const titlesInOrder = async () => (await listPages(db, alice))?.map((page) => page.title);
 
   it("adds new pages at the end", async () => {
     await addPages("Coming home", "First snow", "Birthday");
@@ -50,7 +55,7 @@ describe("page queries", () => {
   });
 
   it("stores and returns partial dates", async () => {
-    const page = await createPage(db, alice, albumId, {
+    const page = await createPage(db, alice, {
       title: "First snow",
       description: null,
       date: { precision: "season", year: 2026, season: "winter" },
@@ -76,7 +81,7 @@ describe("page queries", () => {
 
   it("refuses sticker labels that are too long to print", async () => {
     await expect(
-      createPage(db, alice, albumId, {
+      createPage(db, alice, {
         title: "Birthday",
         description: null,
         date: null,
@@ -106,18 +111,44 @@ describe("page queries", () => {
     expect(await titlesInOrder()).toEqual(["Birthday", "Coming home"]);
   });
 
-  it("doesn't let another owner add, read, change, move or delete pages", async () => {
+  it("never reaches pages of another album through a membership", async () => {
     const [page] = await addPages("Coming home");
     const pageId = page?.id ?? "";
     const input = { title: "Hacked", description: null, date: null, stickerLabel: null };
 
-    expect(await createPage(db, bob, albumId, input)).toBeNull();
-    expect(await listPages(db, bob, albumId)).toBeNull();
-    expect(await findPage(db, bob, pageId)).toBeNull();
-    expect(await updatePage(db, bob, pageId, input)).toBeNull();
-    expect(await movePage(db, bob, pageId, "down")).toEqual({ status: "not-found" });
-    expect(await deletePage(db, bob, pageId)).toBe(false);
+    // Bob owns an album, but not this one: his membership can't reach the page
+    expect(await findMembership(db, bob, alice.albumId)).toBeNull();
+    expect(await findPage(db, bobsOwnAlbum, pageId)).toBeNull();
+    expect(await updatePage(db, bobsOwnAlbum, pageId, input)).toBeNull();
+    expect(await movePage(db, bobsOwnAlbum, pageId, "down")).toEqual({ status: "not-found" });
+    expect(await deletePage(db, bobsOwnAlbum, pageId)).toBe(false);
+    expect(await listPages(db, bobsOwnAlbum)).toEqual([]);
 
     expect(await titlesInOrder()).toEqual(["Coming home"]);
+  });
+
+  it("lets an editor add, change, move and delete pages", async () => {
+    await addTestMember(db, alice.albumId, bob, "editor");
+    const editor = await findMembership(db, bob, alice.albumId);
+    if (!editor) throw new Error("Bob should be an editor");
+    const [first] = await addPages("Coming home");
+
+    const added = await createPage(db, editor, {
+      title: "First snow",
+      description: null,
+      date: null,
+      stickerLabel: null,
+    });
+    await updatePage(db, editor, first?.id ?? "", {
+      title: "Home at last",
+      description: null,
+      date: null,
+      stickerLabel: null,
+    });
+    await movePage(db, editor, added.id, "up");
+    expect(await titlesInOrder()).toEqual(["First snow", "Home at last"]);
+
+    expect(await deletePage(db, editor, added.id)).toBe(true);
+    expect(await titlesInOrder()).toEqual(["Home at last"]);
   });
 });
