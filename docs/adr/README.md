@@ -18,7 +18,7 @@ File name: `NNNN-short-title.md`. Sections:
 
 | ADR                                                   | Title                                    | Status                              |
 | ----------------------------------------------------- | ---------------------------------------- | ----------------------------------- |
-| [0001](0001-qr-code-access-model.md)                  | How people who scan a QR code get access | Accepted                            |
+| [0001](0001-qr-code-access-model.md)                  | How people who scan a QR code get access | Accepted, partly superseded by 0009 |
 | [0002](0002-free-tier-services-only.md)               | Free-tier services only                  | Accepted                            |
 | [0003](0003-database-and-database-library.md)         | Database and database library            | Accepted, partly superseded by 0008 |
 | [0004](0004-owner-login.md)                           | Owner login                              | Accepted                            |
@@ -26,3 +26,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0006](0006-video-conversion-storage-and-playback.md) | Video conversion, storage and playback   | Accepted                            |
 | [0007](0007-styling-and-design-tokens.md)             | Styling and design tokens                | Accepted                            |
 | [0008](0008-pglite-for-development-and-tests.md)      | PGlite for local development and tests   | Accepted                            |
+| [0009](0009-short-link-redirect-status.md)            | Short-link redirect status               | Accepted                            |
