@@ -6,7 +6,12 @@ import type { Database } from "@/server/db/client";
 import { albums, pages } from "@/server/db/schema";
 import type { OwnerId } from "@/server/owner";
 
-export type PageInput = { title: string; description: string | null; date: PartialDate | null };
+export type PageInput = {
+  title: string;
+  description: string | null;
+  date: PartialDate | null;
+  stickerLabel: string | null;
+};
 
 type PageRow = typeof pages.$inferSelect;
 
@@ -18,6 +23,7 @@ const toPage = (row: PageRow) => ({
   title: row.title,
   description: row.description,
   date: fromDateColumns(row),
+  stickerLabel: row.stickerLabel,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
@@ -63,6 +69,7 @@ export const createPage = async (
       position: sql`(select coalesce(max(${pages.position}) + 1, 0) from ${pages} where ${pages.albumId} = ${album.id})`,
       title: page.title,
       description: page.description,
+      stickerLabel: page.stickerLabel,
       ...toDateColumns(page.date),
     })
     .returning();
@@ -80,7 +87,12 @@ export const updatePage = async (
   if (!isUuid(pageId)) return null;
   const [row] = await db
     .update(pages)
-    .set({ title: page.title, description: page.description, ...toDateColumns(page.date) })
+    .set({
+      title: page.title,
+      description: page.description,
+      stickerLabel: page.stickerLabel,
+      ...toDateColumns(page.date),
+    })
     .where(and(eq(pages.id, pageId), inArray(pages.albumId, ownedAlbumIds(db, ownerId))))
     .returning();
   if (!row) return null;

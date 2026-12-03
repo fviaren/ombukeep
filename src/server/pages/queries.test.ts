@@ -26,7 +26,14 @@ describe("page queries", () => {
   const addPages = async (...titles: string[]) => {
     const created = [];
     for (const title of titles) {
-      created.push(await createPage(db, alice, albumId, { title, description: null, date: null }));
+      created.push(
+        await createPage(db, alice, albumId, {
+          title,
+          description: null,
+          date: null,
+          stickerLabel: null,
+        }),
+      );
     }
     return created.map((page) => {
       if (!page) throw new Error("Page was not created");
@@ -47,12 +54,35 @@ describe("page queries", () => {
       title: "First snow",
       description: null,
       date: { precision: "season", year: 2026, season: "winter" },
+      stickerLabel: null,
     });
     expect((await findPage(db, alice, page?.id ?? ""))?.date).toEqual({
       precision: "season",
       year: 2026,
       season: "winter",
     });
+  });
+
+  it("stores a sticker label and clears it again", async () => {
+    const [page] = await addPages("The ceremony at the old church");
+    const pageId = page?.id ?? "";
+    const input = { title: "The ceremony at the old church", description: null, date: null };
+
+    await updatePage(db, alice, pageId, { ...input, stickerLabel: "Vows" });
+    expect((await findPage(db, alice, pageId))?.stickerLabel).toBe("Vows");
+    await updatePage(db, alice, pageId, { ...input, stickerLabel: null });
+    expect((await findPage(db, alice, pageId))?.stickerLabel).toBeNull();
+  });
+
+  it("refuses sticker labels that are too long to print", async () => {
+    await expect(
+      createPage(db, alice, albumId, {
+        title: "Birthday",
+        description: null,
+        date: null,
+        stickerLabel: "x".repeat(41),
+      }),
+    ).rejects.toThrow();
   });
 
   it("moves a page up and down, and reports where it landed", async () => {
@@ -79,7 +109,7 @@ describe("page queries", () => {
   it("doesn't let another owner add, read, change, move or delete pages", async () => {
     const [page] = await addPages("Coming home");
     const pageId = page?.id ?? "";
-    const input = { title: "Hacked", description: null, date: null };
+    const input = { title: "Hacked", description: null, date: null, stickerLabel: null };
 
     expect(await createPage(db, bob, albumId, input)).toBeNull();
     expect(await listPages(db, bob, albumId)).toBeNull();

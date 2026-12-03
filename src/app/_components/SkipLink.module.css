@@ -16,3 +16,10 @@
 .skipLink:focus-visible {
   transform: none;
 }
+
+/* Only the content is printed, such as a sticker sheet */
+@media print {
+  .skipLink {
+    display: none;
+  }
+}

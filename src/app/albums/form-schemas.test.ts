@@ -38,7 +38,20 @@ describe("parsePageForm", () => {
         title: "First snow",
         description: "Cold paws.",
         date: { precision: "season", year: 2026, season: "winter" },
+        stickerLabel: null,
       },
+    });
+  });
+
+  it("keeps a trimmed sticker label and refuses one too long to print", () => {
+    const base = { title: "The ceremony", description: "" };
+    const short = parsePageForm({ ...base, stickerLabel: "  Vows " });
+    expect(short.success && short.data.stickerLabel).toBe("Vows");
+
+    const long = parsePageForm({ ...base, stickerLabel: "x".repeat(41) });
+    expect(long).toMatchObject({
+      success: false,
+      fieldErrors: { stickerLabel: expect.stringMatching(/40 characters/) },
     });
   });
 

@@ -25,7 +25,11 @@ export const PageList = ({ albumId, pages }: PageListProps) => {
         {pages.map((page, index) => (
           <li className={styles.item} key={page.id}>
             <div className={styles.itemText}>
-              <h3>{page.title}</h3>
+              <h3>
+                <Link className={styles.titleLink} href={`/albums/${albumId}/pages/${page.id}`}>
+                  {page.title}
+                </Link>
+              </h3>
               {page.date && (
                 <p className={styles.date}>
                   <time dateTime={page.date.dateTime}>{page.date.label}</time>

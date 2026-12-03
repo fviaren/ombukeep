@@ -4,9 +4,9 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Owners can create an account and build albums
-> of text pages (milestone M3); QR codes are next. See the
-> [roadmap](docs/roadmap.md).
+> **Status:** early development. Owners can build albums of text pages and
+> print a QR sticker for each page (milestone M4). Sharing albums with family
+> is next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -76,6 +76,24 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 - Every change goes through a server action that checks the session and
   validates input with Zod, so forms keep working on slow connections.
 
+## QR codes and stickers
+
+- Every page has a permanent short link, such as `/p/k7xq2mbd`. The code is
+  random, made of digits and consonants only, so it never spells a word and
+  has no look-alike characters. It also works typed in capitals.
+- The short link never changes, even when the page is renamed or moved. When
+  a page is deleted, its code is kept, says the page is gone, and is never
+  given to another page.
+- The album's owner is taken to the page. Everyone else sees the same "This
+  album is private" screen for every code, without any title, so a
+  photographed sticker reveals nothing.
+- QR codes are drawn on the server as SVG, with enough error correction to
+  survive a scratched sticker.
+- A sticker sheet per album prints on A4 or US Letter, with regular or small
+  stickers, cut lines and a label under each code. The screen shows each sheet
+  at real size, scaled down on phones. Printing leaves out everything else on
+  the screen, and always prints on white.
+
 ## Accessibility
 
 - Semantic HTML, full keyboard support, visible focus and a skip link.
@@ -125,7 +143,8 @@ Neon is added through Vercel's marketplace, which sets `DATABASE_URL` and gives
 every preview its own copy of the database. Migrations run during the Vercel
 build (`npm run vercel-build`). Deployed sites also need `BETTER_AUTH_SECRET`
 and `RESEND_API_KEY`, and production needs `BETTER_AUTH_URL`; the app refuses
-to start without them.
+to start without them. `BETTER_AUTH_URL` is also the address printed in every
+QR code, so it must be the final domain before anyone prints stickers.
 
 ## Commands
 

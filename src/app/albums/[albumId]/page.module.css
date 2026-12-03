@@ -66,6 +66,15 @@
   }
 }
 
+.titleLink {
+  color: inherit;
+  text-decoration-color: var(--color-border-strong);
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
 .date {
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);

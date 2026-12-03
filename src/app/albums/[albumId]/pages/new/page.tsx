@@ -33,7 +33,12 @@ const NewPagePage = async ({ params }: NewPagePageProps) => {
         <h1>New page</h1>
         <PageForm
           action={createPageAction.bind(null, album.id)}
-          initialValues={{ title: "", description: "", ...toDateFieldValues(null) }}
+          initialValues={{
+            title: "",
+            description: "",
+            stickerLabel: "",
+            ...toDateFieldValues(null),
+          }}
           submitLabel="Add page"
           cancelHref={`/albums/${album.id}`}
         />

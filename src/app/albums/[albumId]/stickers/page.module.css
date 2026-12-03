@@ -1,0 +1,217 @@
+.page {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-m);
+  max-inline-size: 40rem;
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+  padding: var(--space-m);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+
+  & legend {
+    padding-inline: var(--space-2xs);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* Large enough to tap on a phone */
+.choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+
+  & input {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-accent);
+  }
+}
+
+.printBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+
+  & p {
+    flex: 1 1 20rem;
+    color: var(--color-text-muted);
+  }
+}
+
+/* Sheets are drawn at real size where the window is wide enough, and
+   scaled down to fit narrower ones. Every length is a multiple of --cm. */
+.sheets {
+  --cm: min(1cm, 100cqi / var(--paper-width));
+  --pt: calc(var(--cm) / 28.3465);
+  --label-size: 11;
+  --album-title-size: 8;
+
+  display: grid;
+  gap: var(--space-l);
+  container-type: inline-size;
+
+  &[data-size="small"] {
+    --label-size: 7.5;
+    --album-title-size: 6;
+  }
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-s);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+.paper {
+  display: grid;
+  inline-size: calc(var(--paper-width) * var(--cm));
+  block-size: calc(var(--paper-height) * var(--cm));
+  padding: calc(var(--paper-margin) * var(--cm));
+  background-color: var(--color-qr-paper);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 15%);
+}
+
+/* The slots sit behind the stickers, in the same grid cell and layout */
+.slots,
+.grid {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-rows: repeat(var(--rows), calc(var(--sticker-height) * var(--cm)));
+  grid-template-columns: repeat(var(--columns), calc(var(--sticker-width) * var(--cm)));
+  place-content: start center;
+}
+
+.grid {
+  padding: 0;
+  list-style: none;
+}
+
+/* Fainter than the cut lines, and the same in both modes, since the paper
+   is always white */
+.slot {
+  outline: 1px dotted color-mix(in srgb, var(--color-qr-ink) 25%, var(--color-qr-paper));
+  outline-offset: -0.5px;
+}
+
+.sticker {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: calc(0.15 * var(--cm));
+  align-content: start;
+  justify-items: center;
+  padding: calc(0.3 * var(--cm)) calc(0.25 * var(--cm));
+  font-family: var(--font-body);
+  color: var(--color-qr-ink);
+  text-align: center;
+  background-color: var(--color-qr-paper);
+
+  /* Cut lines; shared edges overlap so they print once */
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -0.5px;
+  break-inside: avoid;
+}
+
+.qr {
+  inline-size: calc(var(--qr-size) * var(--cm));
+}
+
+.label {
+  display: -webkit-box;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: calc(var(--label-size) * var(--pt));
+  font-weight: var(--font-weight-strong);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.albumTitle {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: calc(var(--album-title-size) * var(--pt));
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Each sheet is one printed page, with margins every printer can reach */
+@page a4 {
+  size: a4;
+  margin: 1cm;
+}
+
+@page letter {
+  size: letter;
+  margin: 1cm;
+}
+
+@media print {
+  .screenOnly,
+  .slots {
+    display: none;
+  }
+
+  .page,
+  .sheets {
+    display: block;
+  }
+
+  /* The printer's page and its margins replace the drawn paper */
+  .sheets {
+    --cm: 1cm;
+  }
+
+  .paper {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .a4 {
+    page: a4;
+  }
+
+  .letter {
+    page: letter;
+  }
+
+  .sheet {
+    display: block;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+}
