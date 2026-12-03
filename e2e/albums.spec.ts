@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { demo } from "../src/content/demo";
-import { addPage, createAlbum, signIn, signUpAndVerify, useOwnIpAddress } from "./helpers";
+import { addPage, createAlbum, signIn, signUpAndVerify, assignOwnIpAddress } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await useOwnIpAddress(page);
+  await assignOwnIpAddress(page);
 });
 
 const pageTitlesInOrder = (page: Page) =>
@@ -119,7 +119,7 @@ test("another owner's album looks like it doesn't exist", async ({ page }) => {
   await signIn(page, demo.email, demo.password);
   await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
 
-  for (const path of ["", "/edit", "/delete", "/pages/new", "/stickers"]) {
+  for (const path of ["", "/edit", "/delete", "/pages/new", "/stickers", "/sharing"]) {
     const response = await page.goto(`${albumUrl}${path}`);
     expect(response?.status()).toBe(404);
     await expect(page.getByText("Private diary")).toHaveCount(0);

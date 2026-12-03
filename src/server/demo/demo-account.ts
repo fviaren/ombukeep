@@ -1,6 +1,7 @@
 import "server-only";
 import { hashPassword } from "better-auth/crypto";
 import { demo } from "@/content/demo";
+import { setAlbumPassword } from "@/server/access/album-password";
 import { createAlbum } from "@/server/albums/queries";
 import { auth } from "@/server/auth/auth";
 import { db } from "@/server/db/client";
@@ -33,6 +34,9 @@ export const ensureDemoAccount = async () => {
     });
     for (const page of album.pages) {
       await createPage(db, ownerId, created.id, page);
+    }
+    if (album.visitorPassword) {
+      await setAlbumPassword(db, ownerId, created.id, album.visitorPassword);
     }
   }
 };

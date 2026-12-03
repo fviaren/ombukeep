@@ -16,7 +16,7 @@ export type PageInput = {
 type PageRow = typeof pages.$inferSelect;
 
 // Database rows are parsed into a PartialDate at this boundary
-const toPage = (row: PageRow) => ({
+export const toPage = (row: PageRow) => ({
   id: row.id,
   albumId: row.albumId,
   position: row.position,

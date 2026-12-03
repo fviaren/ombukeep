@@ -36,7 +36,7 @@ export const uniqueEmail = (label: string) =>
 
 // Rate limits are per IP address, and every test comes from localhost. A made-up
 // address per test keeps tests from using up each other's attempts.
-export const useOwnIpAddress = async (page: Page) => {
+export const assignOwnIpAddress = async (page: Page) => {
   const part = () => Math.floor(Math.random() * 250) + 1;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
 };
@@ -91,4 +91,13 @@ export const expectNoAccessibilityViolations = async (page: Page) => {
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(results.violations).toEqual([]);
+};
+
+// Opens a page from its album and reads the short link printed on its sticker
+export const openPageAndReadShortLink = async (page: Page, title: string) => {
+  await page.getByRole("link", { name: title, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  const shortLink = await page.getByText(/\/p\/[a-z0-9]{8}$/).textContent();
+  if (!shortLink) throw new Error("No short link on the page");
+  return { pageUrl: page.url(), shortLink };
 };

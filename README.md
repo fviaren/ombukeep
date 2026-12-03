@@ -4,17 +4,17 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Owners can build albums of text pages and
-> print a QR sticker for each page (milestone M4). Sharing albums with family
-> is next. See the [roadmap](docs/roadmap.md).
+> **Status:** early development. Owners can build albums of text pages, print
+> a QR sticker for each page and share an album with a password (milestone
+> M5). Co-owners and editors are next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
 You create an **album** and fill it with **pages**. Each page has a title, a
 description, photos and videos. Every page also gets its own **QR code** that
-you print and stick into a physical scrapbook. When family and friends scan it
-with their phone, they see that page's photos and videos online, and nobody
-else can.
+you print and stick into a physical scrapbook. When the people you share the
+album with scan it with their phone and enter the album's password, they see
+that page's photos and videos online. Nobody else can.
 
 ## Privacy by design
 
@@ -84,8 +84,8 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 - The short link never changes, even when the page is renamed or moved. When
   a page is deleted, its code is kept, says the page is gone, and is never
   given to another page.
-- The album's owner is taken to the page. Everyone else sees the same "This
-  album is private" screen for every code, without any title, so a
+- The album's owner is taken to the page. Everyone else first sees the same
+  "This album is private" screen for every code, without any title, so a
   photographed sticker reveals nothing.
 - QR codes are drawn on the server as SVG, with enough error correction to
   survive a scratched sticker.
@@ -93,6 +93,26 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   stickers, cut lines and a label under each code. The screen shows each sheet
   at real size, scaled down on phones. Printing leaves out everything else on
   the screen, and always prints on white.
+
+## Sharing with visitors
+
+- The owner sets one password per album. Visitors enter it once on each
+  device, and unlocking one page unlocks the whole album
+  ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
+- A wrong password and an album without a password get the same answer, so
+  the screen never reveals anything about the album.
+- The password is stored as an argon2id hash. A device that enters it gets a
+  random token in a cookie scripts can't read, and the database keeps only a
+  hash of that token. Access lasts a year.
+- Wrong guesses are limited per address and per album, with limits stored in
+  the database. The per-album limit is much higher, so one person guessing
+  can't lock everyone else out.
+- The owner sees how many devices have opened the album and can sign them all
+  out. Changing or removing the password signs them out too. A visitor can make
+  a borrowed phone forget the album.
+- Visitors move between pages and the album's contents using short links only,
+  and can't reach any editing screen. Owners can preview exactly what visitors
+  see.
 
 ## Accessibility
 

@@ -5,6 +5,11 @@ branch and pull request, and ends with something you can try in the browser.
 
 ## Milestones
 
+Two milestones were added after the first plan: co-owners and editors (M6)
+on 2026-12-02, and audiences (M7) on 2026-12-03, so the later ones moved up.
+ADRs 0005 and 0006, written before that, call photos M6 and videos M7; they
+are now M8 and M9.
+
 ### M0. Decisions (documents only)
 
 - ADRs for free-tier services and hosting, database and database library,
@@ -64,8 +69,7 @@ branch and pull request, and ends with something you can try in the browser.
   - Optionally, the album title as a smaller second line.
   - The label is printed only. It's never part of the QR code or the short
     link, which stay meaningless to anyone who sees them.
-- Until M5, only the owner can open a page from its QR code. Everyone else
-  sees "This album is private".
+- Only the owner could open a page from its QR code until M5.
 - **Before printing real stickers:** choose the domain and set it as
   `BETTER_AUTH_URL` in production. Printed codes keep that address forever.
 - **Done when** you can print a sheet, scan a sticker with a phone and reach
@@ -73,13 +77,73 @@ branch and pull request, and ends with something you can try in the browser.
 
 ### M5. Viewer access
 
-- Album password and the "This album is private" screen.
-- Remembered devices, limits on password guesses, "log everyone out".
+- One password per album, set, changed or removed on the album's Sharing
+  screen. It's hashed with argon2id, using Node's built-in implementation, so
+  no new dependency was needed. At least 8 characters, and spaces around it
+  are ignored, because phone keyboards add them.
+- The "This album is private" screen asks for the password. It gives the
+  same answer for a wrong password and for an album without one.
+- A device that enters the password is remembered for a year: an access
+  grant on the server, and a random token in a cookie scripts can't read.
+  Grants that can't be used any more are removed whenever someone unlocks the
+  album, so there's no scheduled cleanup job.
+- Wrong guesses: 10 per address and album every 15 minutes, and 100 per album
+  every hour.
+- The owner sees how many devices have access and can sign them all out.
+  Changing or removing the password does the same. A visitor can make a
+  borrowed device forget the album.
+- Read-only screens for visitors: each page, with previous and next links,
+  and the album's contents. They stay on short-link addresses. The owner can
+  preview them ("Preview as a visitor").
+- The sticker screen reminds the owner to set a password before printing,
+  and "Print QR stickers" sits in the album's Sharing section, after the
+  password.
+- The demo's "Biscuit's first year" album has the password "biscuit loves the
+  beach", meant to be shown on the landing page.
 - **Done when** a phone without access sees nothing, a phone with the
   password sees the page, and tests prove both.
 
-### M6. Photos
+### M6. Co-owners and editors
 
+- An album can have several members, each an owner or an editor. Editors
+  change pages and add photos and videos. Owners can also manage sharing and
+  members, and delete the album.
+- Owners invite members by email. The invited person signs in or signs up to
+  accept, and owners can remove members. An album always keeps at least one
+  owner.
+- Every access check asks for the person's role in the album, not only
+  whether they created it. It comes before photos and videos, so their code
+  is written for roles from the start.
+- **Done when** an editor can change pages but not delete the album or change
+  its sharing, and tests prove what each role can and can't do.
+
+### M7. Audiences
+
+- An album can have audiences, such as "Family" and "Friends", each with its
+  own password. Each page can be limited to one or more audiences; a page
+  without any is for everyone the album is shared with. For example, a party
+  album can keep the photos of children for family only.
+- A visitor sees only the pages their audience may see, in the album's
+  contents and the previous and next links. Scanning another page's code
+  shows the same locked screen as any private page, so it reveals nothing.
+- The access grants from M5 gain an audience. Signing out, changing a
+  password and the limits on guesses work per audience.
+- It changes ADR 0001 ("unlocking any page unlocks the whole album"), so it
+  starts with a new ADR. Open questions for it: whether the album password
+  from M5 becomes an "Everyone" audience that sees only unrestricted pages,
+  and what the owner's preview shows.
+- It comes before photos and videos, so their access checks include
+  audiences from the start.
+- **Done when** a visitor with one audience's password can't see another
+  audience's pages by any route, and tests prove it.
+
+### M8. Photos
+
+- **Design the visitor screens first,** with fictional or freely licensed
+  demo photos and mockups to choose from before any code: the album's
+  contents as a grid of cover photos instead of a list of titles, and a page
+  as its photos with a clear way to the previous and next page (for example
+  a compact "← Previous · 2 of 5 · Next →" bar, and swiping on phones).
 - Choose photos, read the capture date, strip location data and resize in the
   browser, then upload straight to storage.
 - Optional date per photo, prefilled from the photo when available.
@@ -87,7 +151,7 @@ branch and pull request, and ends with something you can try in the browser.
 - **Done when** photos show only to allowed viewers, and a test confirms no
   location data is stored.
 
-### M7. Videos
+### M9. Videos
 
 - Convert in the browser, upload to storage, with progress and a fallback for
   browsers that can't convert.
@@ -95,7 +159,7 @@ branch and pull request, and ends with something you can try in the browser.
 - **Done when** a video uploaded from a phone plays for an allowed viewer,
   and only for them.
 
-### M8. Polish and showcase
+### M10. Polish and showcase
 
 - Landing page, demo content, full README with screenshots and architecture
   notes.
@@ -108,13 +172,14 @@ branch and pull request, and ends with something you can try in the browser.
 - Name ideas.
 - **Done when** it's ready to link from the portfolio.
 
-### M9. Invite links
+### M11. Invite links
 
-- Personal links that can be revoked one at a time (ADR 0001).
+- Personal links that can be revoked one at a time (ADR 0001), each for an
+  audience.
 
 ## Decisions for later
 
-- **Photo and video dates (M6, M7):** read the date from the file's metadata
+- **Photo and video dates (M8, M9):** read the date from the file's metadata
   before it is stripped, prefill it, and let the owner edit it. Scanned
   photos and photos forwarded through chat apps often carry a wrong date or
   none, so the date must always be editable and optional.
@@ -129,6 +194,10 @@ branch and pull request, and ends with something you can try in the browser.
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
 - **Timeline view:** show an album or a page along a timeline.
+- **Audiences per photo or video:** limit a single photo or video to some
+  audiences, for the odd photo on an otherwise shared page. Pages stay the
+  main way to split an album, because marking every photo is slow and easy
+  to get wrong.
 - **Audio memories:** audio files as media items, and recording a voice note
   straight in the browser.
 - **Starter pages:** when creating an album, optionally pick a set of
