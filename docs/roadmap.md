@@ -127,18 +127,18 @@ are now M8 and M9.
 ### M7. Audiences
 
 - An album can have audiences, such as "Family" and "Friends", each with its
-  own password. Each page can be limited to one or more audiences; a page
-  without any is for everyone the album is shared with. For example, a party
-  album can keep the photos of children for family only.
-- A visitor sees only the pages their audience may see, in the album's
+  own password (ADR 0011). Today's album password becomes the "Everyone"
+  audience, which sees only the pages that are for everyone.
+- Each page is for everyone the album is shared with, or for chosen
+  audiences. Owners and editors choose; only owners create audiences and set
+  their passwords. A page whose audiences are all deleted stays hidden.
+- A visitor sees only the pages their audiences may see, in the album's
   contents and the previous and next links. Scanning another page's code
   shows the same locked screen as any private page, so it reveals nothing.
-- The access grants from M5 gain an audience. Signing out, changing a
-  password and the limits on guesses work per audience.
-- It changes ADR 0001 ("unlocking any page unlocks the whole album"), so it
-  starts with a new ADR. Open questions for it: whether the album password
-  from M5 becomes an "Everyone" audience that sees only unrestricted pages,
-  and what the owner's preview shows.
+- A device that enters several audiences' passwords sees all their pages.
+- Changing or deleting an audience's password signs out its devices only.
+  Limits on wrong guesses stay per address and per album.
+- Members preview the album as any audience.
 - It comes before photos and videos, so their access checks include
   audiences from the start.
 - **Done when** a visitor with one audience's password can't see another
