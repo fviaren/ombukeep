@@ -32,6 +32,8 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
   const devices =
     hasPassword && isOwner(membership) ? await countActiveGrants(db, membership) : null;
   // Visitors reach the album through a page's short link
+  const copy = isOwner(membership) ? sharingCopy : sharingCopy.editor;
+  const sharingText = hasPassword ? copy.withPassword : copy.withoutPassword;
   const firstCode = pages[0] ? await ensureShortLink(db, membership, pages[0].id) : null;
 
   return (
@@ -84,8 +86,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
 
         <section className={styles.sharing} aria-labelledby="sharing-heading">
           <h2 id="sharing-heading">Sharing</h2>
-          <p>{hasPassword ? sharingCopy.withPassword : sharingCopy.withoutPassword}</p>
-          {!hasPassword && !isOwner(membership) && <p>{sharingCopy.stickers.askOwner}</p>}
+          <p>{sharingText}</p>
           {devices !== null && (
             <p className={styles.sharingStatus}>
               {devices === 0

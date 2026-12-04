@@ -15,7 +15,16 @@ export const sharingCopy = {
     withoutPassword:
       "Nobody else can open these codes yet. Set a password so the people you share the album with can see its pages.",
     withPassword: "Anyone who scans these codes needs the album's password to see the pages.",
-    askOwner: "Ask one of the album's owners to set a password.",
+  },
+  // Editors can print stickers and preview, but only owners set the
+  // password (ADR 0010), so they're told what it means for the codes
+  editor: {
+    withoutPassword:
+      "Visitors can't open this album yet: one of its owners needs to set a password first. You can already print QR stickers and preview what visitors will see.",
+    withPassword:
+      "Anyone with the album's password can open it by scanning a QR code. Only owners can change the password.",
+    stickersWithoutPassword:
+      "Nobody else can open these codes until one of the album's owners sets a password.",
   },
   done: {
     "password-set": "Password saved.",

@@ -103,21 +103,19 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
 
         {/* Printing before sharing is set up would make codes nobody can open */}
         <aside className={`${styles.sharingNote} ${styles.screenOnly}`} aria-label="Sharing">
-          {album.passwordHash === null ? (
+          {album.passwordHash !== null ? (
+            <p>{sharingCopy.stickers.withPassword}</p>
+          ) : isOwner(membership) ? (
             <>
               <p>{sharingCopy.stickers.withoutPassword}</p>
-              {isOwner(membership) ? (
-                <div>
-                  <ButtonLink size="small" href={`/albums/${album.id}/sharing`}>
-                    Set a password
-                  </ButtonLink>
-                </div>
-              ) : (
-                <p>{sharingCopy.stickers.askOwner}</p>
-              )}
+              <div>
+                <ButtonLink size="small" href={`/albums/${album.id}/sharing`}>
+                  Set a password
+                </ButtonLink>
+              </div>
             </>
           ) : (
-            <p>{sharingCopy.stickers.withPassword}</p>
+            <p>{sharingCopy.editor.stickersWithoutPassword}</p>
           )}
         </aside>
 
