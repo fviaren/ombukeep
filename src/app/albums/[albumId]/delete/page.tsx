@@ -5,7 +5,7 @@ import { Button } from "@/components/Button/Button";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireOwnership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { listPages } from "@/server/pages/queries";
 import { deleteAlbumAction } from "../../actions";
@@ -18,11 +18,10 @@ type DeleteAlbumPageProps = Readonly<{ params: Promise<{ albumId: string }> }>;
 const pluralPages = (count: number) => (count === 1 ? "1 page" : `${count} pages`);
 
 const DeleteAlbumPage = async ({ params }: DeleteAlbumPageProps) => {
-  const { ownerId } = await requireOwner();
-  const { albumId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
+  const ownership = await requireOwnership((await params).albumId);
+  const album = await findAlbum(db, ownership);
   if (!album) notFound();
-  const pageCount = (await listPages(db, ownerId, album.id))?.length ?? 0;
+  const pageCount = (await listPages(db, ownership)).length;
 
   return (
     <Container>

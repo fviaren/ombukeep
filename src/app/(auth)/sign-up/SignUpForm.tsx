@@ -12,7 +12,9 @@ import type { FormState } from "../auth-errors";
 import { describeAuthError, isExistingAccountError } from "../auth-errors";
 import styles from "../form.module.css";
 
-export const SignUpForm = () => {
+type SignUpFormProps = Readonly<{ returnTo: string }>;
+
+export const SignUpForm = ({ returnTo }: SignUpFormProps) => {
   const router = useRouter();
   const [state, setState] = useState<FormState>({ status: "idle" });
 
@@ -26,7 +28,8 @@ export const SignUpForm = () => {
       name: String(form.get("name")),
       email: String(form.get("email")),
       password: String(form.get("password")),
-      callbackURL: "/albums",
+      // Where the link in the confirmation email leads
+      callbackURL: returnTo,
     });
 
     // An existing address gets the same answer as a new one, so the form

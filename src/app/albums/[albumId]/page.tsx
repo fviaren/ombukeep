@@ -8,7 +8,8 @@ import { findAlbum } from "@/server/albums/queries";
 import { sharingCopy } from "@/content/sharing";
 import { shortLinkPath } from "@/lib/short-code";
 import { countActiveGrants } from "@/server/access/grants";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
+import { isOwner } from "@/server/members/membership";
 import { db } from "@/server/db/client";
 import { listPages } from "@/server/pages/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
@@ -18,22 +19,22 @@ import { PageList } from "./PageList";
 type AlbumPageProps = Readonly<{ params: Promise<{ albumId: string }> }>;
 
 export const generateMetadata = async ({ params }: AlbumPageProps): Promise<Metadata> => {
-  const { ownerId } = await requireOwner();
-  const album = await findAlbum(db, ownerId, (await params).albumId);
+  const album = await findAlbum(db, await requireMembership((await params).albumId));
   return { title: album?.title ?? "Album" };
 };
 
 const AlbumPage = async ({ params }: AlbumPageProps) => {
-  const { ownerId } = await requireOwner();
-  const { albumId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
-  const pages = album ? await listPages(db, ownerId, album.id) : null;
-  // Another owner's album looks exactly like one that doesn't exist
-  if (!album || !pages) notFound();
+  const membership = await requireMembership((await params).albumId);
+  const album = await findAlbum(db, membership);
+  if (!album) notFound();
+  const pages = await listPages(db, membership);
   const hasPassword = album.passwordHash !== null;
-  const devices = hasPassword ? await countActiveGrants(db, ownerId, album.id) : 0;
+  const devices =
+    hasPassword && isOwner(membership) ? await countActiveGrants(db, membership) : null;
   // Visitors reach the album through a page's short link
-  const firstCode = pages[0] ? await ensureShortLink(db, ownerId, pages[0].id) : null;
+  const copy = isOwner(membership) ? sharingCopy : sharingCopy.editor;
+  const sharingText = hasPassword ? copy.withPassword : copy.withoutPassword;
+  const firstCode = pages[0] ? await ensureShortLink(db, membership, pages[0].id) : null;
 
   return (
     <Container>
@@ -47,9 +48,14 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
             <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/edit`}>
               Edit album
             </ButtonLink>
-            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
-              Delete album
+            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
+              Members
             </ButtonLink>
+            {isOwner(membership) && (
+              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
+                Delete album
+              </ButtonLink>
+            )}
           </div>
         </header>
 
@@ -80,8 +86,8 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
 
         <section className={styles.sharing} aria-labelledby="sharing-heading">
           <h2 id="sharing-heading">Sharing</h2>
-          <p>{hasPassword ? sharingCopy.withPassword : sharingCopy.withoutPassword}</p>
-          {hasPassword && (
+          <p>{sharingText}</p>
+          {devices !== null && (
             <p className={styles.sharingStatus}>
               {devices === 0
                 ? "No devices have opened it yet."
@@ -89,9 +95,12 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
             </p>
           )}
           <div className={styles.actions}>
-            <ButtonLink variant="secondary" href={`/albums/${album.id}/sharing`}>
-              {hasPassword ? "Manage sharing" : "Set a password"}
-            </ButtonLink>
+            {/* Only owners decide who can see the album (ADR 0010) */}
+            {isOwner(membership) && (
+              <ButtonLink variant="secondary" href={`/albums/${album.id}/sharing`}>
+                {hasPassword ? "Manage sharing" : "Set a password"}
+              </ButtonLink>
+            )}
             {/* After the password: printed codes are only useful once it's set */}
             {pages.length > 0 && (
               <ButtonLink variant="secondary" href={`/albums/${album.id}/stickers`}>

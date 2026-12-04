@@ -2,15 +2,16 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { like } from "drizzle-orm";
 import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import { accessGrants, albums, passwordGuesses, users } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
-import { toOwnerIdFromVerifiedSession } from "@/server/owner";
-import { createTestDatabase, createTestUser } from "@/test/test-database";
+import type { OwnerMembership } from "@/server/members/membership";
+import type { UserId } from "@/server/user-id";
+import { toUserIdFromVerifiedSession } from "@/server/user-id";
+import { addTestMember, createTestDatabase, createTestUser } from "@/test/test-database";
 import { findAlbumPasswordHash, removeAlbumPassword, setAlbumPassword } from "./album-password";
 import {
   countActiveGrants,
   createAccessGrant,
   deleteAccessGrant,
-  findAccessAsOwner,
+  findAccessAsMember,
   findAccessByToken,
   grantLifetimeMs,
   removeUnusableGrants,
@@ -28,8 +29,10 @@ const minutes = (count: number) => count * 60 * 1000;
 
 describe("access to albums", () => {
   let db: Awaited<ReturnType<typeof createTestDatabase>>;
-  let alice: OwnerId;
-  let bob: OwnerId;
+  let alice: UserId;
+  let bob: UserId;
+  let album: OwnerMembership;
+  let otherAlbum: OwnerMembership;
   let albumId: string;
   let otherAlbumId: string;
 
@@ -38,43 +41,44 @@ describe("access to albums", () => {
   }, 60_000);
 
   beforeEach(async () => {
+    // Deleting an account keeps albums with no owner left until account
+    // deletion is built (ADR 0010), so albums are cleared too
+    await db.delete(albums);
     await db.delete(users);
-    alice = toOwnerIdFromVerifiedSession(await createTestUser(db, "alice"));
-    bob = toOwnerIdFromVerifiedSession(await createTestUser(db, "bob"));
-    albumId = (await createAlbum(db, alice, { title: "Biscuit", description: null })).id;
-    otherAlbumId = (await createAlbum(db, alice, { title: "Trip", description: null })).id;
+    alice = toUserIdFromVerifiedSession(await createTestUser(db, "alice"));
+    bob = toUserIdFromVerifiedSession(await createTestUser(db, "bob"));
+    album = (await createAlbum(db, alice, { title: "Biscuit", description: null })).ownership;
+    otherAlbum = (await createAlbum(db, alice, { title: "Trip", description: null })).ownership;
+    albumId = album.albumId;
+    otherAlbumId = otherAlbum.albumId;
   });
 
   describe("album passwords", () => {
-    it("are set and removed only by the owner", async () => {
+    it("are set and removed for one album only", async () => {
       expect(await findAlbumPasswordHash(db, albumId)).toBeNull();
-      expect(await setAlbumPassword(db, bob, albumId, "not my album")).toBe(false);
-      expect(await findAlbumPasswordHash(db, albumId)).toBeNull();
-
-      expect(await setAlbumPassword(db, alice, albumId, "biscuit loves the beach")).toBe(true);
+      expect(await setAlbumPassword(db, album, "biscuit loves the beach")).toBe(true);
       const hash = await findAlbumPasswordHash(db, albumId);
       expect(await verifyAlbumPassword("biscuit loves the beach", hash)).toBe(true);
+      expect(await findAlbumPasswordHash(db, otherAlbumId)).toBeNull();
 
-      expect(await removeAlbumPassword(db, bob, albumId)).toBe(false);
-      expect(await findAlbumPasswordHash(db, albumId)).toBe(hash);
-      expect(await removeAlbumPassword(db, alice, albumId)).toBe(true);
+      expect(await removeAlbumPassword(db, album)).toBe(true);
       expect(await findAlbumPasswordHash(db, albumId)).toBeNull();
     });
 
     it("sign out every device when changed or removed", async () => {
-      await setAlbumPassword(db, alice, albumId, "first password");
+      await setAlbumPassword(db, album, "first password");
       const before = await createAccessGrant(db, albumId);
-      await setAlbumPassword(db, alice, albumId, "second password");
+      await setAlbumPassword(db, album, "second password");
       expect(await findAccessByToken(db, albumId, before.token)).toBeNull();
 
       const after = await createAccessGrant(db, albumId);
       expect(await findAccessByToken(db, albumId, after.token)).not.toBeNull();
-      await removeAlbumPassword(db, alice, albumId);
+      await removeAlbumPassword(db, album);
       expect(await findAccessByToken(db, albumId, after.token)).toBeNull();
     });
 
     it("are never stored as typed", async () => {
-      await setAlbumPassword(db, alice, albumId, "biscuit loves the beach");
+      await setAlbumPassword(db, album, "biscuit loves the beach");
       const [row] = await db.select().from(albums);
       expect(JSON.stringify(row)).not.toContain("biscuit loves");
     });
@@ -105,18 +109,14 @@ describe("access to albums", () => {
       expect(await findAccessByToken(db, albumId, token, expiresAt)).toBeNull();
     });
 
-    it("are all revoked by the owner, and only by the owner", async () => {
+    it("are all revoked at once, for one album only", async () => {
       const { token } = await createAccessGrant(db, albumId);
       const other = await createAccessGrant(db, otherAlbumId);
-      expect(await countActiveGrants(db, alice, albumId)).toBe(1);
-      expect(await countActiveGrants(db, bob, albumId)).toBe(0);
+      expect(await countActiveGrants(db, album)).toBe(1);
 
-      expect(await revokeAccessGrants(db, bob, albumId)).toBe(false);
-      expect(await findAccessByToken(db, albumId, token)).not.toBeNull();
-
-      expect(await revokeAccessGrants(db, alice, albumId)).toBe(true);
+      await revokeAccessGrants(db, album);
       expect(await findAccessByToken(db, albumId, token)).toBeNull();
-      expect(await countActiveGrants(db, alice, albumId)).toBe(0);
+      expect(await countActiveGrants(db, album)).toBe(0);
       expect(await findAccessByToken(db, otherAlbumId, other.token)).not.toBeNull();
     });
 
@@ -133,7 +133,7 @@ describe("access to albums", () => {
       await createAccessGrant(db, albumId, new Date(now.getTime() - grantLifetimeMs - 1000));
       const current = await createAccessGrant(db, albumId, now);
       await createAccessGrant(db, otherAlbumId);
-      await revokeAccessGrants(db, alice, otherAlbumId);
+      await revokeAccessGrants(db, otherAlbum);
 
       await removeUnusableGrants(db, albumId, now);
       await removeUnusableGrants(db, otherAlbumId, now);
@@ -143,13 +143,17 @@ describe("access to albums", () => {
 
     it("go with their album", async () => {
       await createAccessGrant(db, albumId);
-      await deleteAlbum(db, alice, albumId);
+      await deleteAlbum(db, album);
       expect(await db.select().from(accessGrants)).toEqual([]);
     });
 
-    it("are never needed by the owner, and never given to anyone else", async () => {
-      expect(await findAccessAsOwner(db, alice, albumId)).toEqual({ albumId, via: "owner" });
-      expect(await findAccessAsOwner(db, bob, albumId)).toBeNull();
+    it("are never needed by members, and never given to anyone else", async () => {
+      expect(await findAccessAsMember(db, alice, albumId)).toEqual({ albumId, via: "member" });
+      expect(await findAccessAsMember(db, bob, albumId)).toBeNull();
+
+      await addTestMember(db, albumId, bob, "editor");
+      expect(await findAccessAsMember(db, bob, albumId)).toEqual({ albumId, via: "member" });
+      expect(await findAccessAsMember(db, bob, otherAlbumId)).toBeNull();
     });
   });
 

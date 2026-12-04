@@ -24,7 +24,7 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
   switch (visit.kind) {
     case "notFound":
       notFound();
-    case "owner":
+    case "member":
       redirect(`/albums/${visit.albumId}`);
     case "unavailable":
       return (

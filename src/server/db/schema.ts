@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { albumRoles } from "@/lib/album-role";
 import {
   bigint,
   boolean,
@@ -6,6 +7,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -90,26 +92,77 @@ export const rateLimits = pgTable("rate_limits", {
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
-// Content tables. Every row can be traced to its owner (ADR 0003).
+// Content tables. Every row can be traced to an album, and every album to its
+// members (ADR 0010).
 
 export const albums = pgTable(
   "albums",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    ownerId: text("owner_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    // Who made the album, for information only: access comes from
+    // album_members (ADR 0010)
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     description: text("description"),
     // The album password as an argon2id hash (ADR 0001). Without one, only
-    // the owner can open the album.
+    // the album's members can open it.
     passwordHash: text("password_hash"),
     ...timestamps,
   },
   (table) => [
-    index("albums_owner_id_idx").on(table.ownerId),
     check("albums_title_length", sql`char_length(${table.title}) between 1 and 120`),
     check("albums_description_length", sql`char_length(${table.description}) <= 2000`),
+  ],
+);
+
+export { albumRoles, type AlbumRole } from "@/lib/album-role";
+
+// Who may change an album, and how (ADR 0010). The only source of truth for
+// access to an album's editing screens.
+export const albumMembers = pgTable(
+  "album_members",
+  {
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role", { enum: albumRoles }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.albumId, table.userId] }),
+    index("album_members_user_id_idx").on(table.userId),
+  ],
+);
+
+// An invitation to join an album, accepted only by the invited email
+// address (ADR 0010). Like access grants, only a hash of the token is kept.
+// Rows stay after use, so a used link can be told apart from a wrong one.
+export const albumInvitations = pgTable(
+  "album_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role", { enum: albumRoles }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("album_invitations_album_id_idx").on(table.albumId),
+    index("album_invitations_invited_by_idx").on(table.invitedBy, table.createdAt),
+    // Stored lowercased, so the same address always matches
+    check("album_invitations_email_lowercase", sql`${table.email} = lower(${table.email})`),
   ],
 );
 
@@ -211,3 +264,14 @@ export const passwordGuesses = pgTable(
   },
   (table) => [index("password_guesses_album_id_idx").on(table.albumId)],
 );
+
+// How many invitations an account sent in its current 24-hour window
+// (ADR 0010). Kept apart from album_invitations, whose rows go with their
+// album, so deleting an album doesn't reset the count.
+export const invitationSends = pgTable("invitation_sends", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+  sent: integer("sent").notNull(),
+});

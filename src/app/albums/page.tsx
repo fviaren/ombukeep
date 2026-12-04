@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { RoleBadge } from "@/components/RoleBadge/RoleBadge";
 import { listAlbums } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import styles from "./page.module.css";
 
@@ -12,8 +13,8 @@ export const metadata: Metadata = { title: "Your albums" };
 const pluralPages = (count: number) => (count === 1 ? "1 page" : `${count} pages`);
 
 const AlbumsPage = async () => {
-  const { ownerId, user } = await requireOwner();
-  const albums = await listAlbums(db, ownerId);
+  const { userId, user } = await requireUser();
+  const albums = await listAlbums(db, userId);
 
   return (
     <Container>
@@ -43,7 +44,10 @@ const AlbumsPage = async () => {
                     {album.title}
                   </Link>
                 </h2>
-                <p className={styles.count}>{pluralPages(album.pageCount)}</p>
+                <p className={styles.meta}>
+                  <span>{pluralPages(album.pageCount)}</span>
+                  <RoleBadge role={album.role} />
+                </p>
                 {album.description && <p className={styles.excerpt}>{album.description}</p>}
               </li>
             ))}

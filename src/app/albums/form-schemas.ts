@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { albumRoles } from "@/lib/album-role";
 import { parseDateFields } from "@/lib/partial-date";
 import { stickerLabelMaxLength } from "@/lib/sticker-label";
 
@@ -42,6 +43,16 @@ const albumPasswordFormSchema = z.object({
     .max(albumPasswordMaxLength, `Keep the password to ${albumPasswordMaxLength} characters.`),
 });
 
+// Who to invite to an album, and as what (ADR 0010)
+const invitationFormSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter an email address, like name@example.com.").max(254)),
+  role: z.enum(albumRoles, "Choose a role."),
+});
+
 // Reads every form field as a string, so errors can send them back
 export const readFormValues = (formData: FormData) =>
   Object.fromEntries(
@@ -78,6 +89,13 @@ export const parsePageForm = (values: Record<string, string>) => {
 
 export const parseAlbumPasswordForm = (values: Record<string, string>) => {
   const parsed = albumPasswordFormSchema.safeParse(values);
+  return parsed.success
+    ? ({ success: true, data: parsed.data } as const)
+    : ({ success: false, fieldErrors: firstErrors(parsed.error) } as const);
+};
+
+export const parseInvitationForm = (values: Record<string, string>) => {
+  const parsed = invitationFormSchema.safeParse(values);
   return parsed.success
     ? ({ success: true, data: parsed.data } as const)
     : ({ success: false, fieldErrors: firstErrors(parsed.error) } as const);

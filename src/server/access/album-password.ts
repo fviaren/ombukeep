@@ -1,9 +1,9 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { isUuid } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
 import { albums } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
+import type { OwnerMembership } from "@/server/members/membership";
 import { revokeAccessGrants } from "./grants";
 import { hashAlbumPassword } from "./password-hash";
 
@@ -12,36 +12,29 @@ import { hashAlbumPassword } from "./password-hash";
 // create new access in between.
 const replacePasswordHash = async (
   db: Database,
-  ownerId: OwnerId,
-  albumId: string,
+  ownership: OwnerMembership,
   passwordHash: string | null,
   now: Date,
 ) => {
-  if (!isUuid(albumId)) return false;
   const updated = await db
     .update(albums)
     .set({ passwordHash })
-    .where(and(eq(albums.id, albumId), eq(albums.ownerId, ownerId)))
+    .where(eq(albums.id, ownership.albumId))
     .returning();
   if (updated.length === 0) return false;
-  await revokeAccessGrants(db, ownerId, albumId, now);
+  await revokeAccessGrants(db, ownership, now);
   return true;
 };
 
 export const setAlbumPassword = async (
   db: Database,
-  ownerId: OwnerId,
-  albumId: string,
+  ownership: OwnerMembership,
   password: string,
   now = new Date(),
-) => replacePasswordHash(db, ownerId, albumId, await hashAlbumPassword(password), now);
+) => replacePasswordHash(db, ownership, await hashAlbumPassword(password), now);
 
-export const removeAlbumPassword = (
-  db: Database,
-  ownerId: OwnerId,
-  albumId: string,
-  now = new Date(),
-) => replacePasswordHash(db, ownerId, albumId, null, now);
+export const removeAlbumPassword = (db: Database, ownership: OwnerMembership, now = new Date()) =>
+  replacePasswordHash(db, ownership, null, now);
 
 // For checking a visitor's guess. Null when the album has no password.
 export const findAlbumPasswordHash = async (db: Database, albumId: string) => {

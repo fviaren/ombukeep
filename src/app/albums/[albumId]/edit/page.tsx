@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { updateAlbumAction } from "../../actions";
 import { AlbumForm } from "../../AlbumForm";
@@ -14,9 +14,8 @@ export const metadata: Metadata = { title: "Edit album" };
 type EditAlbumPageProps = Readonly<{ params: Promise<{ albumId: string }> }>;
 
 const EditAlbumPage = async ({ params }: EditAlbumPageProps) => {
-  const { ownerId } = await requireOwner();
-  const { albumId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
+  const membership = await requireMembership((await params).albumId);
+  const album = await findAlbum(db, membership);
   if (!album) notFound();
 
   return (

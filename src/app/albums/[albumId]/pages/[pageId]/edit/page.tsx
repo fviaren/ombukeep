@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
 import { toDateFieldValues } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
 import { updatePageAction } from "../../../../actions";
@@ -16,11 +16,11 @@ export const metadata: Metadata = { title: "Edit page" };
 type EditPagePageProps = Readonly<{ params: Promise<{ albumId: string; pageId: string }> }>;
 
 const EditPagePage = async ({ params }: EditPagePageProps) => {
-  const { ownerId } = await requireOwner();
   const { albumId, pageId } = await params;
-  const album = await findAlbum(db, ownerId, albumId);
-  const page = await findPage(db, ownerId, pageId);
-  if (!album || !page || page.albumId !== album.id) notFound();
+  const membership = await requireMembership(albumId);
+  const album = await findAlbum(db, membership);
+  const page = await findPage(db, membership, pageId);
+  if (!album || !page) notFound();
 
   return (
     <Container>

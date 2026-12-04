@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
-import { requireOwner } from "@/server/auth/session";
+import { requireUser } from "@/server/auth/session";
 import { createAlbumAction } from "../actions";
 import { AlbumForm } from "../AlbumForm";
 import styles from "../forms.module.css";
@@ -9,7 +9,7 @@ import styles from "../forms.module.css";
 export const metadata: Metadata = { title: "New album" };
 
 const NewAlbumPage = async () => {
-  await requireOwner();
+  await requireUser();
 
   return (
     <Container>

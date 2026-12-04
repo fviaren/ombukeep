@@ -105,15 +105,22 @@ are now M8 and M9.
 
 ### M6. Co-owners and editors
 
-- An album can have several members, each an owner or an editor. Editors
-  change pages and add photos and videos. Owners can also manage sharing and
+- An album has members, each an owner or an editor (ADR 0010). Editors change
+  the album, its pages and stickers. Owners can also manage sharing and
   members, and delete the album.
-- Owners invite members by email. The invited person signs in or signs up to
-  accept, and owners can remove members. An album always keeps at least one
-  owner.
-- Every access check asks for the person's role in the album, not only
-  whether they created it. It comes before photos and videos, so their code
-  is written for roles from the start.
+- Every query for an album's data takes a membership, which only the
+  membership check can create; owner-only actions need an owner's. A
+  non-member gets the same 404 as for an album that doesn't exist.
+- A Members screen lists everyone with their role. Owners invite by email,
+  change roles, remove members and cancel invitations. Anyone can leave,
+  except the last owner: an album always keeps one.
+- Invitations are emailed, and the owner can also copy the link. It works for
+  7 days, once, and only for someone signed in with the invited address;
+  joining takes a "Join album" click, so link previews can't accept it.
+  Someone without an account signs up and comes back to the invitation.
+- Accounts send at most 20 invitations a day, counted in their own table so
+  deleting an album doesn't reset the count. The demo can't invite.
+- "Your albums" lists every album the person belongs to, with their role.
 - **Done when** an editor can change pages but not delete the album or change
   its sharing, and tests prove what each role can and can't do.
 
@@ -169,6 +176,8 @@ are now M8 and M9.
   stays the fallback without JavaScript.
 - The page screen's QR code moves into a dialog, opened by a "QR code" button
   next to "Edit page" and "Delete page".
+- Delete your account from the account page (ADR 0004). It removes your
+  memberships, and the albums where you were the last owner (ADR 0010).
 - Name ideas.
 - **Done when** it's ready to link from the portfolio.
 

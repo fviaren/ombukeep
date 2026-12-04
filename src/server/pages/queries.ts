@@ -1,10 +1,10 @@
 import { and, asc, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import type { PartialDate } from "@/lib/partial-date";
 import { fromDateColumns, toDateColumns } from "@/lib/partial-date";
-import { findAlbum, isUuid, touchAlbum } from "@/server/albums/queries";
+import { isUuid, touchAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { albums, pages } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
+import { pages } from "@/server/db/schema";
+import type { AlbumMembership } from "@/server/members/membership";
 
 export type PageInput = {
   title: string;
@@ -30,37 +30,28 @@ export const toPage = (row: PageRow) => ({
 
 export type Page = ReturnType<typeof toPage>;
 
-const ownedAlbumIds = (db: Database, ownerId: OwnerId) =>
-  db.select({ id: albums.id }).from(albums).where(eq(albums.ownerId, ownerId));
+// Every query is limited to the album the membership proves access to, so a
+// page of another album is never found, changed or deleted (ADR 0010)
+const inAlbum = (membership: AlbumMembership, pageId: string) =>
+  and(eq(pages.id, pageId), eq(pages.albumId, membership.albumId));
 
-export const listPages = async (db: Database, ownerId: OwnerId, albumId: string) => {
-  const album = await findAlbum(db, ownerId, albumId);
-  if (!album) return null;
+export const listPages = async (db: Database, membership: AlbumMembership) => {
   const rows = await db
     .select()
     .from(pages)
-    .where(eq(pages.albumId, album.id))
+    .where(eq(pages.albumId, membership.albumId))
     .orderBy(asc(pages.position));
   return rows.map(toPage);
 };
 
-export const findPage = async (db: Database, ownerId: OwnerId, pageId: string) => {
+export const findPage = async (db: Database, membership: AlbumMembership, pageId: string) => {
   if (!isUuid(pageId)) return null;
-  const [row] = await db
-    .select()
-    .from(pages)
-    .where(and(eq(pages.id, pageId), inArray(pages.albumId, ownedAlbumIds(db, ownerId))));
+  const [row] = await db.select().from(pages).where(inAlbum(membership, pageId));
   return row ? toPage(row) : null;
 };
 
-export const createPage = async (
-  db: Database,
-  ownerId: OwnerId,
-  albumId: string,
-  page: PageInput,
-) => {
-  const album = await findAlbum(db, ownerId, albumId);
-  if (!album) return null;
+export const createPage = async (db: Database, membership: AlbumMembership, page: PageInput) => {
+  const album = { id: membership.albumId };
   const [row] = await db
     .insert(pages)
     .values({
@@ -80,7 +71,7 @@ export const createPage = async (
 
 export const updatePage = async (
   db: Database,
-  ownerId: OwnerId,
+  membership: AlbumMembership,
   pageId: string,
   page: PageInput,
 ) => {
@@ -93,19 +84,16 @@ export const updatePage = async (
       stickerLabel: page.stickerLabel,
       ...toDateColumns(page.date),
     })
-    .where(and(eq(pages.id, pageId), inArray(pages.albumId, ownedAlbumIds(db, ownerId))))
+    .where(inAlbum(membership, pageId))
     .returning();
   if (!row) return null;
   await touchAlbum(db, row.albumId);
   return toPage(row);
 };
 
-export const deletePage = async (db: Database, ownerId: OwnerId, pageId: string) => {
+export const deletePage = async (db: Database, membership: AlbumMembership, pageId: string) => {
   if (!isUuid(pageId)) return false;
-  const deleted = await db
-    .delete(pages)
-    .where(and(eq(pages.id, pageId), inArray(pages.albumId, ownedAlbumIds(db, ownerId))))
-    .returning();
+  const deleted = await db.delete(pages).where(inAlbum(membership, pageId)).returning();
   const [first] = deleted;
   if (!first) return false;
   await touchAlbum(db, first.albumId);
@@ -121,11 +109,11 @@ export type MoveResult =
 
 export const movePage = async (
   db: Database,
-  ownerId: OwnerId,
+  membership: AlbumMembership,
   pageId: string,
   direction: MoveDirection,
 ): Promise<MoveResult> => {
-  const page = await findPage(db, ownerId, pageId);
+  const page = await findPage(db, membership, pageId);
   if (!page) return { status: "not-found" };
 
   const [neighbour] = await db

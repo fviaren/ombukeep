@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { authClient } from "@/lib/auth-client";
 
-export const SignOutButton = () => {
+type SignOutButtonProps = Readonly<{ returnTo?: string }>;
+
+export const SignOutButton = ({ returnTo = "/" }: SignOutButtonProps) => {
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -13,7 +15,7 @@ export const SignOutButton = () => {
     if (isBusy) return;
     setIsBusy(true);
     await authClient.signOut();
-    router.push("/");
+    router.push(returnTo);
     router.refresh();
   };
 

@@ -1,4 +1,5 @@
 import "server-only";
+import type { AlbumRole } from "@/server/db/schema";
 import type { Email } from "./send-email";
 
 type EmailContent = { to: string; name: string; link: string };
@@ -67,5 +68,35 @@ export const passwordResetEmail = ({ to, name, link }: EmailContent): Email => {
     subject: "Reset your Scrapbook password",
     text: `${paragraphs.join("\n\n")}\n\n${link}`,
     html: layout(paragraphs, link, "Choose a new password"),
+  };
+};
+
+type InvitationContent = {
+  to: string;
+  inviterName: string;
+  albumTitle: string;
+  role: AlbumRole;
+  link: string;
+};
+
+export const invitationEmail = ({
+  to,
+  inviterName,
+  albumTitle,
+  role,
+  link,
+}: InvitationContent): Email => {
+  const paragraphs = [
+    "Hi,",
+    `${inviterName} invited you to help with the album “${albumTitle}” on Scrapbook, as ${role === "owner" ? "an owner" : "an editor"}.`,
+    `Open the link to join. You'll need to sign in, or create an account, with this email address (${to}). The link works for 7 days.`,
+    "If you weren't expecting this, you can ignore this email.",
+  ];
+  return {
+    to,
+    link,
+    subject: `${inviterName} invited you to an album on Scrapbook`,
+    text: `${paragraphs.join("\n\n")}\n\n${link}`,
+    html: layout(paragraphs, link, "See the invitation"),
   };
 };

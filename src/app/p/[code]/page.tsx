@@ -27,7 +27,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
   switch (visit.kind) {
     case "notFound":
       notFound();
-    case "owner":
+    case "member":
       // A temporary redirect, so the code keeps following the page (ADR 0009)
       redirect(`/albums/${visit.albumId}/pages/${visit.pageId}`);
     case "unavailable":

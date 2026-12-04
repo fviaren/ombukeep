@@ -9,7 +9,7 @@ import type { SharingOutcome } from "@/content/sharing";
 import { sharingCopy } from "@/content/sharing";
 import { countActiveGrants } from "@/server/access/grants";
 import { findAlbum } from "@/server/albums/queries";
-import { requireOwner } from "@/server/auth/session";
+import { requireOwnership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import {
   removeAlbumPasswordAction,
@@ -30,12 +30,12 @@ const outcomes = Object.keys(sharingCopy.done) as [SharingOutcome, ...SharingOut
 const outcomeSchema = z.enum(outcomes).optional().catch(undefined);
 
 const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
-  const { ownerId } = await requireOwner();
-  const album = await findAlbum(db, ownerId, (await params).albumId);
+  const ownership = await requireOwnership((await params).albumId);
+  const album = await findAlbum(db, ownership);
   if (!album) notFound();
   const outcome = outcomeSchema.parse((await searchParams).done);
   const hasPassword = album.passwordHash !== null;
-  const devices = hasPassword ? await countActiveGrants(db, ownerId, album.id) : 0;
+  const devices = hasPassword ? await countActiveGrants(db, ownership) : 0;
 
   return (
     <Container>

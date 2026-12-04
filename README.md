@@ -4,9 +4,10 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Owners can build albums of text pages, print
-> a QR sticker for each page and share an album with a password (milestone
-> M5). Co-owners and editors are next. See the [roadmap](docs/roadmap.md).
+> **Status:** early development. Albums of text pages can be made together
+> with co-owners and editors, printed as QR stickers and shared with a
+> password (milestone M6). Audiences are next. See the
+> [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -21,7 +22,7 @@ that page's photos and videos online. Nobody else can.
 Privacy isn't a setting here; it shapes every decision.
 
 - **A printed QR code is not a key.** It points to a permanent short link on our
-  own domain. Seeing the page also needs the album password, or the owner's
+  own domain. Seeing the page also needs the album password, or a member's
   login ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
 - **Location data never leaves the phone.** Photos and videos are processed in
   the browser before upload, so GPS and other hidden data are removed before
@@ -49,7 +50,7 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 | Videos    | Converted in the browser, stored in Cloudflare R2   | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
 | Testing   | Vitest, Playwright with axe, in Chromium and WebKit | —                                                              |
 
-## Owner accounts
+## Accounts
 
 - Email and password, with required email confirmation and password reset.
 - Passwords need 12 or more characters and are checked against known data
@@ -72,7 +73,7 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 - Pages are reordered with "Move up" and "Move down" buttons. The keyboard stays
   on the button and screen readers hear the new position.
 - Deleting asks first, on its own page, and says exactly what will be lost.
-- Another owner's album returns the same 404 as one that doesn't exist.
+- An album you don't belong to returns the same 404 as one that doesn't exist.
 - Every change goes through a server action that checks the session and
   validates input with Zod, so forms keep working on slow connections.
 
@@ -84,7 +85,7 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 - The short link never changes, even when the page is renamed or moved. When
   a page is deleted, its code is kept, says the page is gone, and is never
   given to another page.
-- The album's owner is taken to the page. Everyone else first sees the same
+- The album's members are taken to the page. Everyone else first sees the same
   "This album is private" screen for every code, without any title, so a
   photographed sticker reveals nothing.
 - QR codes are drawn on the server as SVG, with enough error correction to
@@ -111,8 +112,23 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   out. Changing or removing the password signs them out too. A visitor can make
   a borrowed phone forget the album.
 - Visitors move between pages and the album's contents using short links only,
-  and can't reach any editing screen. Owners can preview exactly what visitors
-  see.
+  and can't reach any editing screen. Members can preview exactly what
+  visitors see.
+
+## Members and roles
+
+- An album can have several owners and editors
+  ([ADR 0010](docs/adr/0010-album-members-and-roles.md)). Editors change the
+  album, its pages and stickers; owners can also manage sharing and members,
+  and delete the album. An album always keeps at least one owner.
+- Owners invite people by email, and can copy the link to send it another
+  way. A link works for 7 days, once, and only for someone signed in with the
+  invited address, so a forwarded link is useless. Joining takes a click, so
+  chat apps that open links for previews can't accept an invitation.
+- Before signing in, an invitation shows nothing about the album. Someone
+  signed in with another address sees only a masked hint of the invited one.
+- Each account can send 20 invitations a day. The public demo account can't
+  send any.
 
 ## Accessibility
 
@@ -202,9 +218,10 @@ src/
 ```
 
 Code in `src/server` imports `server-only`, so it can never end up in the
-browser. Queries for an owner's data need an `OwnerId`, which only a verified
-session can produce: forgetting the owner check is a type error, not a data
-leak.
+browser. Queries for an album's data need an `AlbumMembership`, which only
+the membership check can produce from a verified session, and owner-only
+actions need an owner's: forgetting the check, or checking for the wrong
+role, is a type error, not a data leak.
 
 ## How this project is built
 

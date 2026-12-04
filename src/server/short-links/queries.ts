@@ -4,8 +4,9 @@ import { generateShortCode } from "@/lib/short-code";
 import type { AlbumAccess } from "@/server/access/album-access";
 import { isUuid } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { albums, pages, shortLinks } from "@/server/db/schema";
-import type { OwnerId } from "@/server/owner";
+import { albumMembers, pages, shortLinks } from "@/server/db/schema";
+import type { AlbumMembership } from "@/server/members/membership";
+import type { UserId } from "@/server/user-id";
 
 // A clash between two random codes is very unlikely; a few retries cover it
 const maxAttempts = 5;
@@ -37,24 +38,23 @@ const ensureCodes = async (db: Database, owned: readonly string[]) => {
   }
 };
 
-// Returns the code for each of the owner's pages among pageIds; other pages
-// are left out
+// Returns the code for each of the album's pages among pageIds; pages of
+// other albums are left out
 export const ensureShortLinks = async (
   db: Database,
-  ownerId: OwnerId,
+  membership: AlbumMembership,
   pageIds: readonly string[],
 ) => {
   const candidates = pageIds.filter(isUuid);
   if (candidates.length === 0) return new Map<string, ShortCode>();
 
-  const ownedRows = await db
+  const rows = await db
     .select({ id: pages.id })
     .from(pages)
-    .innerJoin(albums, eq(albums.id, pages.albumId))
-    .where(and(inArray(pages.id, candidates), eq(albums.ownerId, ownerId)));
+    .where(and(inArray(pages.id, candidates), eq(pages.albumId, membership.albumId)));
   return ensureCodes(
     db,
-    ownedRows.map((row) => row.id),
+    rows.map((row) => row.id),
   );
 };
 
@@ -70,13 +70,13 @@ export const ensureAlbumShortLinks = async (db: Database, access: AlbumAccess) =
   );
 };
 
-export const ensureShortLink = async (db: Database, ownerId: OwnerId, pageId: string) =>
-  (await ensureShortLinks(db, ownerId, [pageId])).get(pageId) ?? null;
+export const ensureShortLink = async (db: Database, membership: AlbumMembership, pageId: string) =>
+  (await ensureShortLinks(db, membership, [pageId])).get(pageId) ?? null;
 
 export type ShortLinkResolution =
   | { status: "unknown" }
   | { status: "unavailable" }
-  | { status: "found"; albumId: string; pageId: string; isOwner: boolean };
+  | { status: "found"; albumId: string; pageId: string; isMember: boolean };
 
 // Where /p/<code> points (ADR 0001). This stays on the server: the screen
 // decides what the person may see, and without access everyone gets the same
@@ -85,20 +85,25 @@ export type ShortLinkResolution =
 export const resolveShortLink = async (
   db: Database,
   code: ShortCode,
-  viewer: OwnerId | null,
+  viewer: UserId | null,
 ): Promise<ShortLinkResolution> => {
   const [row] = await db
-    .select({ pageId: pages.id, albumId: pages.albumId, ownerId: albums.ownerId })
+    .select({ pageId: pages.id, albumId: pages.albumId })
     .from(shortLinks)
     .leftJoin(pages, eq(pages.id, shortLinks.pageId))
-    .leftJoin(albums, eq(albums.id, pages.albumId))
     .where(eq(shortLinks.code, code));
   if (!row) return { status: "unknown" };
   if (!row.pageId || !row.albumId) return { status: "unavailable" };
+  const [member] = viewer
+    ? await db
+        .select({ role: albumMembers.role })
+        .from(albumMembers)
+        .where(and(eq(albumMembers.albumId, row.albumId), eq(albumMembers.userId, viewer)))
+    : [];
   return {
     status: "found",
     albumId: row.albumId,
     pageId: row.pageId,
-    isOwner: viewer !== null && row.ownerId === viewer,
+    isMember: member !== undefined,
   };
 };

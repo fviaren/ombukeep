@@ -76,7 +76,11 @@
   }
 }
 
-.count {
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  align-items: baseline;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
   color: var(--color-accent);

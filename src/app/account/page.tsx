@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Container } from "@/components/Container/Container";
 import { SignOutButton } from "@/components/SignOutButton/SignOutButton";
 import { auth } from "@/server/auth/auth";
-import { requireOwner } from "@/server/auth/session";
+import { requireUser } from "@/server/auth/session";
 import { describeDevice } from "./describe-device";
 import styles from "./page.module.css";
 import { SignOutEverywhereButton } from "./SignOutEverywhereButton";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Your account" };
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
 const AccountPage = async () => {
-  const { user, session } = await requireOwner();
+  const { user, session } = await requireUser();
   const activeSessions = await auth.api.listSessions({ headers: await headers() });
   const hasOtherSessions = activeSessions.some((active) => active.id !== session.id);
 
