@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 const outbox = path.resolve("node_modules/.cache/scrapbook-e2e-outbox");
@@ -75,12 +75,21 @@ export const createAlbum = async (page: Page, title: string, description = "") =
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 };
 
-export type NewPage = { title: string; date?: (page: Page) => Promise<void> };
+export type NewPage = {
+  title: string;
+  date?: (page: Page) => Promise<void>;
+  // The audience the page is limited to (ADR 0011)
+  onlyFor?: string;
+};
 
-export const addPage = async (page: Page, { title, date }: NewPage) => {
+export const addPage = async (page: Page, { title, date, onlyFor }: NewPage) => {
   await page.getByRole("link", { name: "Add page" }).click();
   await page.getByLabel("Title").fill(title);
   await date?.(page);
+  if (onlyFor) {
+    await page.getByLabel("Only these audiences:").check();
+    await page.getByLabel(onlyFor, { exact: true }).check();
+  }
   await page.getByRole("button", { name: "Add page" }).click();
   await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
 };
@@ -100,4 +109,31 @@ export const openPageAndReadShortLink = async (page: Page, title: string) => {
   const shortLink = await page.getByText(/\/p\/[a-z0-9]{8}$/).textContent();
   if (!shortLink) throw new Error("No short link on the page");
   return { pageUrl: page.url(), shortLink };
+};
+
+// A visitor on their own phone: a separate browser, with no cookies, coming
+// from its own address
+export const openVisitorPhone = async (browser: Browser) => {
+  const context = await browser.newContext();
+  const visitor = await context.newPage();
+  await assignOwnIpAddress(visitor);
+  return visitor;
+};
+
+// Next.js adds its own hidden alert for route changes, so look in the content
+export const alertOn = (visitor: Page) => visitor.getByRole("main").getByRole("alert");
+
+// Waits for the server's answer: a wrong guess shows the same alert as the
+// one before, so the alert alone can't tell that this guess was checked
+export const unlock = async (visitor: Page, password: string) => {
+  await visitor.getByLabel("Album password").fill(password);
+  const [response] = await Promise.all([
+    visitor.waitForResponse((answer) => answer.request().method() === "POST"),
+    visitor.getByRole("button", { name: "Open the album" }).click(),
+  ]);
+  return response;
+};
+
+export const expectLocked = async (visitor: Page) => {
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("This album is private");
 };

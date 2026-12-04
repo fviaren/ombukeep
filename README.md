@@ -5,9 +5,9 @@ baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
 > **Status:** early development. Albums of text pages can be made together
-> with co-owners and editors, printed as QR stickers and shared with a
-> password (milestone M6). Audiences are next. See the
-> [roadmap](docs/roadmap.md).
+> with co-owners and editors, printed as QR stickers and shared with
+> passwords, with some pages kept for some audiences (milestone M7). Photos
+> are next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -15,15 +15,16 @@ You create an **album** and fill it with **pages**. Each page has a title, a
 description, photos and videos. Every page also gets its own **QR code** that
 you print and stick into a physical scrapbook. When the people you share the
 album with scan it with their phone and enter the album's password, they see
-that page's photos and videos online. Nobody else can.
+that page's photos and videos online. Nobody else can. Some pages can be kept
+for some people, such as "Family", who get a password of their own.
 
 ## Privacy by design
 
 Privacy isn't a setting here; it shapes every decision.
 
 - **A printed QR code is not a key.** It points to a permanent short link on our
-  own domain. Seeing the page also needs the album password, or a member's
-  login ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
+  own domain. Seeing the page also needs one of the album's passwords, or a
+  member's login ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
 - **Location data never leaves the phone.** Photos and videos are processed in
   the browser before upload, so GPS and other hidden data are removed before
   anything is stored ([ADR 0005](docs/adr/0005-photo-processing-storage-and-delivery.md),
@@ -97,23 +98,31 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 
 ## Sharing with visitors
 
-- The owner sets one password per album. Visitors enter it once on each
-  device, and unlocking one page unlocks the whole album
+- The owner sets a password for everyone the album is shared with. Visitors
+  enter it once on each device, and unlocking one page unlocks the album
   ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
-- A wrong password and an album without a password get the same answer, so
-  the screen never reveals anything about the album.
-- The password is stored as an argon2id hash. A device that enters it gets a
-  random token in a cookie scripts can't read, and the database keeps only a
-  hash of that token. Access lasts a year.
+- Owners can add audiences, such as "Family", each with its own password,
+  and keep pages for chosen audiences
+  ([ADR 0011](docs/adr/0011-audiences.md)). A device that enters several
+  passwords sees the pages of all of them. A page whose audiences are all
+  deleted stays hidden: access fails closed, never open.
+- A wrong password, an album without a password and a page this device's
+  audiences can't see all get the same answer, so the screen never reveals
+  anything about the album. Visitors never see audience names.
+- Passwords are stored as argon2id hashes, and a guess is checked against
+  every audience's password, so the answer takes the same time whichever
+  matches. A device that enters one gets a random token in a cookie scripts
+  can't read, and the database keeps only a hash of that token. Access lasts
+  a year.
 - Wrong guesses are limited per address and per album, with limits stored in
   the database. The per-album limit is much higher, so one person guessing
   can't lock everyone else out.
-- The owner sees how many devices have opened the album and can sign them all
-  out. Changing or removing the password signs them out too. A visitor can make
-  a borrowed phone forget the album.
+- The owner sees how many devices each password has opened and can sign them
+  all out. Changing or removing a password signs out the devices that used
+  it, and only those. A visitor can make a borrowed phone forget the album.
 - Visitors move between pages and the album's contents using short links only,
-  and can't reach any editing screen. Members can preview exactly what
-  visitors see.
+  and can't reach any editing screen. Members can preview exactly what each
+  audience sees.
 
 ## Members and roles
 
@@ -160,6 +169,8 @@ settings, no internet connection
   terminal where the app runs.
 - **Demo account:** sign in as `demo@example.com` with the password
   `try-the-scrapbook-demo` to see sample albums. All demo content is fictional.
+  "Biscuit's first year" opens for visitors with `biscuit loves the beach`,
+  and its Family page with `grandma knits biscuit a scarf`.
 - **Settings:** `.env.example` lists every setting, with what it does. Copy it
   to `.env.local` to change any of them.
 
