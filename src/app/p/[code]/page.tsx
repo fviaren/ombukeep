@@ -3,9 +3,16 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
+import { shortLinkCopy } from "@/content/short-links";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { readPreviewParam, resolveVisit, visitHref } from "./resolve-visit";
-import { ForgetDeviceForm, LockedNotice, PreviewNotice, UnavailableNotice } from "./VisitNotices";
+import {
+  ForgetDeviceForm,
+  LockedNotice,
+  PreviewNotice,
+  previewLabel,
+  UnavailableNotice,
+} from "./VisitNotices";
 import styles from "./visit.module.css";
 
 // The same title for every code, so a browser tab or history entry doesn't
@@ -46,25 +53,49 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
       break;
   }
 
-  const { code, isPreview, visitorAlbum } = visit;
+  const { code, preview, visitorAlbum } = visit;
   const { album, pages } = visitorAlbum;
   const index = pages.findIndex((page) => page.id === visit.pageId);
   const page = pages[index];
-  if (!page) notFound();
+  const label = preview ? previewLabel(preview) : null;
+
+  // Only a preview reaches here with a page its audience can't see (ADR 0011)
+  if (!page) {
+    if (!preview || label === null) notFound();
+    return (
+      <Container>
+        <div className={styles.visit}>
+          <PreviewNotice
+            preview={preview}
+            path={`/p/${code}`}
+            editHref={`/albums/${album.id}/pages/${visit.pageId}`}
+          />
+          <section className={styles.hiddenPage} aria-labelledby="hidden-heading">
+            <h1 id="hidden-heading">Hidden page</h1>
+            <p>{shortLinkCopy.preview.hiddenPage(label)}</p>
+            <p>
+              <Link href={visitHref(code, preview, "album")}>See the pages they can see</Link>
+            </p>
+          </section>
+        </div>
+      </Container>
+    );
+  }
   const previous = pages[index - 1];
   const next = pages[index + 1];
 
   return (
     <Container>
       <div className={styles.visit}>
-        {isPreview && (
+        {preview && (
           <PreviewNotice
-            hasPassword={album.hasPassword}
+            preview={preview}
+            path={`/p/${code}`}
             editHref={`/albums/${album.id}/pages/${page.id}`}
           />
         )}
         <Breadcrumbs
-          trail={[{ label: album.title, href: visitHref(code, isPreview, "album") }]}
+          trail={[{ label: album.title, href: visitHref(code, preview, "album") }]}
           current={page.title}
         />
         <article className={styles.article}>
@@ -84,13 +115,13 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
         {(previous || next) && (
           <nav className={styles.pager} aria-label="Pages">
             {previous && (
-              <Link className={styles.previous} href={visitHref(previous.code, isPreview, "page")}>
+              <Link className={styles.previous} href={visitHref(previous.code, preview, "page")}>
                 <span className={styles.direction}>Previous page</span>
                 {previous.title}
               </Link>
             )}
             {next && (
-              <Link className={styles.next} href={visitHref(next.code, isPreview, "page")}>
+              <Link className={styles.next} href={visitHref(next.code, preview, "page")}>
                 <span className={styles.direction}>Next page</span>
                 {next.title}
               </Link>
@@ -98,7 +129,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
           </nav>
         )}
 
-        {!isPreview && <ForgetDeviceForm code={code} />}
+        {!preview && <ForgetDeviceForm code={code} />}
       </div>
     </Container>
   );

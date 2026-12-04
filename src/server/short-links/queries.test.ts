@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { seenByEveryone } from "@/lib/audience";
 import type { ShortCode } from "@/lib/short-code";
 import { shortCodeSchema } from "@/lib/short-code";
 import { toAlbumAccess } from "@/server/access/album-access";
@@ -47,6 +48,7 @@ describe("short links", () => {
       description: null,
       date: null,
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
     if (!page) throw new Error("Page was not created");
     return page;
@@ -102,8 +104,9 @@ describe("short links", () => {
       description: null,
       date: null,
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
-    const codes = await ensureAlbumShortLinks(db, toAlbumAccess(albumId, "grant"));
+    const codes = await ensureAlbumShortLinks(db, toAlbumAccess(albumId, "grant", { kind: "all" }));
     expect([...codes.keys()].sort()).toEqual(pages.map((page) => page.id).sort());
   });
 

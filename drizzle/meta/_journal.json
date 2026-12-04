@@ -50,6 +50,20 @@
       "when": 1796339640035,
       "tag": "0006_invitation_sends",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796419076189,
+      "tag": "0007_audiences",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796419091524,
+      "tag": "0008_drop_album_password_column",
+      "breakpoints": true
     }
   ]
 }

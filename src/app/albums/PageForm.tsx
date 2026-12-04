@@ -6,8 +6,11 @@ import { ButtonLink } from "@/components/Button/ButtonLink";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { TextArea } from "@/components/TextArea/TextArea";
 import { TextField } from "@/components/TextField/TextField";
+import type { PageVisibility } from "@/lib/audience";
 import type { DateFieldValues } from "@/lib/partial-date";
 import { stickerLabelMaxLength } from "@/lib/sticker-label";
+import type { AudienceOption } from "./AudienceChoice";
+import { AudienceChoice } from "./AudienceChoice";
 import { DateFields } from "./DateFields";
 import { descriptionMaxLength, titleMaxLength } from "./form-schemas";
 import type { FormState } from "./form-state";
@@ -18,6 +21,9 @@ export type PageFormValues = {
   title: string;
   description: string;
   stickerLabel: string;
+  seenBy: PageVisibility;
+  // Comma-separated, as the form sends them
+  audienceIds: string;
 } & DateFieldValues;
 
 type PageFormProps = Readonly<{
@@ -25,9 +31,17 @@ type PageFormProps = Readonly<{
   initialValues: PageFormValues;
   submitLabel: string;
   cancelHref: string;
+  // The album's named audiences; without any, the choice isn't shown
+  audiences: readonly AudienceOption[];
 }>;
 
-export const PageForm = ({ action, initialValues, submitLabel, cancelHref }: PageFormProps) => {
+export const PageForm = ({
+  action,
+  initialValues,
+  submitLabel,
+  cancelHref,
+  audiences,
+}: PageFormProps) => {
   const [state, formAction, isPending] = useActionState(action, idleFormState);
   const values = state.status === "error" ? { ...initialValues, ...state.values } : initialValues;
   const errors = state.status === "error" ? state.fieldErrors : {};
@@ -71,6 +85,16 @@ export const PageForm = ({ action, initialValues, submitLabel, cancelHref }: Pag
         }}
         error={errors.date}
       />
+      {/* Shown for a limited page too, so one whose audiences were deleted can be fixed */}
+      {(audiences.length > 0 || initialValues.seenBy === "audiences") && (
+        <AudienceChoice
+          key={state.status === "error" ? `${values.seenBy}:${values.audienceIds}` : "seen-by"}
+          audiences={audiences}
+          defaultSeenBy={values.seenBy === "audiences" ? "audiences" : "everyone"}
+          defaultAudienceIds={values.audienceIds.split(",")}
+          error={errors.seenBy}
+        />
+      )}
       <div className={styles.actions}>
         <Button type="submit" isBusy={isPending}>
           {submitLabel}

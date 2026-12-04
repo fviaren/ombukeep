@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseAlbumForm, parseAlbumPasswordForm, parsePageForm } from "./form-schemas";
+import {
+  parseAlbumForm,
+  parseAlbumPasswordForm,
+  parsePageForm,
+  readPageFormValues,
+} from "./form-schemas";
 
 describe("parseAlbumForm", () => {
   it("trims text and turns an empty description into none", () => {
@@ -39,8 +44,41 @@ describe("parsePageForm", () => {
         description: "Cold paws.",
         date: { precision: "season", year: 2026, season: "winter" },
         stickerLabel: null,
+        seenBy: { visibility: "everyone" },
       },
     });
+  });
+
+  it("reads who sees the page, from checkboxes joined into one value", () => {
+    const formData = new FormData();
+    formData.set("title", "Sunday lunch");
+    formData.set("description", "");
+    formData.set("seenBy", "audiences");
+    formData.append("audienceIds", "family-id");
+    formData.append("audienceIds", "friends-id");
+    const result = parsePageForm(readPageFormValues(formData));
+    expect(result.success && result.data.seenBy).toEqual({
+      visibility: "audiences",
+      audienceIds: ["family-id", "friends-id"],
+    });
+  });
+
+  it("ignores chosen audiences when the page is for everyone", () => {
+    const result = parsePageForm({
+      title: "At the beach",
+      description: "",
+      seenBy: "everyone",
+      audienceIds: "a,b",
+    });
+    expect(result.success && result.data.seenBy).toEqual({ visibility: "everyone" });
+  });
+
+  it("asks for an audience when the page is only for some", () => {
+    expect(parsePageForm({ title: "Sunday lunch", seenBy: "audiences" })).toMatchObject({
+      success: false,
+      fieldErrors: { seenBy: expect.stringMatching(/at least one audience/) },
+    });
+    expect(parsePageForm({ title: "Sunday lunch", seenBy: "nobody" }).success).toBe(false);
   });
 
   it("keeps a trimmed sticker label and refuses one too long to print", () => {

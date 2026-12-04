@@ -5,16 +5,24 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { shortLinkCopy } from "@/content/short-links";
 import { shortCodeSchema, shortLinkPath } from "@/lib/short-code";
-import { clearAccessToken, readAccessToken, storeAccessToken } from "@/server/access/access-cookie";
-import { findAlbumPasswordHash } from "@/server/access/album-password";
+import {
+  clearAccessTokens,
+  readAccessTokens,
+  storeAccessTokens,
+} from "@/server/access/access-cookie";
+import { findAudienceByPassword, isPageVisibleTo } from "@/server/access/audiences";
 import { clientAddress } from "@/server/access/client-address";
-import { createAccessGrant, deleteAccessGrant, removeUnusableGrants } from "@/server/access/grants";
+import {
+  createAccessGrant,
+  deleteAccessGrants,
+  findAccessByTokens,
+  removeUnusableGrants,
+} from "@/server/access/grants";
 import {
   isGuessingBlocked,
   recordWrongGuess,
   removeEndedGuessWindows,
 } from "@/server/access/guess-limits";
-import { verifyAlbumPassword } from "@/server/access/password-hash";
 import { db } from "@/server/db/client";
 import { resolveShortLink } from "@/server/short-links/queries";
 
@@ -22,8 +30,9 @@ export type UnlockState = { status: "idle" } | { status: "error"; message: strin
 
 const passwordSchema = z.string().max(256);
 
-// Unlocks the album behind a short link on this device (ADR 0001). Every
-// failure gets the same answer, whether or not the album has a password.
+// Unlocks the album behind a short link on this device, for the audience whose
+// password was entered (ADR 0001, ADR 0011). Every failure gets the same
+// answer, whether or not the album has a password.
 export const unlockAction = async (
   rawCode: string,
   _previous: UnlockState,
@@ -40,14 +49,28 @@ export const unlockAction = async (
   if (await isGuessingBlocked(db, target.albumId, address)) {
     return { status: "error", message: shortLinkCopy.locked.tooManyGuesses };
   }
-  const hash = await findAlbumPasswordHash(db, target.albumId);
-  if (!password.success || !(await verifyAlbumPassword(password.data, hash))) {
+  const audienceId = password.success
+    ? await findAudienceByPassword(db, target.albumId, password.data)
+    : null;
+  if (!audienceId) {
     await recordWrongGuess(db, target.albumId, address);
     return { status: "error", message: shortLinkCopy.locked.wrongPassword };
   }
+  // A password of another audience answers like a wrong one, so a hidden page
+  // looks like any private page (ADR 0011). It isn't a guess, so it isn't
+  // counted as one.
+  if (!(await isPageVisibleTo(db, target.pageId, audienceId))) {
+    return { status: "error", message: shortLinkCopy.locked.wrongPassword };
+  }
 
-  const grant = await createAccessGrant(db, target.albumId);
-  await storeAccessToken(target.albumId, grant.token, grant.expiresAt);
+  // Audiences the device unlocked before stay unlocked
+  const { validTokens } = await findAccessByTokens(
+    db,
+    target.albumId,
+    await readAccessTokens(target.albumId),
+  );
+  const grant = await createAccessGrant(db, { albumId: target.albumId, audienceId });
+  await storeAccessTokens(target.albumId, [...validTokens, grant.token], grant.expiresAt);
   await removeUnusableGrants(db, target.albumId);
   await removeEndedGuessWindows(db, target.albumId);
   redirect(shortLinkPath(code.data));
@@ -59,9 +82,8 @@ export const forgetDeviceAction = async (rawCode: string) => {
   if (!code.success) redirect("/");
   const target = await resolveShortLink(db, code.data, null);
   if (target.status === "found") {
-    const token = await readAccessToken(target.albumId);
-    if (token) await deleteAccessGrant(db, target.albumId, token);
-    await clearAccessToken(target.albumId);
+    await deleteAccessGrants(db, target.albumId, await readAccessTokens(target.albumId));
+    await clearAccessTokens(target.albumId);
   }
   redirect(shortLinkPath(code.data));
 };

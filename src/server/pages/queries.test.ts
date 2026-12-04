@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { seenByEveryone } from "@/lib/audience";
 import { createAlbum } from "@/server/albums/queries";
 import { albums, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
@@ -38,6 +39,7 @@ describe("page queries", () => {
           description: null,
           date: null,
           stickerLabel: null,
+          seenBy: seenByEveryone,
         }),
       );
     }
@@ -60,6 +62,7 @@ describe("page queries", () => {
       description: null,
       date: { precision: "season", year: 2026, season: "winter" },
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
     expect((await findPage(db, alice, page?.id ?? ""))?.date).toEqual({
       precision: "season",
@@ -71,7 +74,12 @@ describe("page queries", () => {
   it("stores a sticker label and clears it again", async () => {
     const [page] = await addPages("The ceremony at the old church");
     const pageId = page?.id ?? "";
-    const input = { title: "The ceremony at the old church", description: null, date: null };
+    const input = {
+      title: "The ceremony at the old church",
+      description: null,
+      date: null,
+      seenBy: seenByEveryone,
+    };
 
     await updatePage(db, alice, pageId, { ...input, stickerLabel: "Vows" });
     expect((await findPage(db, alice, pageId))?.stickerLabel).toBe("Vows");
@@ -86,6 +94,7 @@ describe("page queries", () => {
         description: null,
         date: null,
         stickerLabel: "x".repeat(41),
+        seenBy: seenByEveryone,
       }),
     ).rejects.toThrow();
   });
@@ -114,7 +123,13 @@ describe("page queries", () => {
   it("never reaches pages of another album through a membership", async () => {
     const [page] = await addPages("Coming home");
     const pageId = page?.id ?? "";
-    const input = { title: "Hacked", description: null, date: null, stickerLabel: null };
+    const input = {
+      title: "Hacked",
+      description: null,
+      date: null,
+      stickerLabel: null,
+      seenBy: seenByEveryone,
+    };
 
     // Bob owns an album, but not this one: his membership can't reach the page
     expect(await findMembership(db, bob, alice.albumId)).toBeNull();
@@ -138,12 +153,14 @@ describe("page queries", () => {
       description: null,
       date: null,
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
     await updatePage(db, editor, first?.id ?? "", {
       title: "Home at last",
       description: null,
       date: null,
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
     await movePage(db, editor, added.id, "up");
     expect(await titlesInOrder()).toEqual(["First snow", "Home at last"]);

@@ -12,6 +12,8 @@ type PageListItem = {
   title: string;
   description: string | null;
   date: { label: string; dateTime: string } | null;
+  // Who may see a page limited to audiences; null when it's for everyone
+  seenBy: string | null;
 };
 
 type PageListProps = Readonly<{ albumId: string; pages: readonly PageListItem[] }>;
@@ -35,6 +37,7 @@ export const PageList = ({ albumId, pages }: PageListProps) => {
                   <time dateTime={page.date.dateTime}>{page.date.label}</time>
                 </p>
               )}
+              {page.seenBy && <p className={styles.seenBy}>{page.seenBy}</p>}
               {page.description && <p className={styles.excerpt}>{page.description}</p>}
             </div>
             <PageActions
