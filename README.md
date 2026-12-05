@@ -40,16 +40,17 @@ Every choice below is explained in an Architecture Decision Record in
 [`docs/adr`](docs/adr/README.md). The whole project runs on free tiers; the
 domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 
-| Area      | Choice                                              | ADR                                                            |
-| --------- | --------------------------------------------------- | -------------------------------------------------------------- |
-| Framework | Next.js (App Router), React, strict TypeScript      | —                                                              |
-| Styling   | CSS Modules, design tokens as CSS custom properties | [0007](docs/adr/0007-styling-and-design-tokens.md)             |
-| Hosting   | Vercel                                              | [0002](docs/adr/0002-free-tier-services-only.md)               |
-| Database  | Postgres on Neon, with Drizzle                      | [0003](docs/adr/0003-database-and-database-library.md)         |
-| Login     | Better Auth, email and password                     | [0004](docs/adr/0004-owner-login.md)                           |
-| Photos    | Processed in the browser, stored in Cloudflare R2   | [0005](docs/adr/0005-photo-processing-storage-and-delivery.md) |
-| Videos    | Converted in the browser, stored in Cloudflare R2   | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
-| Testing   | Vitest, Playwright with axe, in Chromium and WebKit | —                                                              |
+| Area      | Choice                                                                    | ADR                                                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Framework | Next.js (App Router), React, strict TypeScript                            | —                                                              |
+| Styling   | CSS Modules, design tokens as CSS custom properties                       | [0007](docs/adr/0007-styling-and-design-tokens.md)             |
+| Look      | Cream and kraft paper, espresso in dark mode; Cormorant Garamond and Jost | [0012](docs/adr/0012-look-and-feel.md)                         |
+| Hosting   | Vercel                                                                    | [0002](docs/adr/0002-free-tier-services-only.md)               |
+| Database  | Postgres on Neon, with Drizzle                                            | [0003](docs/adr/0003-database-and-database-library.md)         |
+| Login     | Better Auth, email and password                                           | [0004](docs/adr/0004-owner-login.md)                           |
+| Photos    | Processed in the browser, stored in Cloudflare R2                         | [0005](docs/adr/0005-photo-processing-storage-and-delivery.md) |
+| Videos    | Converted in the browser, stored in Cloudflare R2                         | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
+| Testing   | Vitest, Playwright with axe, in Chromium and WebKit                       | —                                                              |
 
 ## Accounts
 

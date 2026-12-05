@@ -6,7 +6,7 @@ export const site = {
     lead: "Private albums for a baby's first year, a wedding, a trip, a pet or a whole life story.",
     body: "Every page gets its own QR code to stick in your printed scrapbook. The people you share the album with scan it and enter the album's password to see the photos and videos. Nobody else can.",
     status:
-      "Scrapbook is being built. Albums, pages, QR stickers and password sharing work; co-owners and photos are next.",
+      "Scrapbook is being built. Albums, pages, QR stickers, co-owners and sharing with passwords work; photos are next.",
   },
   notFound: {
     heading: "We can't find this page",

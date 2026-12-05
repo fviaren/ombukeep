@@ -69,8 +69,8 @@ const pairings = [
 ] as const;
 
 describe("colour tokens", () => {
-  it("defines at least the default paper theme", () => {
-    expect(themeBlocks.map((theme) => theme.name)).toContain("paper");
+  it("defines at least the default kraft theme", () => {
+    expect(themeBlocks.map((theme) => theme.name)).toContain("kraft");
   });
 
   describe.each(themeBlocks)("$name theme", ({ body }) => {
