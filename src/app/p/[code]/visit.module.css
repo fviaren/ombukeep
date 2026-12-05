@@ -40,6 +40,35 @@
   }
 }
 
+.previewChoice {
+  display: grid;
+  flex: 1 1 20rem;
+  gap: var(--space-xs);
+}
+
+.previewForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+
+  & select {
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-xs);
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+  }
+}
+
+.hiddenPage {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: var(--measure);
+}
+
 .article {
   display: grid;
   gap: var(--space-l);

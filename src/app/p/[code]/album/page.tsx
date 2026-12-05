@@ -42,14 +42,18 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
       break;
   }
 
-  const { code, isPreview, visitorAlbum } = visit;
+  const { code, preview, visitorAlbum } = visit;
   const { album, pages } = visitorAlbum;
 
   return (
     <Container>
       <div className={styles.visit}>
-        {isPreview && (
-          <PreviewNotice hasPassword={album.hasPassword} editHref={`/albums/${album.id}`} />
+        {preview && (
+          <PreviewNotice
+            preview={preview}
+            path={`/p/${code}/album`}
+            editHref={`/albums/${album.id}`}
+          />
         )}
         <header className={styles.header}>
           <h1>{album.title}</h1>
@@ -61,7 +65,7 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
           <ol className={styles.pageList}>
             {pages.map((page) => (
               <li key={page.id}>
-                <Link href={visitHref(page.code, isPreview, "page")}>{page.title}</Link>
+                <Link href={visitHref(page.code, preview, "page")}>{page.title}</Link>
                 {page.date && (
                   <time className={styles.date} dateTime={toDateTimeAttribute(page.date)}>
                     {formatPartialDate(page.date)}
@@ -72,7 +76,7 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
           </ol>
         </section>
 
-        {!isPreview && <ForgetDeviceForm code={code} />}
+        {!preview && <ForgetDeviceForm code={code} />}
       </div>
     </Container>
   );

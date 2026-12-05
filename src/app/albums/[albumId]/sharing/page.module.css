@@ -28,3 +28,47 @@
     justify-self: stretch;
   }
 }
+
+.audiences {
+  display: grid;
+  gap: var(--space-s);
+  justify-self: stretch;
+  padding: 0;
+  list-style: none;
+}
+
+.audience {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+
+  & h3 {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* Rarely used controls stay folded until they're wanted */
+.more {
+  display: grid;
+  gap: var(--space-s);
+  justify-self: stretch;
+
+  & > summary {
+    font-weight: var(--font-weight-strong);
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  &[open] {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  &[open] > summary {
+    margin-block-end: var(--space-2xs);
+  }
+}

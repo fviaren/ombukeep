@@ -1,46 +1,23 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { demo } from "../src/content/demo";
 import {
   addPage,
+  alertOn,
+  assignOwnIpAddress,
   createAlbum,
+  expectLocked,
   expectNoAccessibilityViolations,
   openPageAndReadShortLink,
+  openVisitorPhone,
   signIn,
   signUpAndVerify,
-  assignOwnIpAddress,
+  unlock,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await assignOwnIpAddress(page);
 });
-
-// A visitor on their own phone: a separate browser, with no cookies, coming
-// from its own address
-const openVisitorPhone = async (browser: Browser) => {
-  const context = await browser.newContext();
-  const visitor = await context.newPage();
-  await assignOwnIpAddress(visitor);
-  return visitor;
-};
-
-// Next.js adds its own hidden alert for route changes, so look in the content
-const alertOn = (visitor: Page) => visitor.getByRole("main").getByRole("alert");
-
-// Waits for the server's answer: a wrong guess shows the same alert as the
-// one before, so the alert alone can't tell that this guess was checked
-const unlock = async (visitor: Page, password: string) => {
-  await visitor.getByLabel("Album password").fill(password);
-  const [response] = await Promise.all([
-    visitor.waitForResponse((answer) => answer.request().method() === "POST"),
-    visitor.getByRole("button", { name: "Open the album" }).click(),
-  ]);
-  return response;
-};
-
-const expectLocked = async (visitor: Page) => {
-  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("This album is private");
-};
 
 const wrongPassword = "That password isn't right. Check it and try again.";
 
@@ -51,8 +28,9 @@ const setPassword = async (page: Page, password: string) => {
     .first()
     .click();
   await expect(page.getByRole("heading", { level: 1, name: "Sharing" })).toBeVisible();
-  await page.getByLabel(/^(New password|Password)$/).fill(password);
-  await page.getByRole("button", { name: /^(Set|Change) password$/ }).click();
+  const everyone = page.getByRole("region", { name: "Password for everyone" });
+  await everyone.getByLabel(/^(New password|Password)$/).fill(password);
+  await everyone.getByRole("button", { name: /^(Set|Change) password$/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Password saved." })).toBeVisible();
 };
 
@@ -157,8 +135,11 @@ test("the owner signs everyone out, and changes or removes the password", async 
   await expect(visitor.getByRole("heading", { level: 1, name: "Canoes" })).toBeVisible();
 
   // Without a password, nobody but the owner gets in
+  await page.getByText("Remove the password for everyone").click();
   await page.getByRole("button", { name: "Remove password" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Password removed." })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Password for everyone removed." }),
+  ).toBeVisible();
   await visitor.reload();
   await expectLocked(visitor);
   await unlock(visitor, "second password");
@@ -274,7 +255,7 @@ test.describe("sharing and visitor screens are accessible", () => {
       await expectNoAccessibilityViolations(visitor);
 
       await page.goto(`${shortLink}?preview=1`);
-      await expect(page.getByText(/previewing/)).toBeVisible();
+      await expect(page.getByText(/seeing what visitors see/)).toBeVisible();
       await expectNoAccessibilityViolations(page);
       await visitor.context().close();
     });

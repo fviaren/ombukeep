@@ -50,3 +50,29 @@
   gap: var(--space-m);
   max-inline-size: var(--measure);
 }
+
+.choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: baseline;
+  cursor: pointer;
+
+  & input {
+    flex-shrink: 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    accent-color: var(--color-accent);
+  }
+
+  &:has(input:disabled) {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+}
+
+/* The audiences under "Only these audiences" */
+.nested {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-inline-start: var(--space-l);
+}

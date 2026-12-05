@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { seenByEveryone } from "@/lib/audience";
 import { eq } from "drizzle-orm";
 import { albums, users } from "@/server/db/schema";
 import { findMembership, findOwnership } from "@/server/members/membership";
@@ -42,6 +43,7 @@ describe("albums and their members", () => {
       description: null,
       date: null,
       stickerLabel: null,
+      seenBy: seenByEveryone,
     });
     const wedding = await createAlbum(db, bob, { title: "Bob's wedding", description: null });
     await createAlbum(db, bob, { title: "Bob's dog", description: null });

@@ -4,6 +4,7 @@ import { shortLinkCopy } from "@/content/short-links";
 import type { ShortCode } from "@/lib/short-code";
 import { shortLinkPath } from "@/lib/short-code";
 import { forgetDeviceAction, unlockAction } from "./actions";
+import type { Preview } from "./resolve-visit";
 import { UnlockForm } from "./UnlockForm";
 import styles from "./visit.module.css";
 
@@ -30,16 +31,48 @@ export const UnavailableNotice = () => (
   </section>
 );
 
-type PreviewNoticeProps = Readonly<{ hasPassword: boolean; editHref: string }>;
+type PreviewNoticeProps = Readonly<{
+  preview: Preview;
+  // This screen's own path, so choosing an audience reloads it
+  path: string;
+  editHref: string;
+}>;
 
-export const PreviewNotice = ({ hasPassword, editHref }: PreviewNoticeProps) => (
-  <aside className={styles.preview} aria-label="Preview">
-    <p>
-      {hasPassword ? shortLinkCopy.preview.withPassword : shortLinkCopy.preview.withoutPassword}
-    </p>
-    <Link href={editHref}>Back to editing</Link>
-  </aside>
-);
+export const previewLabel = (preview: Preview) =>
+  preview.audiences.find((audience) => audience.id === preview.audienceId)?.label ?? null;
+
+// Members choose which audience to preview as (ADR 0011). A plain GET form,
+// so it works without JavaScript.
+export const PreviewNotice = ({ preview, path, editHref }: PreviewNoticeProps) => {
+  const label = previewLabel(preview);
+  return (
+    <aside className={styles.preview} aria-label="Preview">
+      {label === null ? (
+        <p>{shortLinkCopy.preview.withoutPassword}</p>
+      ) : (
+        <div className={styles.previewChoice}>
+          <p>{shortLinkCopy.preview.seeingAs(label)}</p>
+          {preview.audiences.length > 1 && (
+            <form className={styles.previewForm} method="get" action={path}>
+              <label htmlFor="preview-as">Preview as</label>
+              <select id="preview-as" name="preview" defaultValue={preview.audienceId ?? ""}>
+                {preview.audiences.map((audience) => (
+                  <option key={audience.id} value={audience.id}>
+                    {audience.label}
+                  </option>
+                ))}
+              </select>
+              <Button type="submit" variant="secondary" size="small">
+                Show
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
+      <Link href={editHref}>Back to editing</Link>
+    </aside>
+  );
+};
 
 export const ForgetDeviceForm = ({ code }: Readonly<{ code: ShortCode }>) => (
   <form className={styles.forget} action={forgetDeviceAction.bind(null, code)}>

@@ -7,11 +7,12 @@ import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
 import { sharingCopy } from "@/content/sharing";
 import { shortLinkPath } from "@/lib/short-code";
+import { hasVisitorPassword, listNamedAudiences } from "@/server/access/audiences";
 import { countActiveGrants } from "@/server/access/grants";
 import { requireMembership } from "@/server/auth/session";
 import { isOwner } from "@/server/members/membership";
 import { db } from "@/server/db/client";
-import { listPages } from "@/server/pages/queries";
+import { listPageAudienceIds, listPages } from "@/server/pages/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
 import styles from "./page.module.css";
 import { PageList } from "./PageList";
@@ -28,7 +29,21 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
   const album = await findAlbum(db, membership);
   if (!album) notFound();
   const pages = await listPages(db, membership);
-  const hasPassword = album.passwordHash !== null;
+  const hasPassword = await hasVisitorPassword(db, album.id);
+  const audienceNames = new Map(
+    (await listNamedAudiences(db, membership)).map((audience) => [audience.id, audience.name]),
+  );
+  const pageAudiences = await listPageAudienceIds(
+    db,
+    membership,
+    pages.map((page) => page.id),
+  );
+  // Members see at a glance which pages are limited, and to whom (ADR 0011)
+  const seenByLabel = (pageId: string, visibility: string) => {
+    if (visibility === "everyone") return null;
+    const names = (pageAudiences.get(pageId) ?? []).flatMap((id) => audienceNames.get(id) ?? []);
+    return names.length > 0 ? `Only for ${names.join(", ")}` : "Hidden from visitors";
+  };
   const devices =
     hasPassword && isOwner(membership) ? await countActiveGrants(db, membership) : null;
   // Visitors reach the album through a page's short link
@@ -70,6 +85,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
                 id: page.id,
                 title: page.title,
                 description: page.description,
+                seenBy: seenByLabel(page.id, page.visibility),
                 date: page.date
                   ? {
                       label: formatPartialDate(page.date),

@@ -1,7 +1,8 @@
 import "server-only";
 import { hashPassword } from "better-auth/crypto";
+import type { DemoPage } from "@/content/demo";
 import { demo } from "@/content/demo";
-import { setAlbumPassword } from "@/server/access/album-password";
+import { createAudience, listNamedAudiences, setEveryonePassword } from "@/server/access/audiences";
 import { createAlbum } from "@/server/albums/queries";
 import { auth } from "@/server/auth/auth";
 import { db } from "@/server/db/client";
@@ -32,11 +33,26 @@ export const ensureDemoAccount = async () => {
       title: album.title,
       description: album.description,
     });
-    for (const page of album.pages) {
-      await createPage(db, ownership, page);
-    }
     if (album.visitorPassword) {
-      await setAlbumPassword(db, ownership, album.visitorPassword);
+      await setEveryonePassword(db, ownership, album.visitorPassword);
+    }
+    for (const audience of album.audiences) {
+      await createAudience(db, ownership, audience);
+    }
+    const audiences = await listNamedAudiences(db, ownership);
+    const pages: readonly DemoPage[] = album.pages;
+    for (const { onlyFor, ...page } of pages) {
+      const audienceIds = audiences
+        .filter((audience) => onlyFor?.includes(audience.name))
+        .map((audience) => audience.id);
+      const [first, ...rest] = audienceIds;
+      await createPage(db, ownership, {
+        ...page,
+        seenBy:
+          first === undefined
+            ? { visibility: "everyone" }
+            : { visibility: "audiences", audienceIds: [first, ...rest] },
+      });
     }
   }
 };

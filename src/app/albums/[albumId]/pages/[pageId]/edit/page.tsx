@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
 import { toDateFieldValues } from "@/lib/partial-date";
+import { listNamedAudiences } from "@/server/access/audiences";
 import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
-import { findPage } from "@/server/pages/queries";
+import { findPage, listPageAudienceIds } from "@/server/pages/queries";
 import { updatePageAction } from "../../../../actions";
 import styles from "../../../../forms.module.css";
 import { PageForm } from "../../../../PageForm";
@@ -21,6 +22,8 @@ const EditPagePage = async ({ params }: EditPagePageProps) => {
   const album = await findAlbum(db, membership);
   const page = await findPage(db, membership, pageId);
   if (!album || !page) notFound();
+  const audiences = await listNamedAudiences(db, membership);
+  const audienceIds = (await listPageAudienceIds(db, membership, [page.id])).get(page.id) ?? [];
 
   return (
     <Container>
@@ -39,10 +42,13 @@ const EditPagePage = async ({ params }: EditPagePageProps) => {
             title: page.title,
             description: page.description ?? "",
             stickerLabel: page.stickerLabel ?? "",
+            seenBy: page.visibility,
+            audienceIds: audienceIds.join(","),
             ...toDateFieldValues(page.date),
           }}
           submitLabel="Save changes"
           cancelHref={`/albums/${album.id}`}
+          audiences={audiences}
         />
       </div>
     </Container>

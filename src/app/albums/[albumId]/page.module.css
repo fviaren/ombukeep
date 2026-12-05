@@ -115,3 +115,14 @@
 .sharingStatus {
   font-weight: var(--font-weight-strong);
 }
+
+/* Who a limited page is for (ADR 0011) */
+.seenBy {
+  justify-self: start;
+  padding: 0 var(--space-2xs);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-full);
+}

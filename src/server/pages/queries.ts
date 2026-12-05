@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import type { PageSeenBy } from "@/lib/audience";
 import type { PartialDate } from "@/lib/partial-date";
 import { fromDateColumns, toDateColumns } from "@/lib/partial-date";
 import { isUuid, touchAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { pages } from "@/server/db/schema";
+import { albumAudiences, pageAudiences, pages } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 
 export type PageInput = {
@@ -11,6 +12,9 @@ export type PageInput = {
   description: string | null;
   date: PartialDate | null;
   stickerLabel: string | null;
+  // Required, so an update that forgets it can't open a limited page to
+  // everyone (ADR 0011)
+  seenBy: PageSeenBy;
 };
 
 type PageRow = typeof pages.$inferSelect;
@@ -24,6 +28,7 @@ export const toPage = (row: PageRow) => ({
   description: row.description,
   date: fromDateColumns(row),
   stickerLabel: row.stickerLabel,
+  visibility: row.visibility,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
@@ -50,6 +55,52 @@ export const findPage = async (db: Database, membership: AlbumMembership, pageId
   return row ? toPage(row) : null;
 };
 
+// Replaces the audiences a page is limited to. Only the album's own audiences
+// are stored. The page's visibility is written first, so while this runs a
+// limited page is hidden rather than shown to everyone (ADR 0011).
+const replacePageAudiences = async (
+  db: Database,
+  membership: AlbumMembership,
+  pageId: string,
+  seenBy: PageSeenBy,
+) => {
+  await db.delete(pageAudiences).where(eq(pageAudiences.pageId, pageId));
+  if (seenBy.visibility === "everyone") return;
+  const ownAudiences = await db
+    .select({ id: albumAudiences.id })
+    .from(albumAudiences)
+    .where(
+      and(
+        eq(albumAudiences.albumId, membership.albumId),
+        inArray(albumAudiences.id, seenBy.audienceIds.filter(isUuid)),
+      ),
+    );
+  if (ownAudiences.length === 0) return;
+  await db
+    .insert(pageAudiences)
+    .values(ownAudiences.map((audience) => ({ pageId, audienceId: audience.id })));
+};
+
+// The audiences a page is limited to; empty for pages for everyone
+export const listPageAudienceIds = async (
+  db: Database,
+  membership: AlbumMembership,
+  pageIds: readonly string[],
+) => {
+  const ids = pageIds.filter(isUuid);
+  const rows =
+    ids.length === 0
+      ? []
+      : await db
+          .select({ pageId: pageAudiences.pageId, audienceId: pageAudiences.audienceId })
+          .from(pageAudiences)
+          .innerJoin(pages, eq(pages.id, pageAudiences.pageId))
+          .where(and(eq(pages.albumId, membership.albumId), inArray(pageAudiences.pageId, ids)));
+  const byPage = new Map<string, string[]>(ids.map((id) => [id, []]));
+  for (const row of rows) byPage.get(row.pageId)?.push(row.audienceId);
+  return byPage;
+};
+
 export const createPage = async (db: Database, membership: AlbumMembership, page: PageInput) => {
   const album = { id: membership.albumId };
   const [row] = await db
@@ -61,10 +112,12 @@ export const createPage = async (db: Database, membership: AlbumMembership, page
       title: page.title,
       description: page.description,
       stickerLabel: page.stickerLabel,
+      visibility: page.seenBy.visibility,
       ...toDateColumns(page.date),
     })
     .returning();
   if (!row) throw new Error("Page was not created");
+  await replacePageAudiences(db, membership, row.id, page.seenBy);
   await touchAlbum(db, album.id);
   return toPage(row);
 };
@@ -82,11 +135,13 @@ export const updatePage = async (
       title: page.title,
       description: page.description,
       stickerLabel: page.stickerLabel,
+      visibility: page.seenBy.visibility,
       ...toDateColumns(page.date),
     })
     .where(inAlbum(membership, pageId))
     .returning();
   if (!row) return null;
+  await replacePageAudiences(db, membership, row.id, page.seenBy);
   await touchAlbum(db, row.albumId);
   return toPage(row);
 };

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { albumRoles } from "@/lib/album-role";
+import { audienceKinds, audienceNameMaxLength, pageVisibilities } from "@/lib/audience";
 import {
   bigint,
   boolean,
@@ -10,6 +11,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { precisions, seasons } from "@/lib/partial-date";
@@ -104,9 +106,6 @@ export const albums = pgTable(
     createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     description: text("description"),
-    // The album password as an argon2id hash (ADR 0001). Without one, only
-    // the album's members can open it.
-    passwordHash: text("password_hash"),
     ...timestamps,
   },
   (table) => [
@@ -166,6 +165,43 @@ export const albumInvitations = pgTable(
   ],
 );
 
+export {
+  audienceKinds,
+  type AudienceKind,
+  pageVisibilities,
+  type PageVisibility,
+} from "@/lib/audience";
+
+// Who an album is shared with, each with its own password (ADR 0011). The
+// "everyone" audience is the album password from M5: it sees only the pages
+// that are for everyone, and an album has at most one.
+export const albumAudiences = pgTable(
+  "album_audiences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    albumId: uuid("album_id")
+      .notNull()
+      .references(() => albums.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: audienceKinds }).notNull(),
+    // Shown to members only, never to visitors
+    name: text("name"),
+    passwordHash: text("password_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("album_audiences_album_id_idx").on(table.albumId),
+    uniqueIndex("album_audiences_one_everyone")
+      .on(table.albumId)
+      .where(sql`${table.kind} = 'everyone'`),
+    uniqueIndex("album_audiences_name_unique").on(table.albumId, sql`lower(${table.name})`),
+    check(
+      "album_audiences_name_shape",
+      sql`(${table.kind} = 'everyone' and ${table.name} is null)
+        or (${table.kind} = 'named' and char_length(${table.name}) between 1 and ${sql.raw(String(audienceNameMaxLength))})`,
+    ),
+  ],
+);
+
 export const pages = pgTable(
   "pages",
   {
@@ -184,6 +220,10 @@ export const pages = pgTable(
     dateSeason: text("date_season", { enum: seasons }),
     // Printed under the QR code instead of the title (null: use the title)
     stickerLabel: text("sticker_label"),
+    // Who of the album's visitors may see the page (ADR 0011). Kept apart from
+    // page_audiences, so a page whose audiences are all deleted stays hidden
+    // instead of becoming visible to everyone.
+    visibility: text("visibility", { enum: pageVisibilities }).notNull().default("everyone"),
     ...timestamps,
   },
   (table) => [
@@ -205,6 +245,23 @@ export const pages = pgTable(
         or (${table.datePrecision} = 'season' and ${table.dateYear} is not null and ${table.dateSeason} is not null and ${table.dateMonth} is null and ${table.dateDay} is null)
         or (${table.datePrecision} = 'year' and ${table.dateYear} is not null and ${table.dateMonth} is null and ${table.dateDay} is null and ${table.dateSeason} is null)`,
     ),
+  ],
+);
+
+// The audiences a page is limited to, when its visibility is "audiences"
+export const pageAudiences = pgTable(
+  "page_audiences",
+  {
+    pageId: uuid("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    audienceId: uuid("audience_id")
+      .notNull()
+      .references(() => albumAudiences.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.pageId, table.audienceId] }),
+    index("page_audiences_audience_id_idx").on(table.audienceId),
   ],
 );
 
@@ -242,6 +299,11 @@ export const accessGrants = pgTable(
       .notNull()
       .references(() => albums.id, { onDelete: "cascade" }),
     kind: text("kind", { enum: accessGrantKinds }).notNull(),
+    // The audience whose password opened it (ADR 0011). Deleting the
+    // audience signs its devices out.
+    audienceId: uuid("audience_id")
+      .notNull()
+      .references(() => albumAudiences.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

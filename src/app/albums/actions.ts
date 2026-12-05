@@ -8,7 +8,7 @@ import { db } from "@/server/db/client";
 import { findMembership, findOwnership } from "@/server/members/membership";
 import type { MoveDirection } from "@/server/pages/queries";
 import { createPage, deletePage, movePage, updatePage } from "@/server/pages/queries";
-import { parseAlbumForm, parsePageForm, readFormValues } from "./form-schemas";
+import { parseAlbumForm, parsePageForm, readFormValues, readPageFormValues } from "./form-schemas";
 import type { FormState } from "./form-state";
 
 // Every action checks the session and the person's role in the album itself,
@@ -79,7 +79,7 @@ export const createPageAction = async (
   formData: FormData,
 ) => {
   const membership = await membershipOf(albumId);
-  const values = readFormValues(formData);
+  const values = readPageFormValues(formData);
   if (!membership) return notFound(values);
   const parsed = parsePageForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);
@@ -96,7 +96,7 @@ export const updatePageAction = async (
   formData: FormData,
 ) => {
   const membership = await membershipOf(albumId);
-  const values = readFormValues(formData);
+  const values = readPageFormValues(formData);
   if (!membership) return notFound(values);
   const parsed = parsePageForm(values);
   if (!parsed.success) return invalid(parsed.fieldErrors, values);

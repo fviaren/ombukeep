@@ -10,6 +10,7 @@ import { QrCode } from "@/components/QrCode/QrCode";
 import { sharingCopy } from "@/content/sharing";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
+import { hasVisitorPassword } from "@/server/access/audiences";
 import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { isOwner } from "@/server/members/membership";
@@ -103,7 +104,7 @@ const StickersPage = async ({ params, searchParams }: StickersPageProps) => {
 
         {/* Printing before sharing is set up would make codes nobody can open */}
         <aside className={`${styles.sharingNote} ${styles.screenOnly}`} aria-label="Sharing">
-          {album.passwordHash !== null ? (
+          {(await hasVisitorPassword(db, album.id)) ? (
             <p>{sharingCopy.stickers.withPassword}</p>
           ) : isOwner(membership) ? (
             <>

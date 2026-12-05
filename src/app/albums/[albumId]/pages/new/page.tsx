@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Container } from "@/components/Container/Container";
 import { toDateFieldValues } from "@/lib/partial-date";
+import { listNamedAudiences } from "@/server/access/audiences";
 import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
@@ -18,6 +19,7 @@ const NewPagePage = async ({ params }: NewPagePageProps) => {
   const membership = await requireMembership((await params).albumId);
   const album = await findAlbum(db, membership);
   if (!album) notFound();
+  const audiences = await listNamedAudiences(db, membership);
 
   return (
     <Container>
@@ -36,10 +38,13 @@ const NewPagePage = async ({ params }: NewPagePageProps) => {
             title: "",
             description: "",
             stickerLabel: "",
+            seenBy: "everyone",
+            audienceIds: "",
             ...toDateFieldValues(null),
           }}
           submitLabel="Add page"
           cancelHref={`/albums/${album.id}`}
+          audiences={audiences}
         />
       </div>
     </Container>

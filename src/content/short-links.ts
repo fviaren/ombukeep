@@ -16,7 +16,13 @@ export const shortLinkCopy = {
     body: "It was removed from its album. This QR code won't lead anywhere else.",
   },
   preview: {
-    withPassword: "You're previewing what visitors see after entering the album's password.",
+    // The audience is named, since only members preview (ADR 0011)
+    seeingAs: (audience: string) =>
+      audience === "Everyone"
+        ? "You're seeing what visitors see with the password for everyone."
+        : `You're seeing what visitors see with the “${audience}” password.`,
+    hiddenPage: (audience: string) =>
+      `${audience === "Everyone" ? "Visitors with the password for everyone" : `The “${audience}” audience`} can't see this page. Scanning its code shows them the locked screen.`,
     withoutPassword:
       "You're previewing what visitors will see. Nobody outside the album's members can open it until an owner sets a password.",
   },
