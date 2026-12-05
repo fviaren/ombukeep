@@ -198,8 +198,9 @@ are now M8 and M9.
 ## Ideas after launch
 
 - **Album themes:** the owner picks a theme for each album, which sets its
-  colours for viewers. The first themes are "Paper" (terracotta), "Sage"
-  and "Plum". Every theme defines light and dark colours and must pass the
+  colours for viewers. The default is the look from ADR 0012 (kraft and
+  mint, espresso in dark mode); the first extra themes could be "Plum",
+  "Coral" and "Lilac", which were tried on the M8 design canvas. Every theme defines light and dark colours and must pass the
   same contrast tests. In the code it is an `AlbumTheme`; users see the word
   "Theme".
 - **Ordering by date:** sort photos within a page, and pages within an album,

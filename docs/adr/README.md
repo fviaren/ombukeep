@@ -29,3 +29,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0009](0009-short-link-redirect-status.md)            | Short-link redirect status               | Accepted                                     |
 | [0010](0010-album-members-and-roles.md)               | Album members and roles                  | Accepted                                     |
 | [0011](0011-audiences.md)                             | Audiences                                | Accepted                                     |
+| [0012](0012-look-and-feel.md)                         | Look and feel                            | Accepted                                     |
