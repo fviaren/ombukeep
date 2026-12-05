@@ -212,6 +212,10 @@ are now M8 and M9.
 - **Starter pages:** when creating an album, optionally pick a set of
   suggested page titles (for example, a wedding: "Getting ready",
   "Ceremony", "Party"). They are normal pages; no page types.
+- **Spanish version:** the whole site in Spanish as well as English: screens,
+  help copy (already kept apart in `src/content/`), emails and dates. The
+  language follows the browser, with a switch to change it. What owners
+  write stays as they wrote it.
 - **Drag and drop:** reorder pages, and later photos, by dragging with a mouse
   or finger. The "Move up" and "Move down" buttons stay, as the keyboard,
   screen reader and voice control option WCAG 2.2 asks for.
