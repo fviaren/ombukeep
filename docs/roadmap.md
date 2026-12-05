@@ -154,6 +154,8 @@ are now M8 and M9.
 - Choose photos, read the capture date, strip location data and resize in the
   browser, then upload straight to storage.
 - Optional date per photo, prefilled from the photo when available.
+- Owners and editors choose a cover photo for the album and for each page;
+  until they do, the first photo is used.
 - Thumbnails, an accessible gallery and full-screen viewer, alt text.
 - **Done when** photos show only to allowed viewers, and a test confirms no
   location data is stored.
@@ -209,6 +211,11 @@ are now M8 and M9.
   to get wrong.
 - **Audio memories:** audio files as media items, and recording a voice note
   straight in the browser.
+- **Composed pages:** lay out a page like a real scrapbook, where text can
+  lead and photos support it: text blocks, prompts to fill in (for example
+  "What you learned this month"), frames and stickers. The plain photo grid
+  stays the default. The M8 design picks fonts and a layout that can grow
+  into this.
 - **Starter pages:** when creating an album, optionally pick a set of
   suggested page titles (for example, a wedding: "Getting ready",
   "Ceremony", "Party"). They are normal pages; no page types.
