@@ -30,4 +30,5 @@ File name: `NNNN-short-title.md`. Sections:
 | [0010](0010-album-members-and-roles.md)               | Album members and roles                  | Accepted                                     |
 | [0011](0011-audiences.md)                             | Audiences                                | Accepted                                     |
 | [0012](0012-look-and-feel.md)                         | Look and feel                            | Accepted                                     |
-| [0013](0013-photo-details.md)                         | Photo details                            | Accepted                                     |
+| [0013](0013-photo-details.md)                         | Photo details                            | Accepted, partly superseded by 0014          |
+| [0014](0014-demo-photos-of-the-owners-cat.md)         | Demo photos of the owner's cat           | Accepted                                     |
