@@ -198,6 +198,15 @@ are now M8 and M9.
   before it is stripped, prefill it, and let the owner edit it. Scanned
   photos and photos forwarded through chat apps often carry a wrong date or
   none, so the date must always be editable and optional.
+- **Who can create accounts and albums:** while this is a personal project,
+  limit new accounts so bots can't fill the free storage. Invitation-only
+  sign-up looks promising: it keeps invitations working (M6) and stops
+  strangers. The open question is ownership: owners can add owners, and one
+  account can own albums and share others, so limiting who creates albums
+  is harder than limiting accounts. Options include a single owner per
+  album with ownership transfer, or a cap on accounts that may create
+  albums. Decide with each case written out; it extends the sign-up switch
+  in ADR 0002.
 
 ## Ideas after launch
 
