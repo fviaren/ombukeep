@@ -15,7 +15,7 @@
 
     /* Type. Thin weights are only for large sizes, where thin strokes stay
        readable; everything people read is regular or heavier. */
-    --font-heading: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+    --font-heading: var(--font-cormorant), "Cormorant Garamond", "Georgia", serif;
     --font-body: var(--font-jost), system-ui, sans-serif;
     --font-size-small: 0.9375rem;
     --font-size-body: 1.125rem;
