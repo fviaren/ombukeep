@@ -178,6 +178,10 @@ are now M8 and M9.
   stays the fallback without JavaScript.
 - The page screen's QR code moves into a dialog, opened by a "QR code" button
   next to "Edit page" and "Delete page".
+- A QR code for the whole album, for example for the scrapbook's cover. It
+  opens the album's contents after the same password as its pages, has its
+  own permanent short link, and appears on the Sharing screen and the
+  stickers sheet.
 - Delete your account from the account page (ADR 0004). It removes your
   memberships, and the albums where you were the last owner (ADR 0010).
 - Name ideas.
