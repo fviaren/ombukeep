@@ -1,33 +1,13 @@
 import "server-only";
-import { and, asc, eq, exists, inArray, or } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { ShortCode } from "@/lib/short-code";
-import type { AlbumAccess, PageScope } from "@/server/access/album-access";
+import type { AlbumAccess } from "@/server/access/album-access";
 import { hasVisitorPassword } from "@/server/access/audiences";
+import { visiblePages } from "@/server/access/visible-pages";
 import type { Database } from "@/server/db/client";
-import { albums, pageAudiences, pages } from "@/server/db/schema";
+import { albums, pages } from "@/server/db/schema";
 import { toPage } from "@/server/pages/queries";
 import { ensureAlbumShortLinks } from "@/server/short-links/queries";
-
-// The pages a scope may see: all of them for members, otherwise the pages for
-// everyone and those for one of its audiences (ADR 0011). A page whose
-// audiences were all deleted matches neither, so it stays hidden.
-const visiblePages = (db: Database, scope: PageScope) =>
-  scope.kind === "all"
-    ? undefined
-    : or(
-        eq(pages.visibility, "everyone"),
-        exists(
-          db
-            .select({ pageId: pageAudiences.pageId })
-            .from(pageAudiences)
-            .where(
-              and(
-                eq(pageAudiences.pageId, pages.id),
-                inArray(pageAudiences.audienceId, [...scope.audienceIds]),
-              ),
-            ),
-        ),
-      );
 
 // Everything a visitor sees of an album: the pages they may see, in order,
 // each with the short link visitors use to move between them. Requires proof

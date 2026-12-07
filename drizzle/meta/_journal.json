@@ -64,6 +64,13 @@
       "when": 1796419091524,
       "tag": "0008_drop_album_password_column",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796616991899,
+      "tag": "0009_photos",
+      "breakpoints": true
     }
   ]
 }

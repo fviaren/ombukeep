@@ -2,9 +2,11 @@ import { sql } from "drizzle-orm";
 import { albumRoles } from "@/lib/album-role";
 import { audienceKinds, audienceNameMaxLength, pageVisibilities } from "@/lib/audience";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
@@ -15,6 +17,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { precisions, seasons } from "@/lib/partial-date";
+import { photoAltTextMaxLength, photoCaptionMaxLength, photoStatuses } from "@/lib/photo";
 import { shortCodeAlphabet, shortCodeLength } from "@/lib/short-code";
 import { stickerLabelMaxLength } from "@/lib/sticker-label";
 
@@ -106,6 +109,11 @@ export const albums = pgTable(
     createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     description: text("description"),
+    // The page whose cover members chose for the album (ADR 0013). Null: the
+    // first page's cover. Queries only ever set a page of this album.
+    coverPageId: uuid("cover_page_id").references((): AnyPgColumn => pages.id, {
+      onDelete: "set null",
+    }),
     ...timestamps,
   },
   (table) => [
@@ -224,6 +232,11 @@ export const pages = pgTable(
     // page_audiences, so a page whose audiences are all deleted stays hidden
     // instead of becoming visible to everyone.
     visibility: text("visibility", { enum: pageVisibilities }).notNull().default("everyone"),
+    // The photo members chose as the page's cover (ADR 0013). Null: the first
+    // photo. Queries only ever set a ready photo of this page.
+    coverPhotoId: uuid("cover_photo_id").references((): AnyPgColumn => photos.id, {
+      onDelete: "set null",
+    }),
     ...timestamps,
   },
   (table) => [
@@ -262,6 +275,53 @@ export const pageAudiences = pgTable(
   (table) => [
     primaryKey({ columns: [table.pageId, table.audienceId] }),
     index("page_audiences_audience_id_idx").on(table.audienceId),
+  ],
+);
+
+export { photoStatuses, type PhotoStatus } from "@/lib/photo";
+
+// A photo on a page (ADR 0005, ADR 0013). The files live in storage under
+// storage_key; the original file's name is never stored. Its date is kept
+// here only, never in the files.
+export const photos = pgTable(
+  "photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pageId: uuid("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    // Whose storage the photo counts against (ADR 0013). Kept when they
+    // leave the album; cleared if their account is deleted.
+    uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    status: text("status", { enum: photoStatuses }).notNull().default("pending"),
+    position: integer("position").notNull(),
+    // Random and unguessable; every stored version of the photo starts with it
+    storageKey: text("storage_key").notNull().unique(),
+    // Of the large version, so layouts can be drawn before the image loads
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    // All stored versions together, counted against the uploader's storage
+    bytes: bigint("bytes", { mode: "number" }).notNull(),
+    altText: text("alt_text"),
+    caption: text("caption"),
+    takenOn: date("taken_on", { mode: "string" }),
+    ...timestamps,
+  },
+  (table) => [
+    index("photos_page_id_position_idx").on(table.pageId, table.position),
+    index("photos_uploaded_by_idx").on(table.uploadedBy),
+    index("photos_status_created_at_idx").on(table.status, table.createdAt),
+    check("photos_position_not_negative", sql`${table.position} >= 0`),
+    check("photos_size_positive", sql`${table.width} > 0 and ${table.height} > 0`),
+    check("photos_bytes_not_negative", sql`${table.bytes} >= 0`),
+    check(
+      "photos_alt_text_length",
+      sql`char_length(${table.altText}) between 1 and ${sql.raw(String(photoAltTextMaxLength))}`,
+    ),
+    check(
+      "photos_caption_length",
+      sql`char_length(${table.caption}) between 1 and ${sql.raw(String(photoCaptionMaxLength))}`,
+    ),
   ],
 );
 
