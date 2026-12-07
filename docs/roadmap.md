@@ -146,11 +146,11 @@ are now M8 and M9.
 
 ### M8. Photos
 
-- **Design the visitor screens first,** with fictional or freely licensed
-  demo photos and mockups to choose from before any code: the album's
-  contents as a grid of cover photos instead of a list of titles, and a page
-  as its photos with a clear way to the previous and next page (for example
-  a compact "← Previous · 2 of 5 · Next →" bar, and swiping on phones).
+- **Design the screens first,** with demo photos and mockups to choose from
+  before any code (ADR 0015): the album's contents as notebook sheets, a
+  page with its text on top and its photos below, a full-screen viewer, and
+  a grid for owners and editors to manage photos.
+- Visitors don't see pages with no photos and no description.
 - Choose photos, read the capture date, strip location data and resize in the
   browser, then upload straight to storage.
 - Optional date per photo, prefilled from the photo when available.
@@ -213,8 +213,10 @@ are now M8 and M9.
 - **Album themes:** the owner picks a theme for each album, which sets its
   colours for viewers. The default is the look from ADR 0012 (kraft and
   mint, espresso in dark mode); the first extra themes could be "Plum",
-  "Coral" and "Lilac", which were tried on the M8 design canvas. Every theme defines light and dark colours and must pass the
-  same contrast tests. In the code it is an `AlbumTheme`; users see the word
+  "Coral" and "Lilac", which were tried on the M8 design canvas. A theme
+  could also change decoration, such as a torn edge instead of the spiral on
+  the album's page sheets. Every theme defines light and dark colours and
+  must pass the same contrast tests. In the code it is an `AlbumTheme`; users see the word
   "Theme".
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
