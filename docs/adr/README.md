@@ -16,20 +16,21 @@ File name: `NNNN-short-title.md`. Sections:
 
 ## Index
 
-| ADR                                                   | Title                                    | Status                                       |
-| ----------------------------------------------------- | ---------------------------------------- | -------------------------------------------- |
-| [0001](0001-qr-code-access-model.md)                  | How people who scan a QR code get access | Accepted, partly superseded by 0009 and 0011 |
-| [0002](0002-free-tier-services-only.md)               | Free-tier services only                  | Accepted                                     |
-| [0003](0003-database-and-database-library.md)         | Database and database library            | Accepted, partly superseded by 0008 and 0010 |
-| [0004](0004-owner-login.md)                           | Owner login                              | Accepted, partly superseded by 0010          |
-| [0005](0005-photo-processing-storage-and-delivery.md) | Photo processing, storage and delivery   | Accepted, partly superseded by 0013          |
-| [0006](0006-video-conversion-storage-and-playback.md) | Video conversion, storage and playback   | Accepted                                     |
-| [0007](0007-styling-and-design-tokens.md)             | Styling and design tokens                | Accepted                                     |
-| [0008](0008-pglite-for-development-and-tests.md)      | PGlite for local development and tests   | Accepted                                     |
-| [0009](0009-short-link-redirect-status.md)            | Short-link redirect status               | Accepted                                     |
-| [0010](0010-album-members-and-roles.md)               | Album members and roles                  | Accepted                                     |
-| [0011](0011-audiences.md)                             | Audiences                                | Accepted                                     |
-| [0012](0012-look-and-feel.md)                         | Look and feel                            | Accepted, partly superseded by 0015          |
-| [0013](0013-photo-details.md)                         | Photo details                            | Accepted, partly superseded by 0014          |
-| [0014](0014-demo-photos-of-the-owners-cat.md)         | Demo photos of the owner's cat           | Accepted                                     |
-| [0015](0015-photo-screens.md)                         | Photo screens                            | Accepted                                     |
+| ADR                                                        | Title                                      | Status                                       |
+| ---------------------------------------------------------- | ------------------------------------------ | -------------------------------------------- |
+| [0001](0001-qr-code-access-model.md)                       | How people who scan a QR code get access   | Accepted, partly superseded by 0009 and 0011 |
+| [0002](0002-free-tier-services-only.md)                    | Free-tier services only                    | Accepted                                     |
+| [0003](0003-database-and-database-library.md)              | Database and database library              | Accepted, partly superseded by 0008 and 0010 |
+| [0004](0004-owner-login.md)                                | Owner login                                | Accepted, partly superseded by 0010          |
+| [0005](0005-photo-processing-storage-and-delivery.md)      | Photo processing, storage and delivery     | Accepted, partly superseded by 0013 and 0016 |
+| [0006](0006-video-conversion-storage-and-playback.md)      | Video conversion, storage and playback     | Accepted                                     |
+| [0007](0007-styling-and-design-tokens.md)                  | Styling and design tokens                  | Accepted                                     |
+| [0008](0008-pglite-for-development-and-tests.md)           | PGlite for local development and tests     | Accepted                                     |
+| [0009](0009-short-link-redirect-status.md)                 | Short-link redirect status                 | Accepted                                     |
+| [0010](0010-album-members-and-roles.md)                    | Album members and roles                    | Accepted                                     |
+| [0011](0011-audiences.md)                                  | Audiences                                  | Accepted                                     |
+| [0012](0012-look-and-feel.md)                              | Look and feel                              | Accepted, partly superseded by 0015          |
+| [0013](0013-photo-details.md)                              | Photo details                              | Accepted, partly superseded by 0014          |
+| [0014](0014-demo-photos-of-the-owners-cat.md)              | Demo photos of the owner's cat             | Accepted                                     |
+| [0015](0015-photo-screens.md)                              | Photo screens                              | Accepted                                     |
+| [0016](0016-signing-storage-links-and-retrying-deletes.md) | Signing storage links and retrying deletes | Accepted                                     |
