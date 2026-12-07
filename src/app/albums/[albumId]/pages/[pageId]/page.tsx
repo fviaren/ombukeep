@@ -11,9 +11,13 @@ import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
+import { listPhotos } from "@/server/photos/queries";
+import { photoFileKey } from "@/server/storage/photo-files";
+import { photoStorage } from "@/server/storage/storage";
 import { ensureShortLink } from "@/server/short-links/queries";
 import { getSiteOrigin } from "@/server/site-origin";
 import styles from "./page.module.css";
+import { PhotoUploader } from "./upload/PhotoUploader";
 
 type PagePageProps = Readonly<{ params: Promise<{ albumId: string; pageId: string }> }>;
 
@@ -37,6 +41,14 @@ const PagePage = async (props: PagePageProps) => {
   if (!code) notFound();
   const shortLink = `${await getSiteOrigin()}${shortLinkPath(code)}`;
   const pageHref = `/albums/${album.id}/pages/${page.id}`;
+  const photos = (await listPhotos(db, membership, page.id)) ?? [];
+  // Signed only after requireMembership above (ADR 0013)
+  const thumbs = await Promise.all(
+    photos.map(async (photo) => ({
+      ...photo,
+      src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "thumb")),
+    })),
+  );
 
   return (
     <Container>
@@ -70,6 +82,32 @@ const PagePage = async (props: PagePageProps) => {
         </header>
 
         {page.description && <p className={styles.description}>{page.description}</p>}
+
+        <section className={styles.photos} aria-labelledby="photos-heading">
+          <h2 id="photos-heading">Photos</h2>
+          <PhotoUploader albumId={album.id} pageId={page.id} photoCount={photos.length} />
+          {thumbs.length > 0 ? (
+            <ul className={styles.thumbs}>
+              {thumbs.map((photo, index) => (
+                <li key={photo.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
+                  <img
+                    src={photo.src}
+                    alt={
+                      photo.altText ?? `Photo ${index + 1} of ${thumbs.length} from ${page.title}`
+                    }
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.hint}>No photos on this page yet.</p>
+          )}
+        </section>
 
         <section className={styles.sticker} aria-labelledby="sticker-heading">
           <h2 id="sticker-heading">QR sticker</h2>

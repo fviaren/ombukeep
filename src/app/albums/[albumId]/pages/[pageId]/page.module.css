@@ -67,3 +67,31 @@
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
 }
+
+.photos {
+  display: grid;
+  gap: var(--space-m);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* A plain grid until the photo grid and editor arrive (ADR 0015) */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-s);
+  padding: 0;
+  list-style: none;
+
+  & img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+  }
+}

@@ -35,6 +35,7 @@ export default defineConfig({
     env: {
       PGLITE_DATA_DIR: "node_modules/.cache/scrapbook-pglite-e2e",
       EMAIL_OUTBOX_DIR: "node_modules/.cache/scrapbook-e2e-outbox",
+      PHOTO_STORAGE_DIR: "node_modules/.cache/scrapbook-photos-e2e",
       BETTER_AUTH_URL: `http://localhost:${port}`,
       DEMO_ACCOUNT: "on",
       SIGNUP_MODE: "open",

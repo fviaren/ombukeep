@@ -23,3 +23,27 @@ export const photoCaptionMaxLength = 300;
 // Every photo is stored in three sizes, re-encoded in the browser (ADR 0005)
 export const photoSizes = ["thumb", "medium", "large"] as const;
 export type PhotoSize = (typeof photoSizes)[number];
+
+// The long edge of each stored size, in pixels. Smaller photos are never
+// enlarged.
+export const photoLongEdge: Record<PhotoSize, number> = { thumb: 480, medium: 1280, large: 2560 };
+
+// Generous for JPEGs of those sizes; anything bigger isn't what the browser
+// made, so the server refuses to sign it
+export const maxStoredBytes: Record<PhotoSize, number> = {
+  thumb: 1024 * 1024,
+  medium: 4 * 1024 * 1024,
+  large: 12 * 1024 * 1024,
+};
+
+export const acceptedPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+// The size of each stored version, from the large one's. The browser draws
+// exactly these, and the server checks the stored files against them.
+export const scaledSize = (large: { width: number; height: number }, size: PhotoSize) => {
+  const scale = Math.min(1, photoLongEdge[size] / Math.max(large.width, large.height));
+  return {
+    width: Math.max(1, Math.round(large.width * scale)),
+    height: Math.max(1, Math.round(large.height * scale)),
+  };
+};
