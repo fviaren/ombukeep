@@ -93,7 +93,7 @@ describe("albums and their members", () => {
     });
     await addTestMember(db, album.id, bob, "editor");
 
-    expect(await deleteAlbum(db, ownership)).toBe(true);
+    expect(await deleteAlbum(db, ownership)).toEqual({ storageKeys: [] });
     expect(await findMembership(db, alice, album.id)).toBeNull();
     expect(await findMembership(db, bob, album.id)).toBeNull();
     expect(await listAlbums(db, bob)).toEqual([]);

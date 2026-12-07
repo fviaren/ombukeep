@@ -1,6 +1,6 @@
-import { count, desc, eq, getTableColumns } from "drizzle-orm";
+import { count, desc, eq, getTableColumns, inArray } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
-import { albumMembers, albums, pages } from "@/server/db/schema";
+import { albumMembers, albums, pages, photos } from "@/server/db/schema";
 import type { AlbumMembership, OwnerMembership } from "@/server/members/membership";
 import { toNewAlbumOwnership } from "@/server/members/membership";
 import type { UserId } from "@/server/user-id";
@@ -51,10 +51,22 @@ export const updateAlbum = async (db: Database, membership: AlbumMembership, alb
   return updated ?? null;
 };
 
-// Pages, members and everything else go with the album (ON DELETE CASCADE)
+// Pages, members and everything else go with the album (ON DELETE CASCADE).
+// The photos' rows are deleted first, so their storage keys can be returned
+// and the caller removes their files right away (ADR 0005).
 export const deleteAlbum = async (db: Database, ownership: OwnerMembership) => {
+  const deletedPhotos = await db
+    .delete(photos)
+    .where(
+      inArray(
+        photos.pageId,
+        db.select({ id: pages.id }).from(pages).where(eq(pages.albumId, ownership.albumId)),
+      ),
+    )
+    .returning();
   const deleted = await db.delete(albums).where(eq(albums.id, ownership.albumId)).returning();
-  return deleted.length > 0;
+  if (deleted.length === 0) return null;
+  return { storageKeys: deletedPhotos.map((photo) => photo.storageKey) };
 };
 
 // Keeps "Your albums" sorted by recent activity when pages change

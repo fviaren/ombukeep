@@ -136,7 +136,7 @@ describe("page queries", () => {
     expect(await findPage(db, bobsOwnAlbum, pageId)).toBeNull();
     expect(await updatePage(db, bobsOwnAlbum, pageId, input)).toBeNull();
     expect(await movePage(db, bobsOwnAlbum, pageId, "down")).toEqual({ status: "not-found" });
-    expect(await deletePage(db, bobsOwnAlbum, pageId)).toBe(false);
+    expect(await deletePage(db, bobsOwnAlbum, pageId)).toBeNull();
     expect(await listPages(db, bobsOwnAlbum)).toEqual([]);
 
     expect(await titlesInOrder()).toEqual(["Coming home"]);
@@ -165,7 +165,7 @@ describe("page queries", () => {
     await movePage(db, editor, added.id, "up");
     expect(await titlesInOrder()).toEqual(["First snow", "Home at last"]);
 
-    expect(await deletePage(db, editor, added.id)).toBe(true);
+    expect(await deletePage(db, editor, added.id)).toEqual({ storageKeys: [] });
     expect(await titlesInOrder()).toEqual(["Home at last"]);
   });
 });

@@ -325,6 +325,13 @@ export const photos = pgTable(
   ],
 );
 
+// A photo's files whose delete failed after its row was gone (ADR 0016). The
+// daily cleanup retries them, so no file stays in storage unreachable.
+export const pendingFileDeletes = pgTable("pending_file_deletes", {
+  storageKey: text("storage_key").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // The permanent short link behind each page's QR code (ADR 0001). A code is
 // never deleted or reused: when its page is deleted, page_id becomes null and
 // the link says the page is no longer available.

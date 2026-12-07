@@ -4,10 +4,10 @@ import type { PageSeenBy } from "@/lib/audience";
 import { seenByEveryone } from "@/lib/audience";
 import { maxPhotosPerPage, storageQuotaBytes } from "@/lib/photo";
 import { toAlbumAccess } from "@/server/access/album-access";
-import { createAlbum } from "@/server/albums/queries";
+import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import { albumAudiences, albums, pages, photos, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
-import { findMembership } from "@/server/members/membership";
+import { findMembership, findOwnership } from "@/server/members/membership";
 import { createPage, deletePage } from "@/server/pages/queries";
 import type { UserId } from "@/server/user-id";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
@@ -258,6 +258,37 @@ describe("photo queries", () => {
 
       await deletePage(db, alice, pageId);
       expect(await albumCover()).toBeNull();
+    });
+  });
+
+  describe("deleting pages and albums", () => {
+    it("returns the storage keys of the page's photos, pending ones included", async () => {
+      const ready = await addReadyPhoto();
+      const pending = await createPendingPhoto(db, alice, pageId, newPhoto());
+      const otherPage = await addPage(alice, "Naps");
+      await addReadyPhoto(alice, otherPage.id);
+      if (pending.status !== "created") throw new Error("Photo was not created");
+
+      expect(await deletePage(db, bobsOwnAlbum, pageId)).toBeNull();
+      expect(await listPhotos(db, alice, pageId)).toHaveLength(1);
+
+      const deleted = await deletePage(db, alice, pageId);
+      expect(deleted?.storageKeys.sort()).toEqual(
+        [ready.storageKey, pending.photo.storageKey].sort(),
+      );
+      expect(await listPhotos(db, alice, otherPage.id)).toHaveLength(1);
+    });
+
+    it("returns the storage keys of every photo in the album", async () => {
+      const first = await addReadyPhoto();
+      const second = await addReadyPhoto(alice, (await addPage(alice, "Naps")).id);
+      await addReadyPhoto(bobsOwnAlbum, (await addPage(bobsOwnAlbum, "Bob's page")).id);
+
+      const ownership = await findOwnership(db, alice.userId, alice.albumId);
+      if (!ownership) throw new Error("No ownership");
+      const deleted = await deleteAlbum(db, ownership);
+      expect(deleted?.storageKeys.sort()).toEqual([first.storageKey, second.storageKey].sort());
+      expect(await storageUsedBy(db, bobId)).toBeGreaterThan(0);
     });
   });
 

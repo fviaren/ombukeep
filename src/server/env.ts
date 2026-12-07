@@ -19,8 +19,32 @@ const envSchema = z
     EMAIL_OUTBOX_DIR: z.string().min(1).optional(),
     SIGNUP_MODE: z.enum(["open", "closed"]).default("open"),
     DEMO_ACCOUNT: z.enum(["on", "off"]).default("on"),
+    // Photo storage (ADR 0013, ADR 0016). Without R2 settings, files go to
+    // PHOTO_STORAGE_DIR, inside node_modules for the same reason as PGlite's.
+    R2_ACCOUNT_ID: z.string().min(1).optional(),
+    R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+    R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    R2_BUCKET: z.string().min(1).optional(),
+    PHOTO_STORAGE_DIR: z.string().min(1).default("node_modules/.cache/scrapbook-photos"),
   })
   .superRefine((env, context) => {
+    const r2Settings = [
+      "R2_ACCOUNT_ID",
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY",
+      "R2_BUCKET",
+    ] as const;
+    const missingR2 = r2Settings.filter((name) => !env[name]);
+    // All four or none: half a setup would silently fall back to the disk
+    if (missingR2.length > 0 && (isDeployed || missingR2.length < r2Settings.length)) {
+      for (const name of missingR2) {
+        context.addIssue({
+          code: "custom",
+          path: [name],
+          message: isDeployed ? "Required when deployed" : "Set all R2 settings or none",
+        });
+      }
+    }
     if (!isDeployed) return;
     if (!env.DATABASE_URL) {
       context.addIssue({

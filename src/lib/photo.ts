@@ -19,3 +19,7 @@ export const maxConcurrentUploads = 3;
 
 export const photoAltTextMaxLength = 500;
 export const photoCaptionMaxLength = 300;
+
+// Every photo is stored in three sizes, re-encoded in the browser (ADR 0005)
+export const photoSizes = ["thumb", "medium", "large"] as const;
+export type PhotoSize = (typeof photoSizes)[number];

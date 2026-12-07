@@ -8,6 +8,8 @@ import { db } from "@/server/db/client";
 import { findMembership, findOwnership } from "@/server/members/membership";
 import type { MoveDirection } from "@/server/pages/queries";
 import { createPage, deletePage, movePage, updatePage } from "@/server/pages/queries";
+import { removePhotoFiles } from "@/server/storage/file-deletes";
+import { photoStorage } from "@/server/storage/storage";
 import { parseAlbumForm, parsePageForm, readFormValues, readPageFormValues } from "./form-schemas";
 import type { FormState } from "./form-state";
 
@@ -68,7 +70,8 @@ export const updateAlbumAction = async (
 export const deleteAlbumAction = async (albumId: string) => {
   const { userId } = await requireUser();
   const ownership = await findOwnership(db, userId, albumId);
-  if (ownership) await deleteAlbum(db, ownership);
+  const deleted = ownership ? await deleteAlbum(db, ownership) : null;
+  if (deleted) await removePhotoFiles(db, photoStorage, deleted.storageKeys);
   revalidatePath("/albums");
   redirect("/albums");
 };
@@ -109,7 +112,8 @@ export const updatePageAction = async (
 
 export const deletePageAction = async (albumId: string, pageId: string) => {
   const membership = await membershipOf(albumId);
-  if (membership) await deletePage(db, membership, pageId);
+  const deleted = membership ? await deletePage(db, membership, pageId) : null;
+  if (deleted) await removePhotoFiles(db, photoStorage, deleted.storageKeys);
   revalidatePath(`/albums/${albumId}`);
   redirect(`/albums/${albumId}`);
 };
