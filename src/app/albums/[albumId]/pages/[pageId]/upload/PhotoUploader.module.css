@@ -36,8 +36,38 @@
 }
 
 .notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs) var(--space-s);
   font-size: var(--font-size-small);
   color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-m);
+
+  & p {
+    flex: 1 1 20rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A short flash when a message appears, so a repeated one is noticed too */
+@media (prefers-reduced-motion: no-preference) {
+  .notice {
+    animation: notice-flash 0.6s var(--easing-standard);
+  }
+}
+
+@keyframes notice-flash {
+  from {
+    background-color: color-mix(in oklab, var(--color-danger) 18%, transparent);
+  }
+
+  to {
+    background-color: transparent;
+  }
 }
 
 .queue {
@@ -58,8 +88,9 @@
   border-radius: var(--radius-m);
 }
 
-.number {
+.name {
   font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
 }
 
 .status {

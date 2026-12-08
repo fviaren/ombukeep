@@ -39,21 +39,55 @@ test.describe("adding photos", () => {
     await expectNoAccessibilityViolations(page);
   });
 
-  test("leaves out files that aren't photos and says so", async ({ page }) => {
-    await page.locator('input[type="file"]').setInputFiles([
-      { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") },
+  test("names the files it leaves out, every time, until dismissed", async ({ page }) => {
+    const notes = { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") };
+    const message = page.getByRole("main").getByRole("alert");
+    const input = page.locator('input[type="file"]');
+
+    await input.setInputFiles([
+      notes,
       {
         name: "box-inspector-3.jpg",
         mimeType: "image/jpeg",
         buffer: readFileSync(demoPhoto("box-inspector-3.jpg")),
       },
     ]);
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-      "1 file was left out: only JPEG, PNG and WebP photos can be added.",
+    await expect(message).toHaveText(
+      "notes.txt was left out: only JPEG, PNG and WebP photos can be added.",
     );
     await expect(page.getByRole("status").filter({ hasText: "1 photo added." })).toBeVisible({
       timeout: 30_000,
     });
+
+    await page.getByRole("button", { name: "Dismiss" }).click();
+    await expect(message).toHaveCount(0);
+
+    // The same wrong file again shows the message again
+    await input.setInputFiles([notes]);
+    await expect(message).toHaveText(/^notes\.txt was left out/);
+  });
+
+  test("never sends a file's name to the server", async ({ page }) => {
+    const privateName = "grandmas-90th-birthday-at-the-lake.jpg";
+    const sent: string[] = [];
+    page.on("request", (request) => {
+      sent.push(request.url(), request.postData() ?? "");
+    });
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: privateName,
+      mimeType: "image/jpeg",
+      buffer: readFileSync(demoPhoto("box-inspector-5.jpg")),
+    });
+    // Shown to the person who picked it
+    await expect(page.getByRole("list", { name: "Photos being added" })).toContainText(privateName);
+    await expect(page.getByRole("status").filter({ hasText: "1 photo added." })).toBeVisible({
+      timeout: 30_000,
+    });
+
+    expect(sent.some((text) => text.includes("grandmas"))).toBe(false);
+    await page.reload();
+    await expect(page.getByText(privateName)).toHaveCount(0);
   });
 
   test("never serves a file without a valid signed link", async ({ page }) => {

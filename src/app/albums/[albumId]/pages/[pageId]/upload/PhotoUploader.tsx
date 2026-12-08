@@ -16,8 +16,13 @@ import styles from "./PhotoUploader.module.css";
 
 type UploadStatus = "waiting" | "preparing" | "uploading" | "done" | "failed";
 
-// File names are never shown or stored (ADR 0013), so items are numbered
-type UploadItem = { id: number; status: UploadStatus; problem?: string };
+// File names are shown only here, to the person who picked the files, and
+// never sent to the server (ADR 0018)
+type UploadItem = { id: number; name: string; status: UploadStatus; problem?: string };
+
+// Each pick or drop gets a new id, so a repeated message is shown and
+// announced again (ADR 0018)
+type Notice = { id: number; text: string };
 
 type QueuedFile = { id: number; file: File };
 
@@ -47,6 +52,15 @@ const isAccepted = (file: File) => (acceptedPhotoTypes as readonly string[]).inc
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
+// "a.txt", "a.txt and b.pdf", "a.txt, b.pdf, c.doc and 2 more"
+const listNames = (files: readonly File[]) => {
+  const shown = files.slice(0, 3).map((file) => file.name);
+  const rest = files.length - shown.length;
+  if (rest > 0) return `${shown.join(", ")} and ${rest} more`;
+  if (shown.length === 1) return shown[0] ?? "";
+  return `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
+};
+
 // Each photo gets its own worker, so up to three are prepared at once.
 // Browsers that can't draw in a worker (no OffscreenCanvas) prepare photos on
 // the page instead: slower, but the same files.
@@ -75,7 +89,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   const router = useRouter();
   const inputId = useId();
   const [items, setItems] = useState<UploadItem[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const queue = useRef<QueuedFile[]>([]);
   const running = useRef(0);
@@ -147,20 +161,22 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
 
   const addFiles = (files: readonly File[]) => {
     const photos = files.filter(isAccepted);
+    const leftOut = files.filter((file) => !isAccepted(file));
     const fitting = photos.slice(0, placesLeft);
+    const notFitting = photos.slice(placesLeft);
     const messages = [
-      photos.length < files.length &&
-        `${plural(files.length - photos.length, "file was", "files were")} left out: only JPEG, PNG and WebP photos can be added.`,
-      fitting.length < photos.length &&
-        `${plural(photos.length - fitting.length, "photo wasn't", "photos weren't")} added: a page holds up to ${maxPhotosPerPage} photos.`,
+      leftOut.length > 0 &&
+        `${listNames(leftOut)} ${leftOut.length === 1 ? "was" : "were"} left out: only JPEG, PNG and WebP photos can be added.`,
+      notFitting.length > 0 &&
+        `${listNames(notFitting)} ${notFitting.length === 1 ? "wasn't" : "weren't"} added: a page holds up to ${maxPhotosPerPage} photos.`,
     ].filter(Boolean);
-    setNotice(messages.length > 0 ? messages.join(" ") : null);
+    setNotice(messages.length > 0 ? { id: nextId.current++, text: messages.join(" ") } : null);
     if (fitting.length === 0) return;
 
     const queued = fitting.map((file) => ({ id: nextId.current++, file }));
     setItems((current) => [
       ...current.filter((item) => item.status !== "done"),
-      ...queued.map(({ id }) => ({ id, status: "waiting" as const })),
+      ...queued.map(({ id, file }) => ({ id, name: file.name, status: "waiting" as const })),
     ]);
     queue.current.push(...queued);
     pump();
@@ -269,9 +285,14 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
       </div>
 
       {notice && (
-        <p className={styles.notice} role="alert">
-          {notice}
-        </p>
+        // A new key for every message, so a repeat is announced and
+        // highlighted again instead of looking unchanged
+        <div key={notice.id} className={styles.notice}>
+          <p role="alert">{notice.text}</p>
+          <Button variant="secondary" size="small" onClick={() => setNotice(null)}>
+            Dismiss
+          </Button>
+        </div>
       )}
 
       <p className={styles.summary} role="status">
@@ -280,9 +301,9 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
 
       {items.length > 0 && (
         <ol className={styles.queue} aria-label="Photos being added">
-          {items.map((item, index) => (
+          {items.map((item) => (
             <li key={item.id} className={styles.item} data-status={item.status}>
-              <span className={styles.number}>Photo {index + 1}</span>
+              <span className={styles.name}>{item.name}</span>
               <span className={styles.status}>{statusLabels[item.status]}</span>
               {item.problem && <span className={styles.problem}>{item.problem}</span>}
             </li>
