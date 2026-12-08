@@ -182,6 +182,9 @@ are now M8 and M9.
   opens the album's contents after the same password as its pages, has its
   own permanent short link, and appears on the Sharing screen and the
   stickers sheet.
+- **A favicon and app icon** that reads as a scrapbook at 16 px, in light
+  and dark browser tabs, designed by the owner. Also used for the icon
+  when the site is added to a phone's home screen.
 - **Motion pass:** small animations that make the app feel responsive, such
   as buttons that react when pressed, photos fading in as they load, and
   sheets and dialogs that ease in. Every one is turned off or reduced when
