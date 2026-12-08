@@ -185,7 +185,10 @@ are now M8 and M9.
 - **A favicon and app icon** that reads as a scrapbook at 16 px, in light
   and dark browser tabs: a framed photo held by the app's photo corners,
   in its own colours. Also used for the icon when the site is added to a
-  phone's home screen.
+  phone's home screen. From the owner's review of the first options: it
+  mustn't look like a generic "image" icon, so the frame is the same width
+  on every side, the corners stick out past it (as in idea 2), and the
+  photo shows a pet instead of a landscape.
 - **Motion pass:** small animations that make the app feel responsive, such
   as buttons that react when pressed, photos fading in as they load, and
   sheets and dialogs that ease in. Every one is turned off or reduced when
