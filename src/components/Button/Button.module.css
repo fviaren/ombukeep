@@ -9,7 +9,9 @@
   border: 2px solid transparent;
   border-radius: var(--radius-full);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing-standard);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
 
   &[data-busy] {
     cursor: progress;
@@ -28,6 +30,11 @@
   font-size: var(--font-size-small);
 }
 
+/*
+ * Hover only on devices with a pointer that hovers, so a tapped button on a
+ * phone doesn't stay highlighted, and never on a button that's switched off.
+ * Filled buttons get darker, with their label still readable (tokens.css).
+ */
 .primary {
   color: var(--color-on-accent);
   background-color: var(--color-accent);
@@ -37,13 +44,24 @@
   color: var(--color-text);
   background-color: transparent;
   border-color: var(--color-border-strong);
-
-  &:hover {
-    background-color: var(--color-surface-sunken);
-  }
 }
 
 .danger {
   color: var(--color-on-danger);
   background-color: var(--color-danger);
+}
+
+@media (hover: hover) {
+  .primary:hover:not([aria-disabled="true"]) {
+    background-color: var(--color-accent-hover);
+  }
+
+  .secondary:hover:not([aria-disabled="true"]) {
+    background-color: var(--color-surface-sunken);
+    border-color: var(--color-accent);
+  }
+
+  .danger:hover:not([aria-disabled="true"]) {
+    background-color: var(--color-danger-hover);
+  }
 }

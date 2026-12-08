@@ -100,8 +100,19 @@
     --color-border-strong: light-dark(var(--cream-600), var(--espresso-500));
     --color-accent: light-dark(var(--teal-700), var(--mint-300));
     --color-on-accent: light-dark(#fff, var(--espresso-950));
+
+    /* Hover: darker in both modes. In light mode that raises the label's
+       contrast; in dark mode it keeps at least 5:1. */
+    --color-accent-hover: light-dark(
+      color-mix(in oklab, var(--teal-700), var(--navy-900) 30%),
+      color-mix(in oklab, var(--mint-300), var(--espresso-950) 25%)
+    );
     --color-danger: light-dark(var(--red-700), var(--red-300));
     --color-on-danger: light-dark(#fff, var(--espresso-950));
+    --color-danger-hover: light-dark(
+      color-mix(in oklab, var(--red-700), var(--navy-900) 30%),
+      color-mix(in oklab, var(--red-300), var(--espresso-950) 25%)
+    );
     --color-focus: var(--color-accent);
   }
 
