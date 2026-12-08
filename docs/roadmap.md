@@ -182,6 +182,10 @@ are now M8 and M9.
   opens the album's contents after the same password as its pages, has its
   own permanent short link, and appears on the Sharing screen and the
   stickers sheet.
+- **Motion pass:** small animations that make the app feel responsive, such
+  as buttons that react when pressed, photos fading in as they load, and
+  sheets and dialogs that ease in. Every one is turned off or reduced when
+  the person asks for reduced motion.
 - Delete your account from the account page (ADR 0004). It removes your
   memberships, and the albums where you were the last owner (ADR 0010).
 - Name ideas.
