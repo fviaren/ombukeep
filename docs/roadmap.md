@@ -171,7 +171,10 @@ are now M8 and M9.
 ### M10. Polish and showcase
 
 - Landing page, demo content, full README with screenshots and architecture
-  notes.
+  notes. The landing page shows the ways people can use a scrapbook and what
+  sets it apart, above all how a printed page and its QR code lead to the
+  photos and videos online. Warm and personal in tone; its content is
+  decided when we get there.
 - Manual accessibility pass, privacy review, album export.
 - Delete confirmations open in a dialog (native `<dialog>`, focus starting on
   "Keep it"). The Delete link keeps pointing to the confirmation page, which
