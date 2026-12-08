@@ -39,25 +39,31 @@
 }
 
 /*
- * Labels sit inside the photo on solid pills with a cream border, so they
- * stay readable on any photo (ADR 0015)
+ * Labels sit inside the photo with a cream border and a shadow, so they
+ * read on any photo (ADR 0015). In forced-colours mode the border keeps
+ * their outline.
  */
 .number,
 .label {
-  padding: 0.1rem 0.5rem;
-  font-size: var(--font-size-small);
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-strong);
-  line-height: 1.4;
-  color: var(--color-label);
-  background-color: var(--color-label-surface);
+  line-height: 1.3;
+  white-space: nowrap;
   border: 1.5px solid var(--color-label-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-s);
+  box-shadow: 0 1px 3px rgb(20 15 10 / 35%);
 }
 
 .number {
   position: absolute;
   inset-block-start: var(--space-2xs);
   inset-inline-start: var(--space-2xs);
+  color: var(--color-label-number);
+  background-color: var(--color-label-number-surface);
 }
 
 .labels {
@@ -65,11 +71,17 @@
   inset-block-end: var(--space-2xs);
   inset-inline: var(--space-2xs);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-3xs);
+  align-items: flex-start;
 }
 
-/* In CSS, so the star isn't part of the tile's name */
-.cover::before {
-  content: "★ " / "";
+.cover {
+  color: var(--color-label-cover);
+  background-color: var(--color-label-cover-surface);
+}
+
+.todo {
+  color: var(--color-label-todo);
+  background-color: var(--color-label-todo-surface);
 }

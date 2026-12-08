@@ -27,6 +27,17 @@ const membershipOf = async (albumId: string) => {
 
 const pageHrefOf = (albumId: string, pageId: string) => `/albums/${albumId}/pages/${pageId}`;
 
+// What the editor's instant buttons send back, shown as a message that
+// stays in place (no reload, so the screen doesn't jump)
+export type InstantResult = { status: "done" | "failed"; message: string };
+
+export type PhotoFormState = FormState | { status: "saved" };
+
+const notOnPage: InstantResult = {
+  status: "failed",
+  message: "This photo isn't on the page any more.",
+};
+
 // The grid and the editor both show what changed
 const refresh = (albumId: string, pageId: string) =>
   revalidatePath(pageHrefOf(albumId, pageId), "layout");
@@ -44,9 +55,9 @@ export const savePhotoDetailsAction = async (
   albumId: string,
   pageId: string,
   photoId: string,
-  _previous: FormState,
+  _previous: PhotoFormState,
   formData: FormData,
-): Promise<FormState> => {
+): Promise<PhotoFormState> => {
   const membership = await membershipOf(albumId);
   const values = readPhotoDetailsValues(formData);
   if (!membership) return gone(values);
@@ -69,17 +80,20 @@ export const savePhotoDetailsAction = async (
   const then = formData.get("then");
   const target =
     then === "previous" ? photos[index - 1] : then === "next" ? photos[index + 1] : undefined;
-  const photosHref = `${pageHrefOf(albumId, pageId)}/photos`;
-  redirect(target ? `${photosHref}/${target.id}` : `${photosHref}/${photoId}?saved=details`);
+  if (!target) return { status: "saved" };
+  // The next photo says which one was saved
+  redirect(`${pageHrefOf(albumId, pageId)}/photos/${target.id}?saved=${index + 1}`);
 };
 
-export const makePageCoverAction = async (albumId: string, pageId: string, photoId: string) => {
+export const makePageCoverAction = async (
+  albumId: string,
+  pageId: string,
+  photoId: string,
+): Promise<InstantResult> => {
   const membership = await membershipOf(albumId);
-  if (membership && (await setPageCover(db, membership, pageId, photoId))) {
-    refresh(albumId, pageId);
-    redirect(`${pageHrefOf(albumId, pageId)}/photos/${photoId}?saved=cover`);
-  }
-  redirect(pageHrefOf(albumId, pageId));
+  if (!membership || !(await setPageCover(db, membership, pageId, photoId))) return notOnPage;
+  refresh(albumId, pageId);
+  return { status: "done", message: "This photo is now the page cover." };
 };
 
 export const movePhotoAction = async (
@@ -87,14 +101,12 @@ export const movePhotoAction = async (
   pageId: string,
   photoId: string,
   toPosition: number,
-) => {
+): Promise<InstantResult> => {
   const membership = await membershipOf(albumId);
   const moved = membership ? await movePhoto(db, membership, photoId, toPosition) : null;
-  if (moved?.status === "moved") {
-    refresh(albumId, pageId);
-    redirect(`${pageHrefOf(albumId, pageId)}/photos/${photoId}?saved=moved`);
-  }
-  redirect(pageHrefOf(albumId, pageId));
+  if (moved?.status !== "moved") return notOnPage;
+  refresh(albumId, pageId);
+  return { status: "done", message: `Moved to ${moved.position}.` };
 };
 
 // Deletes the photo and its files right away (ADR 0005). A page whose cover

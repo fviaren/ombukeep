@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Button } from "@/components/Button/Button";
 import { Container } from "@/components/Container/Container";
-import { FormMessage } from "@/components/FormMessage/FormMessage";
+import { DismissibleMessage } from "@/components/FormMessage/DismissibleMessage";
 import type { SharingOutcome } from "@/content/sharing";
 import { sharingCopy } from "@/content/sharing";
 import { maxAudiencesPerAlbum } from "@/lib/audience";
@@ -65,7 +65,7 @@ const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
 
         <header className={styles.header}>
           <h1>Sharing</h1>
-          {outcome && <FormMessage tone="success">{sharingCopy.done[outcome]}</FormMessage>}
+          {outcome && <DismissibleMessage>{sharingCopy.done[outcome]}</DismissibleMessage>}
           <p>{audiences.length > 0 ? sharingCopy.withPassword : sharingCopy.withoutPassword}</p>
         </header>
 

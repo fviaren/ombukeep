@@ -46,11 +46,19 @@ export const PhotoGrid = ({ tiles, pageHref, pageTitle }: PhotoGridProps) => {
               <span className={styles.labels}>
                 {tile.isCover && (
                   <span className={`${styles.label} ${styles.cover}`}>
+                    <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24">
+                      <path
+                        fill="currentColor"
+                        d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"
+                      />
+                    </svg>
                     Cover
                     {!tile.hasDescription && <span className="visuallyHidden">,</span>}
                   </span>
                 )}
-                {!tile.hasDescription && <span className={styles.label}>No description</span>}
+                {!tile.hasDescription && (
+                  <span className={`${styles.label} ${styles.todo}`}>No description</span>
+                )}
               </span>
             )}
           </Link>

@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/Button/Button";
-import { ButtonLink } from "@/components/Button/ButtonLink";
-import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
 import { listPhotos } from "@/server/photos/queries";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
-import { makePageCoverAction, movePhotoAction, savePhotoDetailsAction } from "./actions";
+import {
+  deletePhotoAction,
+  makePageCoverAction,
+  movePhotoAction,
+  savePhotoDetailsAction,
+} from "./actions";
+import { DeletePhoto } from "./DeletePhoto";
+import { InstantForm, PhotoConfirmation, PhotoConfirmationProvider } from "./PhotoConfirmation";
 import { PhotoDetailsForm } from "./PhotoDetailsForm";
 import styles from "./PhotoPanel.module.css";
 
@@ -35,10 +39,12 @@ export const generateMetadata = async ({ params }: PhotoPageProps): Promise<Meta
   return { title: `Photo ${index + 1} of ${photos.length} · ${page.title}` };
 };
 
-const confirmations: Record<string, string> = {
-  details: "Saved.",
-  cover: "This photo is now the page cover.",
-  moved: "Moved.",
+// Previous and Next arrive here with the number of the photo they saved
+const savedMessage = (saved: string | undefined, total: number) => {
+  const number = Number(saved);
+  return Number.isInteger(number) && number >= 1 && number <= total
+    ? `Photo ${number} saved.`
+    : null;
 };
 
 // The chosen photo's editor: beside the grid on wide screens, a screen of its
@@ -63,92 +69,94 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
   };
 
   return (
-    <section className={styles.panel} aria-labelledby="photo-heading" data-photo-panel>
-      <Link className={styles.back} href={pageHref}>
-        ← All photos on {page.title}
-      </Link>
-      <h2 id="photo-heading">
-        Photo {number} of {total}
-      </h2>
-      {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
-      <img
-        className={styles.image}
-        src={src}
-        alt={photo.altText ?? `Photo ${number} of ${total} from ${page.title}`}
-        width={photo.width}
-        height={photo.height}
-      />
-      {saved && confirmations[saved] && (
-        <FormMessage tone="success">{confirmations[saved]}</FormMessage>
-      )}
+    <PhotoConfirmationProvider initial={savedMessage(saved, total)}>
+      <section className={styles.panel} aria-labelledby="photo-heading" data-photo-panel>
+        <Link className={styles.back} href={pageHref}>
+          ← All photos on {page.title}
+        </Link>
+        <h2 id="photo-heading">
+          Photo {number} of {total}
+        </h2>
+        {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
+        <img
+          className={styles.image}
+          src={src}
+          alt={photo.altText ?? `Photo ${number} of ${total} from ${page.title}`}
+          width={photo.width}
+          height={photo.height}
+        />
+        <PhotoConfirmation />
 
-      <PhotoDetailsForm
-        // A new form for each saved version, so "unsaved changes" starts over
-        key={`${photo.id}:${JSON.stringify(details)}`}
-        action={savePhotoDetailsAction.bind(null, albumId, page.id, photo.id)}
-        number={number}
-        saved={details}
-        hasPrevious={index > 0}
-        hasNext={index < total - 1}
-      />
+        <PhotoDetailsForm
+          key={photo.id}
+          action={savePhotoDetailsAction.bind(null, albumId, page.id, photo.id)}
+          number={number}
+          saved={details}
+          hasPrevious={index > 0}
+          hasNext={index < total - 1}
+        />
 
-      <section className={styles.onThisPage} aria-labelledby="on-this-page-heading">
-        <h3 id="on-this-page-heading">On this page</h3>
-        <p className={styles.hint}>Everything in this section is saved as soon as you click.</p>
+        <section className={styles.onThisPage} aria-labelledby="on-this-page-heading">
+          <h3 id="on-this-page-heading">On this page</h3>
+          <p className={styles.hint}>Everything in this section is saved as soon as you click.</p>
 
-        <div className={styles.group}>
-          <h4>Cover</h4>
-          {isCover ? (
-            <p>
-              {page.coverPhotoId === photo.id
-                ? "This photo is the page cover."
-                : "This photo is the page cover, as the first photo. Choose another photo to make it the cover instead."}
-            </p>
-          ) : (
-            <form action={makePageCoverAction.bind(null, albumId, page.id, photo.id)}>
-              <Button type="submit" variant="secondary">
-                Make this the page cover
-              </Button>
-              <p className={styles.hint}>
-                Photo {coverIndex + 1} is the cover now. This photo would replace it.
-              </p>
-            </form>
-          )}
-        </div>
-
-        {total > 1 && (
           <div className={styles.group}>
-            <h4>
-              Position: {number} of {total}
-            </h4>
-            <div className={styles.moves}>
-              {number > 1 ? (
-                <form action={movePhotoAction.bind(null, albumId, page.id, photo.id, number - 1)}>
-                  <Button type="submit" variant="secondary">
-                    ← Move to {number - 1}
-                  </Button>
-                </form>
-              ) : (
-                <span />
-              )}
-              {number < total && (
-                <form action={movePhotoAction.bind(null, albumId, page.id, photo.id, number + 1)}>
-                  <Button type="submit" variant="secondary">
-                    Move to {number + 1} →
-                  </Button>
-                </form>
-              )}
-            </div>
+            <h4>Cover</h4>
+            {isCover ? (
+              <p>
+                {page.coverPhotoId === photo.id
+                  ? "This photo is the page cover."
+                  : "This photo is the page cover, as the first photo. Choose another photo to make it the cover instead."}
+              </p>
+            ) : (
+              <>
+                <InstantForm action={makePageCoverAction.bind(null, albumId, page.id, photo.id)}>
+                  Make this the page cover
+                </InstantForm>
+                <p className={styles.hint}>
+                  Photo {coverIndex + 1} is the cover now. This photo would replace it.
+                </p>
+              </>
+            )}
           </div>
-        )}
 
-        <div className={styles.end}>
-          <ButtonLink variant="danger" size="small" href={`${pageHref}/photos/${photo.id}/delete`}>
-            Delete photo
-          </ButtonLink>
-        </div>
+          {total > 1 && (
+            <div className={styles.group}>
+              <h4>
+                Position: {number} of {total}
+              </h4>
+              <div className={styles.moves}>
+                {number > 1 ? (
+                  <InstantForm
+                    action={movePhotoAction.bind(null, albumId, page.id, photo.id, number - 1)}
+                  >
+                    ← Move to {number - 1}
+                  </InstantForm>
+                ) : (
+                  <span />
+                )}
+                {number < total && (
+                  <InstantForm
+                    action={movePhotoAction.bind(null, albumId, page.id, photo.id, number + 1)}
+                  >
+                    Move to {number + 1} →
+                  </InstantForm>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className={styles.end}>
+            <DeletePhoto
+              number={number}
+              pageTitle={page.title}
+              href={`${pageHref}/photos/${photo.id}/delete`}
+              action={deletePhotoAction.bind(null, albumId, page.id, photo.id)}
+            />
+          </div>
+        </section>
       </section>
-    </section>
+    </PhotoConfirmationProvider>
   );
 };
 

@@ -16,7 +16,7 @@ import { finishPhotoUploadAction, startPhotoUploadAction } from "./actions";
 import type { ProcessResult } from "./process-photo";
 import styles from "./PhotoUploader.module.css";
 
-type UploadStatus = "waiting" | "preparing" | "uploading" | "done" | "failed";
+type UploadStatus = "waiting" | "preparing" | "uploading" | "checking" | "done" | "failed";
 
 // File names are shown only here, to the person who picked the files, and
 // never sent to the server (ADR 0018)
@@ -43,6 +43,7 @@ const statusLabels: Record<UploadStatus, string> = {
   waiting: "Waiting",
   preparing: "Preparing…",
   uploading: "Uploading…",
+  checking: "Checking…",
   done: "Added",
   failed: "Not added",
 };
@@ -56,6 +57,12 @@ const problems = {
   "over-quota": "Your 1 GB of storage is full.",
   failed: "This photo couldn't be uploaded. Try again.",
 } as const;
+
+// Phones and cameras number their files in the order the photos were taken,
+// so name order is the order people expect. A dropped selection comes in
+// whatever order the system hands it over, so both are sorted the same way.
+const byName = (a: File, b: File) =>
+  a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
 
 const isAccepted = (file: File) => (acceptedPhotoTypes as readonly string[]).includes(file.type);
 
@@ -189,6 +196,9 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
     );
     if (!uploaded.every(Boolean)) return fail(id, "failed");
 
+    // Sent; the server now checks the files, one photo at a time
+    update(id, { status: "checking", progress: 100 });
+
     const finished = await finishPhotoUploadAction(albumId, pageId, started.photoId);
     if (finished.status !== "ready") return fail(id, "failed");
     update(id, { status: "done" });
@@ -215,7 +225,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   const placesLeft = Math.max(0, maxPhotosPerPage - photoCount - inProgress.length);
 
   const addFiles = (files: readonly File[]) => {
-    const photos = files.filter(isAccepted);
+    const photos = files.filter(isAccepted).toSorted(byName);
     const leftOut = files.filter((file) => !isAccepted(file));
     const fitting = photos.slice(0, placesLeft);
     const notFitting = photos.slice(placesLeft);
@@ -363,9 +373,17 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
         </div>
       )}
 
-      <p className={styles.summary} role="status">
-        {summary}
-      </p>
+      <div className={styles.summaryRow}>
+        <p className={styles.summary} role="status">
+          {summary}
+        </p>
+        {/* One button for the whole list, once nothing is left to finish */}
+        {!isBusy && items.length > 0 && (
+          <Button variant="secondary" size="small" onClick={() => setItems([])}>
+            Clear list
+          </Button>
+        )}
+      </div>
 
       {items.length > 0 && (
         <ol className={styles.queue} aria-label="Photos being added">
@@ -377,7 +395,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
                   ? `Uploading, ${item.progress ?? 0}%`
                   : statusLabels[item.status]}
               </span>
-              {item.status === "uploading" && (
+              {(item.status === "uploading" || item.status === "checking") && (
                 <progress
                   className={styles.progress}
                   max={100}

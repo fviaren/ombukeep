@@ -126,7 +126,8 @@ test.describe("adding photos", () => {
 });
 
 const uploadPhotos = async (page: Page, count: number) => {
-  const names = Array.from({ length: count }, (_, index) => `box-inspector-${index + 1}.jpg`);
+  // Picked in reverse, to show the page sorts them by name
+  const names = Array.from({ length: count }, (_, index) => `box-inspector-${count - index}.jpg`);
   await page.locator('input[type="file"]').setInputFiles(names.map(demoPhoto));
   await expect(page.getByRole("status").filter({ hasText: `${count} photos added.` })).toBeVisible({
     timeout: 30_000,
@@ -156,7 +157,15 @@ test.describe("editing photos", () => {
     await expect(page.getByText("Unsaved changes · Previous and Next save too")).toBeVisible();
     await page.getByRole("button", { name: "Save", exact: true }).click();
 
-    await expect(page.getByText("Saved.")).toBeVisible();
+    const saved = page
+      .locator("[data-photo-panel]")
+      .getByRole("status")
+      .filter({ hasText: "Saved." });
+    await expect(saved).toBeVisible();
+    // Saving stays put: no reload, nothing added to the address
+    expect(new URL(page.url()).search).toBe("");
+    await page.getByRole("button", { name: "Dismiss" }).click();
+    await expect(saved).toHaveCount(0);
     await expect(
       page.getByRole("img", { name: "A grey cat sitting in a cardboard box" }),
     ).toBeVisible();
@@ -166,9 +175,9 @@ test.describe("editing photos", () => {
     await expect(page.getByLabel("Date")).toHaveValue("2026-03-14");
   });
 
-  test("keeps the order the photos were picked in", async ({ page }) => {
+  test("adds photos in file name order, however they were picked", async ({ page }) => {
     // box-inspector-1 is landscape, 2 and 3 are portrait of slightly
-    // different widths
+    // different widths; they were picked as 3, 2, 1
     const widths = ["1040", "782", "780"];
     for (const [index, width] of widths.entries()) {
       await tile(page, new RegExp(`^Photo ${index + 1} of 3`)).click();
@@ -179,11 +188,29 @@ test.describe("editing photos", () => {
     }
   });
 
+  test("still asks on its own screen without the dialog", async ({ page }) => {
+    await tile(page, /^Photo 2/).click();
+    const href = await page.getByRole("link", { name: "Delete photo" }).getAttribute("href");
+    await page.goto(href ?? "");
+    await expect(page.getByRole("heading", { name: "Delete photo 2?" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete photo" }).click();
+    await expect(tile(page, /^Photo \d of 2/)).toHaveCount(2);
+  });
+
+  test("clears the list of added photos in one go", async ({ page }) => {
+    const list = page.getByRole("list", { name: "Photos being added" });
+    await expect(list.getByRole("listitem")).toHaveCount(3);
+    await page.getByRole("button", { name: "Clear list" }).click();
+    await expect(list).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Clear list" })).toHaveCount(0);
+  });
+
   test("Previous and Next save before opening the other photo", async ({ page }) => {
     await tile(page, /^Photo 1/).click();
     await page.getByLabel("Caption").fill("First look");
     await page.getByRole("button", { name: "Next →" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Photo 2 of 3" })).toBeVisible();
+    await expect(page.getByText("Photo 1 saved.")).toBeVisible();
     await expect(page.getByLabel("Caption")).toHaveValue("");
 
     await page.getByRole("button", { name: "← Previous" }).click();
@@ -206,7 +233,7 @@ test.describe("editing photos", () => {
     await expect(tile(page, "Photo 1 of 3, No description")).toBeVisible();
 
     await page.getByRole("button", { name: "← Move to 1" }).click();
-    await expect(page.getByText("Moved.")).toBeVisible();
+    await expect(page.getByText("Moved to 1.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
     await expect(tile(page, "Photo 1 of 3, Cover, No description")).toHaveAttribute(
       "aria-current",
@@ -216,13 +243,18 @@ test.describe("editing photos", () => {
 
   test("asks before deleting a photo", async ({ page }) => {
     await tile(page, /^Photo 3/).click();
+    const dialog = page.getByRole("dialog", { name: "Delete photo 3?" });
     await page.getByRole("link", { name: "Delete photo" }).click();
-    await expect(page.getByRole("heading", { name: "Delete photo 3?" })).toBeVisible();
-    await page.getByRole("link", { name: "Keep it" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Keep it" })).toBeFocused();
+    // Nothing behind the dialog changes until it's confirmed
     await expect(page.getByRole("heading", { level: 2, name: "Photo 3 of 3" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Keep it" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(tile(page, /^Photo \d of 3/)).toHaveCount(3);
 
     await page.getByRole("link", { name: "Delete photo" }).click();
-    await page.getByRole("button", { name: "Delete photo" }).click();
+    await dialog.getByRole("button", { name: "Delete photo" }).click();
     await expect(tile(page, /^Photo \d of 2/)).toHaveCount(2);
     await expect(page.getByText("2 photos · 2 have no description")).toBeVisible();
   });

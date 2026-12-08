@@ -5,16 +5,17 @@ import { Button } from "@/components/Button/Button";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { TextArea } from "@/components/TextArea/TextArea";
 import { TextField } from "@/components/TextField/TextField";
-import type { FormState } from "@/app/albums/form-state";
 import { idleFormState } from "@/app/albums/form-state";
 import { photoAltTextMaxLength, photoCaptionMaxLength } from "@/lib/photo";
 import type { LeaveWarning } from "../../LeaveWarnings";
 import { useLeaveWarning } from "../../LeaveWarnings";
+import type { PhotoFormState } from "./actions";
 import type { PhotoDetailsValues } from "./details-form";
+import { useShowConfirmation } from "./PhotoConfirmation";
 import styles from "./PhotoPanel.module.css";
 
 type PhotoDetailsFormProps = Readonly<{
-  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  action: (state: PhotoFormState, formData: FormData) => Promise<PhotoFormState>;
   number: number;
   saved: PhotoDetailsValues;
   hasPrevious: boolean;
@@ -41,8 +42,20 @@ export const PhotoDetailsForm = ({
   hasPrevious,
   hasNext,
 }: PhotoDetailsFormProps) => {
-  const [state, formAction, isPending] = useActionState(action, idleFormState);
+  const show = useShowConfirmation();
   const [isDirty, setIsDirty] = useState(false);
+  // Saving stays on this photo without reloading, so the screen doesn't jump
+  const [state, formAction, isPending] = useActionState(
+    async (previous: PhotoFormState, formData: FormData) => {
+      const result = await action(previous, formData);
+      if (result.status === "saved") {
+        setIsDirty(false);
+        show({ status: "done", message: "Saved." });
+      }
+      return result;
+    },
+    idleFormState,
+  );
   const values = state.status === "error" ? (state.values as PhotoDetailsValues) : saved;
   const errors = state.status === "error" ? state.fieldErrors : {};
 

@@ -82,21 +82,27 @@
     --espresso-50: #efe7d8;
     --espresso-300: #b8ad9c;
     --espresso-500: #8c7e6e;
+    --espresso-700: #4b4137;
     --espresso-800: #3a322a;
-    --espresso-900: #2a231c;
+    --espresso-850: #332a22;
     --espresso-950: #1c1814;
     --espresso-975: #14110e;
     --mint-300: #8fd3c1;
     --red-300: #f4a39a;
     --red-700: #b42318;
+    --amber-100: #fcefc7;
+    --amber-900: #5c3a00;
 
     /* Semantic tokens: what components use */
     --color-surface: light-dark(var(--cream-100), var(--espresso-950));
-    --color-surface-raised: light-dark(#fff, var(--espresso-900));
+
+    /* In dark mode raised surfaces are a clear step up from the page, so
+       cards, the editor and the upload list stand out */
+    --color-surface-raised: light-dark(#fff, var(--espresso-850));
     --color-surface-sunken: light-dark(var(--cream-200), var(--espresso-975));
     --color-text: light-dark(var(--navy-900), var(--espresso-50));
     --color-text-muted: light-dark(var(--cream-800), var(--espresso-300));
-    --color-border: light-dark(var(--cream-300), var(--espresso-800));
+    --color-border: light-dark(var(--cream-300), var(--espresso-700));
     --color-border-strong: light-dark(var(--cream-600), var(--espresso-500));
     --color-accent: light-dark(var(--teal-700), var(--mint-300));
     --color-on-accent: light-dark(#fff, var(--espresso-950));
@@ -115,10 +121,20 @@
     );
     --color-focus: var(--color-accent);
 
-    /* Labels on photos: the same in both modes, so they read on any photo */
-    --color-label: var(--navy-900);
-    --color-label-surface: var(--cream-50);
-    --color-label-border: var(--cream-300);
+    /* Dialogs float above a dimmed page */
+    --color-backdrop: light-dark(rgb(31 42 58 / 45%), rgb(0 0 0 / 60%));
+    --shadow-dialog: 0 12px 40px light-dark(rgb(20 15 10 / 30%), rgb(0 0 0 / 60%));
+
+    /* Labels on photos: the same in both modes, so they read on any photo.
+       Each pairing is at least 7:1, and the cream border and shadow set the
+       label apart from the photo behind it. */
+    --color-label-border: var(--cream-50);
+    --color-label-number: #fff;
+    --color-label-number-surface: rgb(31 42 58 / 85%);
+    --color-label-cover: #fff;
+    --color-label-cover-surface: var(--teal-700);
+    --color-label-todo: var(--amber-900);
+    --color-label-todo-surface: var(--amber-100);
   }
 
   /* Paper is white, so print in light mode even from a dark screen, and

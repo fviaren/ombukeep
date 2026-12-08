@@ -31,8 +31,16 @@
   color: var(--color-text-muted);
 }
 
-.summary:empty {
-  display: none;
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+
+  &:not(:has(button)):has(.summary:empty) {
+    display: none;
+  }
 }
 
 .notice {
@@ -106,9 +114,28 @@
   font-size: var(--font-size-small);
 }
 
+/* Drawn by hand so the bar's track and fill are clear in both modes */
 .progress {
   flex-basis: 100%;
   inline-size: 100%;
   block-size: 0.5rem;
-  accent-color: var(--color-accent);
+  overflow: hidden;
+  appearance: none;
+  background-color: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+
+  &::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  &::-webkit-progress-value {
+    background-color: var(--color-accent);
+    border-radius: var(--radius-full);
+  }
+
+  &::-moz-progress-bar {
+    background-color: var(--color-accent);
+    border-radius: var(--radius-full);
+  }
 }

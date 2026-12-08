@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/Button/Button";
-import styles from "./LeaveWarnings.module.css";
+import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 
 // Asks before leaving the page screen while photos upload or the photo editor
 // has unsaved changes (ADR 0015). Links inside the app and closing or
@@ -49,7 +49,6 @@ export const LeaveWarnings = ({ children }: Readonly<{ children: ReactNode }>) =
   const [registry] = useState<Registry>(() => new Map());
   const [pending, setPending] = useState<{ warning: LeaveWarning; href: string } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
 
   // Links are caught before Next.js follows them: in the capture phase on the
   // document, which runs before React's own listeners
@@ -103,24 +102,24 @@ export const LeaveWarnings = ({ children }: Readonly<{ children: ReactNode }>) =
   return (
     <LeaveWarningsContext value={registry}>
       {children}
-      <dialog
+      <ConfirmDialog
         ref={dialogRef}
-        className={styles.dialog}
-        aria-labelledby={titleId}
+        title={pending?.warning.title}
         onClose={() => setPending(null)}
+        actions={
+          <>
+            {/* The safe choice is the main button, first and focused (ADR 0015) */}
+            <Button autoFocus onClick={stay}>
+              {pending?.warning.stay}
+            </Button>
+            <Button variant="secondary" onClick={leave}>
+              {pending?.warning.leave}
+            </Button>
+          </>
+        }
       >
-        <h2 id={titleId}>{pending?.warning.title}</h2>
         <p>{pending?.warning.message}</p>
-        {/* The safe choice is the main button, first and focused (ADR 0015) */}
-        <div className={styles.actions}>
-          <Button autoFocus onClick={stay}>
-            {pending?.warning.stay}
-          </Button>
-          <Button variant="secondary" onClick={leave}>
-            {pending?.warning.leave}
-          </Button>
-        </div>
-      </dialog>
+      </ConfirmDialog>
     </LeaveWarningsContext>
   );
 };

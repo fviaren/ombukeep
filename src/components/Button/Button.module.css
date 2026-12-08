@@ -51,6 +51,12 @@
   background-color: var(--color-danger);
 }
 
+.dangerOutline {
+  color: var(--color-danger);
+  background-color: transparent;
+  border-color: var(--color-danger);
+}
+
 @media (hover: hover) {
   .primary:hover:not([aria-disabled="true"]) {
     background-color: var(--color-accent-hover);
@@ -63,5 +69,10 @@
 
   .danger:hover:not([aria-disabled="true"]) {
     background-color: var(--color-danger-hover);
+  }
+
+  .dangerOutline:hover:not([aria-disabled="true"]) {
+    color: var(--color-on-danger);
+    background-color: var(--color-danger);
   }
 }
