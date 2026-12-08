@@ -105,3 +105,10 @@
   flex-basis: 100%;
   font-size: var(--font-size-small);
 }
+
+.progress {
+  flex-basis: 100%;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  accent-color: var(--color-accent);
+}

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { DragEvent } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button/Button";
 import {
   acceptedPhotoTypes,
@@ -10,6 +10,8 @@ import {
   maxPhotosPerPage,
   photoSizes,
 } from "@/lib/photo";
+import type { LeaveWarning } from "../(photos)/LeaveWarnings";
+import { useLeaveWarning } from "../(photos)/LeaveWarnings";
 import { finishPhotoUploadAction, startPhotoUploadAction } from "./actions";
 import type { ProcessResult } from "./process-photo";
 import styles from "./PhotoUploader.module.css";
@@ -18,7 +20,14 @@ type UploadStatus = "waiting" | "preparing" | "uploading" | "done" | "failed";
 
 // File names are shown only here, to the person who picked the files, and
 // never sent to the server (ADR 0018)
-type UploadItem = { id: number; name: string; status: UploadStatus; problem?: string };
+type UploadItem = {
+  id: number;
+  name: string;
+  status: UploadStatus;
+  // Percent of the photo's three files sent, while uploading
+  progress?: number;
+  problem?: string;
+};
 
 // Each pick or drop gets a new id, so a repeated message is shown and
 // announced again (ADR 0018)
@@ -61,6 +70,27 @@ const listNames = (files: readonly File[]) => {
   return `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
 };
 
+// XMLHttpRequest instead of fetch, because only it reports upload progress
+const put = (
+  url: string,
+  headers: Record<string, string>,
+  body: Blob,
+  onProgress: (sent: number) => void,
+) =>
+  new Promise<boolean>((resolve) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", url);
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+    request.upload.addEventListener("progress", (event) => onProgress(event.loaded));
+    request.addEventListener("load", () => {
+      onProgress(body.size);
+      resolve(request.status >= 200 && request.status < 300);
+    });
+    request.addEventListener("error", () => resolve(false));
+    request.addEventListener("abort", () => resolve(false));
+    request.send(body);
+  });
+
 // Each photo gets its own worker, so up to three are prepared at once.
 // Browsers that can't draw in a worker (no OffscreenCanvas) prepare photos on
 // the page instead: slower, but the same files.
@@ -94,6 +124,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   const queue = useRef<QueuedFile[]>([]);
   const running = useRef(0);
   const nextId = useRef(1);
+  const startTurn = useRef<Promise<unknown>>(Promise.resolve());
 
   const update = (id: number, change: Partial<UploadItem>) =>
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
@@ -101,38 +132,62 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   const fail = (id: number, problem: keyof typeof problems) =>
     update(id, { status: "failed", problem: problems[problem] });
 
+  // Prepares a photo and asks the server for its place on the page. Photos
+  // are prepared side by side, but each asks only after the one picked
+  // before it has, so the page keeps the order they were picked in.
+  const prepareAndStart = (file: File) => {
+    const previous = startTurn.current;
+    const result = (async () => {
+      const prepared = await prepare(file);
+      await previous;
+      if (prepared.status !== "processed") return prepared;
+      const { photo } = prepared;
+      const started = await startPhotoUploadAction(albumId, pageId, {
+        width: photo.width,
+        height: photo.height,
+        takenOn: photo.takenOn,
+        bytes: {
+          thumb: photo.files.thumb.size,
+          medium: photo.files.medium.size,
+          large: photo.files.large.size,
+        },
+      });
+      return { status: "processed" as const, photo, started };
+    })();
+    // The next photo waits for this one either way, even if it fails
+    startTurn.current = result.catch(() => undefined);
+    return result;
+  };
+
   const upload = async ({ id, file }: QueuedFile) => {
     update(id, { status: "preparing" });
-    const prepared = await prepare(file);
+    const prepared = await prepareAndStart(file);
     if (prepared.status !== "processed") return fail(id, prepared.status);
-    const { photo } = prepared;
+    const { photo, started } = prepared;
 
-    const started = await startPhotoUploadAction(albumId, pageId, {
-      width: photo.width,
-      height: photo.height,
-      takenOn: photo.takenOn,
-      bytes: {
-        thumb: photo.files.thumb.size,
-        medium: photo.files.medium.size,
-        large: photo.files.large.size,
-      },
-    });
     if (started.status === "page-full" || started.status === "over-quota") {
       return fail(id, started.status);
     }
     if (started.status !== "started") return fail(id, "failed");
 
-    update(id, { status: "uploading" });
-    const responses = await Promise.all(
+    update(id, { status: "uploading", progress: 0 });
+    const total = photoSizes.reduce((sum, size) => sum + photo.files[size].size, 0);
+    const sent = { thumb: 0, medium: 0, large: 0 };
+    const uploaded = await Promise.all(
       photoSizes.map((size) =>
-        fetch(started.uploads[size].url, {
-          method: "PUT",
-          headers: started.uploads[size].headers,
-          body: photo.files[size],
-        }).catch(() => null),
+        put(
+          started.uploads[size].url,
+          started.uploads[size].headers,
+          photo.files[size],
+          (bytes) => {
+            sent[size] = bytes;
+            const progress = Math.floor(((sent.thumb + sent.medium + sent.large) / total) * 100);
+            update(id, { progress: Math.min(progress, 99) });
+          },
+        ),
       ),
     );
-    if (responses.some((response) => !response?.ok)) return fail(id, "failed");
+    if (!uploaded.every(Boolean)) return fail(id, "failed");
 
     const finished = await finishPhotoUploadAction(albumId, pageId, started.photoId);
     if (finished.status !== "ready") return fail(id, "failed");
@@ -184,14 +239,25 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
 
   const isBusy = inProgress.length > 0;
 
-  // Leaving the page would stop the uploads still running (ADR 0015).
-  // Finished photos are already saved.
-  useEffect(() => {
-    if (!isBusy) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isBusy]);
+  // Leaving the page screen would stop the uploads still running (ADR 0015).
+  // Moving between this page's photos doesn't: the uploader stays mounted.
+  const pageHref = `/albums/${albumId}/pages/${pageId}`;
+  const unfinished = inProgress.length;
+  const leaveWarning = useMemo<LeaveWarning | null>(
+    () =>
+      unfinished === 0
+        ? null
+        : {
+            title: "Photos are still uploading",
+            message: `${unfinished === 1 ? "1 photo hasn't" : `${unfinished} photos haven't`} finished. If you leave now, ${unfinished === 1 ? "it stops" : "they stop"} and you can add ${unfinished === 1 ? "it" : "them"} again later. Photos that finished are already saved.`,
+            stay: "Stay here",
+            leave: "Leave anyway",
+            allows: (url) =>
+              url.pathname === pageHref || url.pathname.startsWith(`${pageHref}/photos/`),
+          },
+    [unfinished, pageHref],
+  );
+  useLeaveWarning(leaveWarning);
 
   // Highlights the drop area while files are dragged anywhere over the window
   // (ADR 0017)
@@ -236,7 +302,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   };
 
   const summary = isBusy
-    ? `Adding ${plural(inProgress.length, "photo", "photos")}…`
+    ? `Adding ${plural(items.filter((item) => item.status !== "failed").length, "photo", "photos")} · ${added} done · ${maxConcurrentUploads} at a time`
     : added > 0
       ? `${plural(added, "photo", "photos")} added.`
       : "";
@@ -274,7 +340,9 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
         >
           Choose photos
         </Button>
-        <p className={styles.hint}>JPEG, PNG or WebP, up to 25 MB each.</p>
+        <p className={styles.hint}>
+          JPEG, PNG or WebP, up to 25 MB each. Location is removed before upload.
+        </p>
         {placesLeft < fewPlacesLeft && (
           <p className={styles.hint}>
             {placesLeft === 0
@@ -304,7 +372,19 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
           {items.map((item) => (
             <li key={item.id} className={styles.item} data-status={item.status}>
               <span className={styles.name}>{item.name}</span>
-              <span className={styles.status}>{statusLabels[item.status]}</span>
+              <span className={styles.status}>
+                {item.status === "uploading"
+                  ? `Uploading, ${item.progress ?? 0}%`
+                  : statusLabels[item.status]}
+              </span>
+              {item.status === "uploading" && (
+                <progress
+                  className={styles.progress}
+                  max={100}
+                  value={item.progress ?? 0}
+                  aria-label={`Uploading ${item.name}`}
+                />
+              )}
               {item.problem && <span className={styles.problem}>{item.problem}</span>}
             </li>
           ))}

@@ -1,0 +1,75 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  padding: 0;
+  list-style: none;
+
+  @media (width >= 36rem) {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background-color: var(--color-surface-sunken);
+  border: 3px solid transparent;
+  border-radius: var(--radius-m);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+
+  & img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-border-strong);
+    }
+  }
+
+  &[aria-current="true"] {
+    border-color: var(--color-accent);
+  }
+}
+
+/*
+ * Labels sit inside the photo on solid pills with a cream border, so they
+ * stay readable on any photo (ADR 0015)
+ */
+.number,
+.label {
+  padding: 0.1rem 0.5rem;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.4;
+  color: var(--color-label);
+  background-color: var(--color-label-surface);
+  border: 1.5px solid var(--color-label-border);
+  border-radius: var(--radius-full);
+}
+
+.number {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-start: var(--space-2xs);
+}
+
+.labels {
+  position: absolute;
+  inset-block-end: var(--space-2xs);
+  inset-inline: var(--space-2xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+}
+
+/* In CSS, so the star isn't part of the tile's name */
+.cover::before {
+  content: "★ " / "";
+}

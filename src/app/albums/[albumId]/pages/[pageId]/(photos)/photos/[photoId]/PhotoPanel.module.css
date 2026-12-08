@@ -1,0 +1,110 @@
+.panel {
+  display: grid;
+  gap: var(--space-m);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* Beside the grid it's a card that stays in view while the grid
+     scrolls; on phones it's a screen of its own and needs no frame */
+  @media (width >= 56rem) {
+    padding: var(--space-m);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    position: sticky;
+    inset-block-start: var(--space-m);
+  }
+}
+
+/* Only needed on phones, where the editor is a screen of its own */
+.back {
+  justify-self: start;
+
+  @media (width >= 56rem) {
+    display: none;
+  }
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 22rem;
+  object-fit: contain;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-m);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-m);
+}
+
+/* A form's main button sits on the left and fills the width on phones
+   (ADR 0015) */
+.save {
+  display: grid;
+  gap: var(--space-xs);
+
+  @media (width >= 36rem) {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+}
+
+.steps,
+.moves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+
+  & form,
+  & button {
+    inline-size: 100%;
+  }
+
+  & button {
+    white-space: nowrap;
+  }
+}
+
+.hint {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.onThisPage {
+  display: grid;
+  gap: var(--space-s);
+  padding-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
+
+  & h3 {
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+.group {
+  display: grid;
+  gap: var(--space-xs);
+
+  & h4 {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-muted);
+  }
+
+  & form {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+  }
+}
+
+/* Deleting is a small button at the end, not the section's main action */
+.end {
+  justify-self: start;
+}

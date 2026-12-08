@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   addPage,
@@ -10,6 +11,14 @@ import {
 } from "./helpers";
 
 const demoPhoto = (name: string) => path.resolve("demo/photos/life-with-fluffy", name);
+
+// Browsers may put a space before a comma between the tile's pills
+const tileName = (name: string) => new RegExp(`^${name.replaceAll(",", " ?,")}$`);
+
+const tile = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole("list", { name: "Photos on Box inspector" })
+    .getByRole("link", { name: typeof name === "string" ? tileName(name) : name });
 
 test.describe("adding photos", () => {
   test.beforeEach(async ({ page }) => {
@@ -30,11 +39,20 @@ test.describe("adding photos", () => {
     await expect(page.getByRole("status").filter({ hasText: "2 photos added." })).toBeVisible({
       timeout: 30_000,
     });
-    const photos = page.getByRole("img", { name: /^Photo \d of 2 from Box inspector$/ });
-    await expect(photos).toHaveCount(2);
+    const grid = page.getByRole("list", { name: "Photos on Box inspector" });
+    await expect(grid.getByRole("link", { name: /^Photo \d of 2, / })).toHaveCount(2);
+    await expect(
+      grid.getByRole("link", { name: tileName("Photo 1 of 2, Cover, No description") }),
+    ).toBeVisible();
+    await expect(page.getByText("2 photos · 2 have no description")).toBeVisible();
     // The images load through their signed links
     await expect
-      .poll(() => photos.first().evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .poll(() =>
+        grid
+          .locator("img")
+          .first()
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
       .toBeGreaterThan(0);
     await expectNoAccessibilityViolations(page);
   });
@@ -92,7 +110,7 @@ test.describe("adding photos", () => {
 
   test("never serves a file without a valid signed link", async ({ page }) => {
     await page.locator('input[type="file"]').setInputFiles(demoPhoto("box-inspector-4.jpg"));
-    const photo = page.getByRole("img", { name: /^Photo 1 of 1/ });
+    const photo = page.getByRole("list", { name: "Photos on Box inspector" }).locator("img");
     await expect(photo).toBeVisible({ timeout: 30_000 });
     const src = await photo.getAttribute("src");
     if (!src) throw new Error("No image link");
@@ -105,4 +123,148 @@ test.describe("adding photos", () => {
     tampered.searchParams.set("expires", String(Number(signed.searchParams.get("expires")) + 3600));
     expect((await page.request.get(tampered.toString())).status()).toBe(403);
   });
+});
+
+const uploadPhotos = async (page: Page, count: number) => {
+  const names = Array.from({ length: count }, (_, index) => `box-inspector-${index + 1}.jpg`);
+  await page.locator('input[type="file"]').setInputFiles(names.map(demoPhoto));
+  await expect(page.getByRole("status").filter({ hasText: `${count} photos added.` })).toBeVisible({
+    timeout: 30_000,
+  });
+};
+
+const description = (page: Page) => page.getByLabel("Description for screen readers");
+
+test.describe("editing photos", () => {
+  test.beforeEach(async ({ page }) => {
+    await assignOwnIpAddress(page);
+    await signUpAndVerify(page, "Editor");
+    await createAlbum(page, "Life with Fluffy");
+    await addPage(page, { title: "Box inspector" });
+    await page.getByRole("link", { name: "Box inspector", exact: true }).click();
+    await uploadPhotos(page, 3);
+  });
+
+  test("saves a photo's description, caption and date", async ({ page }) => {
+    await tile(page, /^Photo 1/).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
+    await expect(tile(page, /^Photo 1/)).toHaveAttribute("aria-current", "true");
+
+    await description(page).fill("A grey cat sitting in a cardboard box");
+    await page.getByLabel("Caption").fill("The box passed inspection");
+    await page.getByLabel("Date").fill("2026-03-14");
+    await expect(page.getByText("Unsaved changes · Previous and Next save too")).toBeVisible();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+
+    await expect(page.getByText("Saved.")).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "A grey cat sitting in a cardboard box" }),
+    ).toBeVisible();
+    await expect(tile(page, "Photo 1 of 3, Cover")).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Caption")).toHaveValue("The box passed inspection");
+    await expect(page.getByLabel("Date")).toHaveValue("2026-03-14");
+  });
+
+  test("keeps the order the photos were picked in", async ({ page }) => {
+    // box-inspector-1 is landscape, 2 and 3 are portrait of slightly
+    // different widths
+    const widths = ["1040", "782", "780"];
+    for (const [index, width] of widths.entries()) {
+      await tile(page, new RegExp(`^Photo ${index + 1} of 3`)).click();
+      await expect(
+        page.getByRole("heading", { level: 2, name: `Photo ${index + 1} of 3` }),
+      ).toBeVisible();
+      await expect(page.locator("[data-photo-panel] img")).toHaveAttribute("width", width);
+    }
+  });
+
+  test("Previous and Next save before opening the other photo", async ({ page }) => {
+    await tile(page, /^Photo 1/).click();
+    await page.getByLabel("Caption").fill("First look");
+    await page.getByRole("button", { name: "Next →" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 2 of 3" })).toBeVisible();
+    await expect(page.getByLabel("Caption")).toHaveValue("");
+
+    await page.getByRole("button", { name: "← Previous" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
+    await expect(page.getByLabel("Caption")).toHaveValue("First look");
+    await expect(page.getByRole("button", { name: "← Previous" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  test("makes a photo the cover and moves it", async ({ page }) => {
+    await tile(page, /^Photo 2/).click();
+    await expect(
+      page.getByText("Photo 1 is the cover now. This photo would replace it."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Make this the page cover" }).click();
+    await expect(page.getByText("This photo is now the page cover.")).toBeVisible();
+    await expect(tile(page, "Photo 2 of 3, Cover, No description")).toBeVisible();
+    await expect(tile(page, "Photo 1 of 3, No description")).toBeVisible();
+
+    await page.getByRole("button", { name: "← Move to 1" }).click();
+    await expect(page.getByText("Moved.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
+    await expect(tile(page, "Photo 1 of 3, Cover, No description")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  test("asks before deleting a photo", async ({ page }) => {
+    await tile(page, /^Photo 3/).click();
+    await page.getByRole("link", { name: "Delete photo" }).click();
+    await expect(page.getByRole("heading", { name: "Delete photo 3?" })).toBeVisible();
+    await page.getByRole("link", { name: "Keep it" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 3 of 3" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Delete photo" }).click();
+    await page.getByRole("button", { name: "Delete photo" }).click();
+    await expect(tile(page, /^Photo \d of 2/)).toHaveCount(2);
+    await expect(page.getByText("2 photos · 2 have no description")).toBeVisible();
+  });
+
+  test("warns before leaving with unsaved changes", async ({ page }) => {
+    await tile(page, /^Photo 1/).click();
+    await description(page).fill("Half-written");
+    const albumLink = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", {
+      name: "Life with Fluffy",
+    });
+
+    await albumLink.click();
+    const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Keep editing" })).toBeFocused();
+    await dialog.getByRole("button", { name: "Keep editing" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(description(page)).toHaveValue("Half-written");
+
+    await albumLink.click();
+    await dialog.getByRole("button", { name: "Leave without saving" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Life with Fluffy" })).toBeVisible();
+  });
+
+  test("opens the editor as its own screen on phones", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await tile(page, /^Photo 2/).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 2 of 3" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Photos on Box inspector" })).toBeHidden();
+
+    await page.getByRole("link", { name: "← All photos on Box inspector" }).click();
+    await expect(page.getByRole("list", { name: "Photos on Box inspector" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Photo 2 of 3" })).toHaveCount(0);
+  });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`grid and editor are accessible in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await expectNoAccessibilityViolations(page);
+      await tile(page, /^Photo 1/).click();
+      await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
+      await expectNoAccessibilityViolations(page);
+    });
+  }
 });

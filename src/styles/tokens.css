@@ -114,6 +114,11 @@
       color-mix(in oklab, var(--red-300), var(--espresso-950) 25%)
     );
     --color-focus: var(--color-accent);
+
+    /* Labels on photos: the same in both modes, so they read on any photo */
+    --color-label: var(--navy-900);
+    --color-label-surface: var(--cream-50);
+    --color-label-border: var(--cream-300);
   }
 
   /* Paper is white, so print in light mode even from a dark screen, and

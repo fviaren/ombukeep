@@ -3,6 +3,11 @@
   gap: var(--space-xl);
 }
 
+.overview {
+  display: grid;
+  gap: var(--space-m);
+}
+
 .header {
   display: grid;
   gap: var(--space-s);
@@ -78,20 +83,31 @@
   }
 }
 
-/* A plain grid until the photo grid and editor arrive (ADR 0015) */
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: var(--space-s);
-  padding: 0;
-  list-style: none;
+.summary {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
 
-  & img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-m);
+/* The grid, with the chosen photo's editor beside it on wide screens */
+.workspace {
+  display: grid;
+  gap: var(--space-l);
+  align-items: start;
+
+  &:has([data-photo-panel]) {
+    @media (width >= 56rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+    }
+  }
+}
+
+/*
+ * On narrow screens the chosen photo's editor is a screen of its own
+ * (ADR 0015): everything else is hidden, but stays on the page, so uploads
+ * keep running.
+ */
+@media (width < 56rem) {
+  .page:has([data-photo-panel]) .overview {
+    display: none;
   }
 }

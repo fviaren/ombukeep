@@ -29,6 +29,8 @@ export const toPage = (row: PageRow) => ({
   date: fromDateColumns(row),
   stickerLabel: row.stickerLabel,
   visibility: row.visibility,
+  // The photo members chose as the cover; null means the first photo (ADR 0013)
+  coverPhotoId: row.coverPhotoId,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
