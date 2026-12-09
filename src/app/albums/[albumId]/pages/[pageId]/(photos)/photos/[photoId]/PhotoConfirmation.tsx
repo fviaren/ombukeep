@@ -55,7 +55,7 @@ export const PhotoConfirmation = () => {
 const InstantButton = ({ children }: Readonly<{ children: ReactNode }>) => {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="secondary" isBusy={pending}>
+    <Button type="submit" variant="tonal" isBusy={pending}>
       {children}
     </Button>
   );

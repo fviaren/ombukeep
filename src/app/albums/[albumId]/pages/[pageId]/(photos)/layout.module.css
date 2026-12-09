@@ -8,23 +8,6 @@
   gap: var(--space-m);
 }
 
-.header {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
-}
-
-.date {
-  font-weight: var(--font-weight-strong);
-  color: var(--color-accent);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
-}
-
 .description {
   max-inline-size: var(--measure);
   font-size: var(--font-size-lead);
@@ -83,9 +66,40 @@
   }
 }
 
+/* The summary on the left, storage on the right, a line under both */
+.photosHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-block-end: var(--space-s);
+  border-block-end: 1px solid var(--color-border);
+}
+
 .summary {
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
+}
+
+.storage {
+  display: grid;
+  gap: var(--space-3xs);
+  min-inline-size: min(100%, 15rem);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.meter {
+  block-size: 0.375rem;
+  overflow: hidden;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-full);
+
+  & > div {
+    block-size: 100%;
+    background-color: var(--color-accent);
+  }
 }
 
 /* The grid, with the chosen photo's editor beside it on wide screens */

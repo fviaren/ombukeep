@@ -1,8 +1,9 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 import styles from "./Button.module.css";
 
-// dangerOutline: a destructive action that isn't the screen's main one
-export type ButtonVariant = "primary" | "secondary" | "danger" | "dangerOutline";
+// tonal: saves at once; dangerOutline: a destructive action that isn't the
+// screen's main one (ADR 0019)
+export type ButtonVariant = "primary" | "secondary" | "tonal" | "danger" | "dangerOutline";
 
 type ButtonProps = Readonly<
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {

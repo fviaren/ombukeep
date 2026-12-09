@@ -66,6 +66,10 @@ const pairings = [
   ["--color-border-strong", "--color-surface", 3],
   ["--color-border-strong", "--color-surface-raised", 3],
   ["--color-focus", "--color-surface", 3],
+  ["--color-accent", "--color-accent-tint", 4.5],
+  ["--color-accent", "--color-accent-tint-hover", 4.5],
+  ["--color-label-cover", "--color-label-cover-surface", 4.5],
+  ["--color-label-todo", "--color-label-todo-surface", 4.5],
 ] as const;
 
 describe("colour tokens", () => {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
 import { sharingCopy } from "@/content/sharing";
@@ -56,23 +57,27 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
       <div className={styles.page}>
         <Breadcrumbs trail={[{ label: "Your albums", href: "/albums" }]} current={album.title} />
 
-        <header className={styles.header}>
-          <h1>{album.title}</h1>
-          {album.description && <p className={styles.description}>{album.description}</p>}
-          <div className={styles.actions}>
-            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/edit`}>
-              Edit album
-            </ButtonLink>
-            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
-              Members
-            </ButtonLink>
-            {isOwner(membership) && (
-              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
-                Delete album
+        <ScreenHeader
+          label={`Album · ${pages.length === 1 ? "1 page" : `${pages.length} pages`}`}
+          title={album.title}
+          actions={
+            <>
+              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/edit`}>
+                Edit album
               </ButtonLink>
-            )}
-          </div>
-        </header>
+              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
+                Members
+              </ButtonLink>
+              {isOwner(membership) && (
+                <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
+                  Delete album
+                </ButtonLink>
+              )}
+            </>
+          }
+        >
+          {album.description && <p className={styles.description}>{album.description}</p>}
+        </ScreenHeader>
 
         <section className={styles.pages} aria-labelledby="pages-heading">
           <h2 id="pages-heading">Pages</h2>

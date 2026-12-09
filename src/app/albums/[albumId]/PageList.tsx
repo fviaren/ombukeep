@@ -89,7 +89,7 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
     <div className={styles.itemActions}>
       <Button
         ref={upRef}
-        variant="secondary"
+        variant="tonal"
         size="small"
         isBusy={isPending}
         aria-disabled={isFirst || undefined}
@@ -99,7 +99,7 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
       </Button>
       <Button
         ref={downRef}
-        variant="secondary"
+        variant="tonal"
         size="small"
         isBusy={isPending}
         aria-disabled={isLast || undefined}

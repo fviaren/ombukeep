@@ -312,10 +312,13 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
   };
 
   const summary = isBusy
-    ? `Adding ${plural(items.filter((item) => item.status !== "failed").length, "photo", "photos")} · ${added} done · ${maxConcurrentUploads} at a time`
+    ? {
+        title: `Adding ${plural(items.filter((item) => item.status !== "failed").length, "photo", "photos")}`,
+        detail: `${added} done · ${maxConcurrentUploads} at a time`,
+      }
     : added > 0
-      ? `${plural(added, "photo", "photos")} added.`
-      : "";
+      ? { title: `${plural(added, "photo", "photos")} added.`, detail: "" }
+      : null;
 
   return (
     <div className={styles.uploader}>
@@ -373,41 +376,50 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
         </div>
       )}
 
-      <div className={styles.summaryRow}>
-        <p className={styles.summary} role="status">
-          {summary}
-        </p>
-        {/* One button for the whole list, once nothing is left to finish */}
-        {!isBusy && items.length > 0 && (
-          <Button variant="secondary" size="small" onClick={() => setItems([])}>
-            Clear list
-          </Button>
-        )}
-      </div>
+      {/* One box for the whole batch, as in the design (ADR 0019). It stays
+          in the page while empty, so its first update is announced. */}
+      <section
+        className={styles.batch}
+        aria-label="Photos being added"
+        data-empty={items.length === 0 || undefined}
+      >
+        <div className={styles.batchHeader}>
+          <p className={styles.summary} role="status">
+            {summary && <strong>{summary.title}</strong>}
+            {summary?.detail && <span> {summary.detail}</span>}
+          </p>
+          {/* One button for the whole list, once nothing is left to finish */}
+          {!isBusy && items.length > 0 && (
+            <Button variant="secondary" size="small" onClick={() => setItems([])}>
+              Clear list
+            </Button>
+          )}
+        </div>
 
-      {items.length > 0 && (
-        <ol className={styles.queue} aria-label="Photos being added">
-          {items.map((item) => (
-            <li key={item.id} className={styles.item} data-status={item.status}>
-              <span className={styles.name}>{item.name}</span>
-              <span className={styles.status}>
-                {item.status === "uploading"
-                  ? `Uploading, ${item.progress ?? 0}%`
-                  : statusLabels[item.status]}
-              </span>
-              {(item.status === "uploading" || item.status === "checking") && (
-                <progress
-                  className={styles.progress}
-                  max={100}
-                  value={item.progress ?? 0}
-                  aria-label={`Uploading ${item.name}`}
-                />
-              )}
-              {item.problem && <span className={styles.problem}>{item.problem}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
+        {items.length > 0 && (
+          <ol className={styles.queue}>
+            {items.map((item) => (
+              <li key={item.id} className={styles.item} data-status={item.status}>
+                <span className={styles.name}>{item.name}</span>
+                <span className={styles.status}>
+                  {item.status === "uploading"
+                    ? `Uploading, ${item.progress ?? 0}%`
+                    : statusLabels[item.status]}
+                </span>
+                {item.status !== "done" && item.status !== "failed" && (
+                  <progress
+                    className={styles.progress}
+                    max={100}
+                    value={item.progress ?? 0}
+                    aria-label={`Progress of ${item.name}`}
+                  />
+                )}
+                {item.problem && <span className={styles.problem}>{item.problem}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </div>
   );
 };

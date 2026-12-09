@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { QrCode } from "@/components/QrCode/QrCode";
 import { site } from "@/content/site";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
@@ -65,7 +67,8 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
   const coverId = photos.some((photo) => photo.id === page.coverPhotoId)
     ? page.coverPhotoId
     : (photos[0]?.id ?? null);
-  const withoutDescription = photos.filter((photo) => photo.altText === null).length;
+  const undescribed = photos.filter((photo) => photo.altText === null);
+  const usedShare = Math.min(100, Math.round((usedBytes / storageQuotaBytes) * 100));
   // Signed only after requireMembership above (ADR 0013)
   const tiles = await Promise.all(
     photos.map(async (photo, index) => ({
@@ -90,46 +93,79 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
               current={page.title}
             />
 
-            <header className={styles.header}>
-              <h1>{page.title}</h1>
-              {page.date && (
-                <p className={styles.date}>
-                  <time dateTime={toDateTimeAttribute(page.date)}>
-                    {formatPartialDate(page.date)}
-                  </time>
-                </p>
-              )}
-              <div className={styles.actions}>
-                <ButtonLink variant="secondary" size="small" href={`${pageHref}/edit`}>
-                  Edit page
-                </ButtonLink>
-                <ButtonLink variant="secondary" size="small" href={`${pageHref}/delete`}>
-                  Delete page
-                </ButtonLink>
-                <ButtonLink
-                  variant="secondary"
-                  size="small"
-                  href={`${shortLinkPath(code)}?preview=1`}
-                >
-                  Preview as a visitor
-                </ButtonLink>
-              </div>
-            </header>
-
-            {page.description && <p className={styles.description}>{page.description}</p>}
+            <ScreenHeader
+              label={
+                page.date ? (
+                  <>
+                    Page ·{" "}
+                    <time dateTime={toDateTimeAttribute(page.date)}>
+                      {formatPartialDate(page.date)}
+                    </time>
+                  </>
+                ) : (
+                  "Page"
+                )
+              }
+              title={page.title}
+              actions={
+                <>
+                  <ButtonLink variant="secondary" size="small" href={`${pageHref}/edit`}>
+                    Edit page
+                  </ButtonLink>
+                  <ButtonLink variant="secondary" size="small" href={`${pageHref}/delete`}>
+                    Delete page
+                  </ButtonLink>
+                  <ButtonLink
+                    variant="secondary"
+                    size="small"
+                    href={`${shortLinkPath(code)}?preview=1`}
+                  >
+                    Preview as a visitor
+                  </ButtonLink>
+                </>
+              }
+            >
+              {page.description && <p className={styles.description}>{page.description}</p>}
+            </ScreenHeader>
           </div>
 
           <section className={styles.photos} aria-labelledby="photos-heading">
             <div className={styles.overview}>
-              <h2 id="photos-heading">Photos</h2>
-              <p className={styles.summary}>
-                {photos.length === 1 ? "1 photo" : `${photos.length} photos`}
-                {withoutDescription > 0 &&
-                  ` · ${withoutDescription} ${withoutDescription === 1 ? "has" : "have"} no description`}
-                <br />
-                Your storage: {megabytes(usedBytes)} MB of{" "}
-                {Math.round(storageQuotaBytes / 1024 ** 3)} GB
-              </p>
+              <div className={styles.photosHeader}>
+                <div>
+                  <h2 id="photos-heading">Photos</h2>
+                  <p className={styles.summary}>
+                    {photos.length === 1 ? "1 photo" : `${photos.length} photos`}
+                    {undescribed[0] && (
+                      <>
+                        {" · "}
+                        {/* Opens the first one that needs a description */}
+                        <Link href={`${pageHref}/photos/${undescribed[0].id}`}>
+                          {undescribed.length === 1
+                            ? "1 has no description"
+                            : `${undescribed.length} have no description`}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div className={styles.storage}>
+                  <p id="storage-label">
+                    Your storage: {megabytes(usedBytes)} MB of{" "}
+                    {Math.round(storageQuotaBytes / 1024 ** 3)} GB
+                  </p>
+                  <div
+                    className={styles.meter}
+                    role="meter"
+                    aria-labelledby="storage-label"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={usedShare}
+                  >
+                    <div style={{ inlineSize: `${usedShare}%` }} />
+                  </div>
+                </div>
+              </div>
               <PhotoUploader albumId={album.id} pageId={page.id} photoCount={photos.length} />
             </div>
 

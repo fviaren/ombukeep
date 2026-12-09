@@ -1,0 +1,31 @@
+.header {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.titles {
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}

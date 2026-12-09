@@ -98,7 +98,9 @@ test.describe("adding photos", () => {
       buffer: readFileSync(demoPhoto("box-inspector-5.jpg")),
     });
     // Shown to the person who picked it
-    await expect(page.getByRole("list", { name: "Photos being added" })).toContainText(privateName);
+    await expect(page.getByRole("region", { name: "Photos being added" })).toContainText(
+      privateName,
+    );
     await expect(page.getByRole("status").filter({ hasText: "1 photo added." })).toBeVisible({
       timeout: 30_000,
     });
@@ -198,7 +200,7 @@ test.describe("editing photos", () => {
   });
 
   test("clears the list of added photos in one go", async ({ page }) => {
-    const list = page.getByRole("list", { name: "Photos being added" });
+    const list = page.getByRole("region", { name: "Photos being added" });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await page.getByRole("button", { name: "Clear list" }).click();
     await expect(list).toHaveCount(0);

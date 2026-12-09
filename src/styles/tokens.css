@@ -32,6 +32,7 @@
 
     /* Shape: paper has nearly square corners (ADR 0012) */
     --radius-s: 0.25rem;
+    --radius-control: 0.375rem;
     --radius-m: 0.5rem;
     --radius-l: 0.75rem;
     --radius-full: 999px;
@@ -113,6 +114,10 @@
       color-mix(in oklab, var(--teal-700), var(--navy-900) 30%),
       color-mix(in oklab, var(--mint-300), var(--espresso-950) 25%)
     );
+    /* A light wash of the accent: hover on outlined buttons, and the fill of
+       buttons that save at once (ADR 0019) */
+    --color-accent-tint: light-dark(#e6f0ec, #2e3630);
+    --color-accent-tint-hover: light-dark(#d3e6de, #3a4941);
     --color-danger: light-dark(var(--red-700), var(--red-300));
     --color-on-danger: light-dark(#fff, var(--espresso-950));
     --color-danger-hover: light-dark(

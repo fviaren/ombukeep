@@ -3,10 +3,12 @@
   gap: var(--space-s);
 }
 
+/* A target to aim at, so its content is centred (ADR 0019) */
 .dropArea {
   display: grid;
   gap: var(--space-xs);
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
   padding: var(--space-m);
   background-color: var(--color-surface-raised);
   border: 2px dashed var(--color-border-strong);
@@ -25,21 +27,38 @@
   font-weight: var(--font-weight-strong);
 }
 
-.hint,
-.summary {
+.hint {
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
 }
 
-.summaryRow {
+.batch {
+  display: grid;
+  gap: var(--space-s);
+  padding: var(--space-m);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+
+  &[data-empty] {
+    display: none;
+  }
+}
+
+.batchHeader {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-s);
   align-items: center;
   justify-content: space-between;
+}
 
-  &:not(:has(button)):has(.summary:empty) {
-    display: none;
+.summary {
+  color: var(--color-text-muted);
+
+  & strong {
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text);
   }
 }
 
@@ -80,7 +99,7 @@
 
 .queue {
   display: grid;
-  gap: var(--space-2xs);
+  gap: var(--space-s);
   padding: 0;
   list-style: none;
 }
@@ -88,12 +107,9 @@
 .item {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-s);
+  gap: var(--space-3xs) var(--space-s);
   align-items: baseline;
-  padding: var(--space-2xs) var(--space-s);
-  background-color: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-m);
+  justify-content: space-between;
 }
 
 .name {
