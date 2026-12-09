@@ -36,3 +36,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0016](0016-signing-storage-links-and-retrying-deletes.md) | Signing storage links and retrying deletes | Accepted                                           |
 | [0017](0017-upload-details.md)                             | Upload details                             | Accepted                                           |
 | [0018](0018-file-names-in-upload-messages.md)              | File names in upload messages              | Accepted                                           |
+| [0019](0019-buttons-and-alignment.md)                      | Buttons and alignment                      | Accepted                                           |
