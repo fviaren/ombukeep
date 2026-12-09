@@ -130,6 +130,20 @@
     --color-backdrop: light-dark(rgb(31 42 58 / 45%), rgb(0 0 0 / 60%));
     --shadow-dialog: 0 12px 40px light-dark(rgb(20 15 10 / 30%), rgb(0 0 0 / 60%));
 
+    /* Kraft paper for pages in the album's contents (ADR 0015): a sheet, the
+       one peeking out behind it, its spiral and the holes it goes through */
+    --color-sheet: light-dark(#cba77d, #4a3b2b);
+    --color-sheet-behind: light-dark(#be9a70, #3e3124);
+    --color-on-sheet: light-dark(var(--navy-900), var(--espresso-50));
+    --color-on-sheet-accent: light-dark(var(--navy-900), var(--mint-300));
+    --color-spiral: light-dark(#6e665c, var(--espresso-500));
+    --color-photo-frame: light-dark(#fff, #f3ecdf);
+    --color-on-photo-frame: var(--navy-900);
+    --color-tape-mint: #9ed9c9;
+    --color-tape-yellow: #f4d35e;
+    --shadow-paper: 0 2px 6px light-dark(rgb(40 30 20 / 18%), rgb(0 0 0 / 40%));
+    --shadow-photo: 0 1px 4px light-dark(rgb(40 30 20 / 25%), rgb(0 0 0 / 45%));
+
     /* Labels on photos: the same in both modes, so they read on any photo.
        Each pairing is at least 7:1, and the cream border and shadow set the
        label apart from the photo behind it. */

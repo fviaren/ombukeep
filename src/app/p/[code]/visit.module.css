@@ -129,33 +129,37 @@
   color: var(--color-text-muted);
 }
 
-.contents {
+/* Visitor screens open like a book's title page: centred (ADR 0012, 0019) */
+.albumHeader {
   display: grid;
-  gap: var(--space-m);
+  gap: var(--space-xs);
+  justify-items: center;
+  text-align: center;
 
-  & h2 {
-    font-size: var(--font-size-heading-3);
-    font-weight: var(--font-weight-strong);
+  & h1 {
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  & .description {
+    color: var(--color-text-muted);
   }
 }
 
-.pageList {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
-  padding-inline-start: var(--space-l);
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
 
-  & li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    align-items: baseline;
-    font-size: var(--font-size-lead);
-  }
-
-  & .date {
-    font-size: var(--font-size-small);
-  }
+.flourish {
+  display: block;
+  inline-size: 6rem;
+  block-size: 0.5rem;
+  margin-block-start: var(--space-3xs);
+  background-color: var(--color-tape-yellow);
 }
 
 .forget {

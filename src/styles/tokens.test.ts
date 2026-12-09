@@ -68,6 +68,9 @@ const pairings = [
   ["--color-focus", "--color-surface", 3],
   ["--color-accent", "--color-accent-tint", 4.5],
   ["--color-accent", "--color-accent-tint-hover", 4.5],
+  ["--color-on-sheet", "--color-sheet", 4.5],
+  ["--color-on-photo-frame", "--color-photo-frame", 4.5],
+  ["--color-on-sheet-accent", "--color-sheet", 4.5],
   ["--color-label-cover", "--color-label-cover-surface", 4.5],
   ["--color-label-todo", "--color-label-todo-surface", 4.5],
 ] as const;
