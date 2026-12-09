@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { ShortCode } from "@/lib/short-code";
 import { shortCodeSchema } from "@/lib/short-code";
+import type { AlbumAccess } from "@/server/access/album-access";
 import { listAudiences } from "@/server/access/audiences";
 import { findAccessAsMember } from "@/server/access/grants";
 import { findDeviceAccess } from "@/server/access/visitor-access";
@@ -32,6 +33,8 @@ export type Visit =
       // Set when a member is looking at what visitors see
       preview: Preview | null;
       visitorAlbum: VisitorAlbum;
+      // The proof of access, for loading the page's photos
+      access: AlbumAccess;
     };
 
 // "1" asks for the default preview; an audience ID for that audience's
@@ -92,7 +95,14 @@ export const resolveVisit = cache(
       visitorAlbum.emptyPageIds.has(target.pageId);
     if (!canSeePage && !preview) return { kind: "locked", code: code.data };
 
-    return { kind: "visitor", code: code.data, pageId: target.pageId, preview, visitorAlbum };
+    return {
+      kind: "visitor",
+      code: code.data,
+      pageId: target.pageId,
+      preview,
+      visitorAlbum,
+      access,
+    };
   },
 );
 

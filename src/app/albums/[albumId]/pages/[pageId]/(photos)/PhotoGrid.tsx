@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import styles from "./PhotoGrid.module.css";
+import { SignedImage } from "@/components/SignedImage/SignedImage";
 
 type Tile = {
   id: string;
@@ -32,8 +33,7 @@ export const PhotoGrid = ({ tiles, pageHref, pageTitle }: PhotoGridProps) => {
             href={`${pageHref}/photos/${tile.id}`}
             aria-current={tile.id === photoId ? "true" : undefined}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
-            <img src={tile.src} alt="" loading="lazy" decoding="async" />
+            <SignedImage src={tile.src} alt="" loading="lazy" decoding="async" />
             <span className={styles.number}>
               <span className="visuallyHidden">Photo </span>
               {tile.number}

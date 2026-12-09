@@ -50,13 +50,68 @@ test("the album's contents show each page as a sheet", async ({ page }) => {
 
   await sheets.getByRole("link", { name: /Box inspector/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Box inspector" })).toBeVisible();
+  await expect(page.getByText("1 of 2")).toBeVisible();
+  await expect(page.getByText("3 photos")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Photos" }).locator("img")).toHaveCount(3);
+  await page.getByRole("link", { name: "Next page: Before the photos" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Before the photos" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Photos" })).toHaveCount(0);
 });
 
-test.describe("the album's contents are accessible", () => {
+test("photos open full screen, one after another", async ({ page }) => {
+  await openAlbumAsVisitor(page);
+  await page.getByRole("link", { name: /Box inspector/ }).click();
+  const opener = page.getByRole("link", { name: /^Open photo 1 of 3/ });
+  await opener.click();
+
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toHaveAccessibleName("Photo 1 of 3, Box inspector");
+  await expect(viewer.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(viewer.getByRole("button", { name: "Previous photo" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toHaveAccessibleName("Photo 2 of 3, Box inspector");
+  await viewer.getByRole("button", { name: "Next photo" }).click();
+  await expect(viewer).toHaveAccessibleName("Photo 3 of 3, Box inspector");
+  await expect(viewer.getByRole("button", { name: "Next photo" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expectNoAccessibilityViolations(page);
+
+  // Escape closes it, back on the photo that opened it
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("a photo whose link has expired asks for fresh links", async ({ page }) => {
+  // The storage turns the first medium-size photo away, as it would once its
+  // link expired. Set up first, so no browser cache answers instead.
+  let turnedAway = false;
+  await page.route(/\/medium\.jpg/, async (route) => {
+    // Uploads go through too; only viewing is turned away
+    if (turnedAway || route.request().method() !== "GET") return route.continue();
+    turnedAway = true;
+    return route.fulfill({ status: 403, body: "" });
+  });
+  const refresh = page.waitForRequest((request) => turnedAway && request.headers()["rsc"] === "1");
+  await openAlbumAsVisitor(page);
+  expect(turnedAway).toBe(true);
+  await refresh;
+});
+
+test.describe("the album's contents and a page are accessible", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`in ${colorScheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await openAlbumAsVisitor(page);
+      await expectNoAccessibilityViolations(page);
+      await page.getByRole("link", { name: /Box inspector/ }).click();
+      await expect(page.getByRole("region", { name: "Photos" }).locator("img")).toHaveCount(3);
       await expectNoAccessibilityViolations(page);
     });
   }

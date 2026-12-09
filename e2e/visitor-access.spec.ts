@@ -69,7 +69,7 @@ test("a visitor with the password sees the album, and the device remembers it", 
   await expect(visitor.getByRole("heading", { level: 1, name: "Canoes" })).toBeVisible();
   await expect(visitor).toHaveURL(shortLink);
 
-  await visitor.getByRole("link", { name: /Next page\s*Campfire/ }).click();
+  await visitor.getByRole("link", { name: "Next page: Campfire" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: "Campfire" })).toBeVisible();
   await visitor.getByRole("link", { name: "Summer camp" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: "Summer camp" })).toBeVisible();
@@ -232,7 +232,7 @@ test("the owner previews what visitors see", async ({ page }) => {
     page.getByText(/Nobody outside the album's members can open it until an owner sets a password/),
   ).toContainText("previewing");
   await expect(page.getByRole("link", { name: "Edit page" })).toHaveCount(0);
-  await page.getByRole("link", { name: /Next page\s*Campfire/ }).click();
+  await page.getByRole("link", { name: "Next page: Campfire" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Campfire" })).toBeVisible();
   await expect(page.getByText(/previewing/)).toBeVisible();
   await page.goBack();

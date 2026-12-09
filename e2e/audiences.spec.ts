@@ -88,7 +88,7 @@ test("each audience sees its own pages, and one device can hold several", async 
   // The Family password adds the Family pages, and keeps the others
   await unlock(visitor, "aunt rosa bakes the cake");
   await expect(visitor.getByRole("heading", { level: 1, name: "The cousins" })).toBeVisible();
-  await visitor.getByRole("link", { name: /Previous page\s*Lanterns/ }).click();
+  await visitor.getByRole("link", { name: "Previous page: Lanterns" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: "Lanterns" })).toBeVisible();
 
   // Changing the Family password signs out only what it opened

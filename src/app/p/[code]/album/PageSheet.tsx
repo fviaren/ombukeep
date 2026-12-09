@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./PageSheet.module.css";
+import { SignedImage } from "@/components/SignedImage/SignedImage";
 
 export type SheetPhoto = {
   src: string;
@@ -62,8 +63,7 @@ export const PageSheet = ({
           <span className={styles.photos}>
             <span className={styles.coverArea}>
               <span className={styles.cover}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
-                <img
+                <SignedImage
                   src={cover.src}
                   alt={cover.alt}
                   width={cover.width}
@@ -77,8 +77,7 @@ export const PageSheet = ({
               <span className={styles.others} aria-hidden="true">
                 {others.map((photo) => (
                   <span key={photo.src} className={styles.small}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
-                    <img
+                    <SignedImage
                       src={photo.src}
                       alt=""
                       width={photo.width}

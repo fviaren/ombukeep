@@ -139,10 +139,26 @@
     --color-spiral: light-dark(#6e665c, var(--espresso-500));
     --color-photo-frame: light-dark(#fff, #f3ecdf);
     --color-on-photo-frame: var(--navy-900);
+    --color-sheet-rule: light-dark(#a8865d, #6b5843);
+    --color-photo-corner: light-dark(var(--navy-900), var(--teal-700));
+
+    /* The card a page's text sits on, on its kraft sheet */
+    --color-card: light-dark(#fbf7f0, #2a231c);
+    --color-on-card-muted: light-dark(#3e3a33, #d3c8b6);
     --color-tape-mint: #9ed9c9;
     --color-tape-yellow: #f4d35e;
     --shadow-paper: 0 2px 6px light-dark(rgb(40 30 20 / 18%), rgb(0 0 0 / 40%));
     --shadow-photo: 0 1px 4px light-dark(rgb(40 30 20 / 25%), rgb(0 0 0 / 45%));
+
+    /* The full-screen viewer is dark in both modes, so photos stand out
+       (ADR 0015) */
+    --color-viewer-surface: var(--espresso-975);
+    --color-viewer-text: var(--espresso-50);
+    --color-viewer-text-muted: var(--espresso-300);
+    --color-viewer-control: rgb(239 231 216 / 8%);
+    --color-viewer-control-hover: rgb(239 231 216 / 18%);
+    --color-viewer-control-border: rgb(239 231 216 / 40%);
+    --color-viewer-frame: #f3ecdf;
 
     /* Labels on photos: the same in both modes, so they read on any photo.
        Each pairing is at least 7:1, and the cream border and shadow set the

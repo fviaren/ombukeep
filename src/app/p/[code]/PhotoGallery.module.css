@@ -1,0 +1,289 @@
+.rows {
+  --row-height: 7.5rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 0;
+  list-style: none;
+
+  @media (width >= 48rem) {
+    --row-height: 15rem;
+
+    gap: var(--space-l);
+  }
+
+  & > li {
+    flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--row-height));
+    min-inline-size: 0;
+  }
+
+  & > .filler {
+    flex: 10 1 0;
+    block-size: 0;
+  }
+}
+
+/* A white frame with a photo corner on two of its corners: navy in light
+   mode, teal in dark mode (ADR 0015) */
+.frame {
+  position: relative;
+  display: block;
+  cursor: zoom-in;
+  padding: 6px;
+  background-color: var(--color-photo-frame);
+  box-shadow: var(--shadow-photo);
+
+  @media (width >= 48rem) {
+    padding: 10px;
+  }
+
+  &::before,
+  &::after {
+    position: absolute;
+    inline-size: 1rem;
+    block-size: 1rem;
+    content: "";
+    background-color: var(--color-photo-corner);
+
+    @media (width >= 48rem) {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+    }
+  }
+
+  &::before {
+    inset-block-start: -5px;
+    inset-inline-start: -5px;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  &::after {
+    inset-block-end: -5px;
+    inset-inline-end: -5px;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  & img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+.frame:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 6px;
+}
+
+/* Full screen, dark in both modes (ADR 0015). Phones put Previous and Next
+   under the photo; wider screens beside it. */
+.viewer {
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  color: var(--color-viewer-text);
+  background-color: var(--color-viewer-surface);
+  border: 0;
+
+  &[open] {
+    display: grid;
+    grid-template-areas:
+      "top top top"
+      "stage stage stage"
+      "caption caption caption"
+      "previous hint next";
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto 1fr auto;
+    animation: fade-in var(--duration-base) var(--easing-standard);
+
+    @media (width >= 48rem) {
+      grid-template-areas:
+        "top top top"
+        "previous stage next"
+        "caption caption caption";
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-columns: 6rem 1fr 6rem;
+    }
+  }
+
+  &::backdrop {
+    background-color: var(--color-viewer-surface);
+  }
+}
+
+/* The page behind doesn't scroll while the viewer is open */
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.top {
+  display: flex;
+  grid-area: top;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem var(--space-s);
+
+  @media (width >= 48rem) {
+    padding: 1.25rem 1.75rem;
+  }
+}
+
+.position {
+  font-size: var(--font-size-small);
+  color: var(--color-viewer-text-muted);
+}
+
+.pageTitle {
+  @media (width < 48rem) {
+    display: none;
+  }
+}
+
+.control {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+  padding-inline: var(--space-s);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  color: inherit;
+  cursor: pointer;
+  background-color: var(--color-viewer-control);
+  border: 1px solid var(--color-viewer-control-border);
+  border-radius: var(--radius-control);
+
+  & svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-viewer-text);
+    outline-offset: 2px;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.35;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-disabled="true"]) {
+      background-color: var(--color-viewer-control-hover);
+    }
+  }
+}
+
+.previous,
+.next {
+  align-self: center;
+  justify-self: center;
+  margin: var(--space-xs) var(--space-s) var(--space-m);
+
+  @media (width >= 48rem) {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.previous {
+  grid-area: previous;
+}
+
+.next {
+  grid-area: next;
+}
+
+.hint {
+  grid-area: hint;
+  align-self: center;
+  font-size: var(--font-size-small);
+  color: var(--color-viewer-text-muted);
+  text-align: center;
+
+  @media (width >= 48rem) {
+    display: none;
+  }
+}
+
+/* The photo whole, in a cream frame, as large as the space allows */
+.stage {
+  display: grid;
+  grid-area: stage;
+  place-items: center;
+  min-block-size: 0;
+  padding-inline: 0.75rem;
+  touch-action: pan-y;
+  container-type: size;
+}
+
+.viewerFrame {
+  padding: 8px;
+  background-color: var(--color-viewer-frame);
+
+  @media (width >= 48rem) {
+    padding: 12px;
+  }
+
+  /* Sized from its shape, so the frame is right before the file arrives */
+  & img {
+    display: block;
+    inline-size: min(100cqi - 24px, (100cqb - 24px) * var(--ratio));
+    block-size: auto;
+    aspect-ratio: var(--ratio);
+    user-select: none;
+  }
+}
+
+.caption {
+  display: grid;
+  grid-area: caption;
+  gap: var(--space-3xs);
+  padding: var(--space-s) 1.25rem var(--space-3xs);
+  text-align: center;
+
+  @media (width >= 48rem) {
+    padding: 1.25rem 1.75rem 1.75rem;
+  }
+}
+
+.captionText {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1.2;
+
+  @media (width >= 48rem) {
+    font-size: 1.875rem;
+  }
+}
+
+.date {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-viewer-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}

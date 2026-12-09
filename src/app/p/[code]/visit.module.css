@@ -69,64 +69,10 @@
   max-inline-size: var(--measure);
 }
 
-.article {
-  display: grid;
-  gap: var(--space-l);
-}
-
-.header {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
-}
-
-.date {
-  font-weight: var(--font-weight-strong);
-  color: var(--color-accent);
-}
-
 .description {
   max-inline-size: var(--measure);
   font-size: var(--font-size-lead);
   white-space: pre-line;
-}
-
-/* Previous on the left and next on the right, stacked on narrow screens */
-.pager {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-s);
-  max-inline-size: 48rem;
-
-  & a {
-    display: grid;
-    gap: var(--space-3xs);
-    padding: var(--space-s) var(--space-m);
-    font-weight: var(--font-weight-strong);
-    text-decoration: none;
-    background-color: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-m);
-  }
-
-  & a:hover {
-    border-color: var(--color-border-strong);
-  }
-}
-
-.next {
-  grid-column: -2;
-  text-align: end;
-}
-
-.previous {
-  grid-column: 1;
-}
-
-.direction {
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-muted);
 }
 
 /* Visitor screens open like a book's title page: centred (ADR 0012, 0019) */
@@ -170,4 +116,109 @@
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
   border-block-start: 1px solid var(--color-border);
+}
+
+/* A page is a kraft sheet holding its words and photos (ADR 0015). On
+   phones it runs to the screen's edges. */
+.sheet {
+  display: grid;
+  gap: var(--space-m);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-xs) 1.25rem var(--space-xl);
+  color: var(--color-on-sheet);
+  background-color: var(--color-sheet);
+
+  @media (width >= 48rem) {
+    gap: var(--space-l);
+    margin-inline: 0;
+    padding: var(--space-l) var(--space-xl) var(--space-2xl);
+  }
+}
+
+.sheetNav {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: var(--space-xs);
+  border-block-end: 1px solid var(--color-sheet-rule);
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+  }
+}
+
+/* A long album title gives way to the page links */
+.toAlbum {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2xs);
+  align-items: center;
+  white-space: nowrap;
+
+  & a {
+    justify-content: center;
+    min-inline-size: 2.75rem;
+  }
+
+  @media (width >= 48rem) {
+    gap: var(--space-m);
+  }
+}
+
+/* Keeps "1 of 6" in place on the first and last page */
+.noStep {
+  visibility: hidden;
+}
+
+/* Phones show only the arrows */
+.stepWord {
+  @media (width < 36rem) {
+    display: none;
+  }
+}
+
+/* At most about 65 characters wide: longer text makes it taller */
+.card {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-self: start;
+  max-inline-size: calc(var(--measure) + 4rem);
+  padding: 1.25rem;
+  color: var(--color-text);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-paper);
+
+  @media (width >= 48rem) {
+    gap: var(--space-xs);
+    padding: 1.75rem 2rem;
+  }
+
+  & h1 {
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  & .description {
+    font-size: inherit;
+    color: var(--color-on-card-muted);
+  }
+}
+
+.details {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
 }

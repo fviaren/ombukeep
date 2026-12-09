@@ -17,6 +17,7 @@ import { DeletePhoto } from "./DeletePhoto";
 import { InstantForm, PhotoConfirmation, PhotoConfirmationProvider } from "./PhotoConfirmation";
 import { PhotoDetailsForm } from "./PhotoDetailsForm";
 import styles from "./PhotoPanel.module.css";
+import { SignedImage } from "@/components/SignedImage/SignedImage";
 
 type PhotoPageProps = Readonly<{
   params: Promise<{ albumId: string; pageId: string; photoId: string }>;
@@ -77,8 +78,7 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
         <h2 id="photo-heading">
           Photo {number} of {total}
         </h2>
-        {/* eslint-disable-next-line @next/next/no-img-element -- signed private links, not Next.js image optimisation (ADR 0005) */}
-        <img
+        <SignedImage
           className={styles.image}
           src={src}
           alt={photo.altText ?? `Photo ${number} of ${total} from ${page.title}`}
