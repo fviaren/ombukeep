@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
+import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
 import { toDateFieldValues } from "@/lib/partial-date";
 import { listNamedAudiences } from "@/server/access/audiences";
@@ -50,6 +51,13 @@ const EditPagePage = async ({ params }: EditPagePageProps) => {
           cancelHref={`/albums/${album.id}`}
           audiences={audiences}
         />
+        <section className={styles.deleteSection} aria-labelledby="delete-heading">
+          <h2 id="delete-heading">Delete this page</h2>
+          <p>Its photos go with it, and its QR code stops working.</p>
+          <ButtonLink variant="dangerOutline" href={`/albums/${album.id}/pages/${page.id}/delete`}>
+            Delete page
+          </ButtonLink>
+        </section>
       </div>
     </Container>
   );

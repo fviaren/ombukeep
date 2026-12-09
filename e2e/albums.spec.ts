@@ -100,11 +100,14 @@ test("deleting asks first and says what will be lost", async ({ page }) => {
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(pageTitlesInOrder(page)).toHaveText(["New kitchen"]);
 
+  // Deleting the album is a rare step, on its Edit screen
+  await page.getByRole("link", { name: "Edit album" }).click();
   await page.getByRole("link", { name: "Delete album" }).click();
   await expect(page.getByText("“Moving house” and its 1 page will be deleted.")).toBeVisible();
   await page.getByRole("link", { name: "Keep it" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Moving house" })).toBeVisible();
 
+  await page.getByRole("link", { name: "Edit album" }).click();
   await page.getByRole("link", { name: "Delete album" }).click();
   await page.getByRole("button", { name: "Delete album" }).click();
   await expect(page.getByRole("heading", { name: "Start your first album, Hana" })).toBeVisible();

@@ -112,9 +112,6 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
                   <ButtonLink variant="secondary" size="small" href={`${pageHref}/edit`}>
                     Edit page
                   </ButtonLink>
-                  <ButtonLink variant="secondary" size="small" href={`${pageHref}/delete`}>
-                    Delete page
-                  </ButtonLink>
                   <ButtonLink
                     variant="secondary"
                     size="small"

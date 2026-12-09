@@ -75,6 +75,7 @@ test("a deleted page's link says it's gone, and unknown links don't exist", asyn
   await addPage(page, { title: "First day" });
   const { shortLink } = await openPageAndReadShortLink(page, "First day");
 
+  await page.getByRole("link", { name: "Edit page" }).click();
   await page.getByRole("link", { name: "Delete page" }).click();
   await page.getByRole("button", { name: "Delete page" }).click();
   await page.goto(shortLink);

@@ -68,11 +68,6 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
               <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
                 Members
               </ButtonLink>
-              {isOwner(membership) && (
-                <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
-                  Delete album
-                </ButtonLink>
-              )}
             </>
           }
         >

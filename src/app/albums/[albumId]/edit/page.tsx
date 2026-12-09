@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
+import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
 import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
+import { isOwner } from "@/server/members/membership";
 import { updateAlbumAction } from "../../actions";
 import { AlbumForm } from "../../AlbumForm";
 import styles from "../../forms.module.css";
@@ -35,6 +37,15 @@ const EditAlbumPage = async ({ params }: EditAlbumPageProps) => {
           submitLabel="Save changes"
           cancelHref={`/albums/${album.id}`}
         />
+        {isOwner(membership) && (
+          <section className={styles.deleteSection} aria-labelledby="delete-heading">
+            <h2 id="delete-heading">Delete this album</h2>
+            <p>All its pages and photos go with it, and its QR codes stop working.</p>
+            <ButtonLink variant="dangerOutline" href={`/albums/${album.id}/delete`}>
+              Delete album
+            </ButtonLink>
+          </section>
+        )}
       </div>
     </Container>
   );
