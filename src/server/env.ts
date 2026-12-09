@@ -26,6 +26,9 @@ const envSchema = z
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET: z.string().min(1).optional(),
     PHOTO_STORAGE_DIR: z.string().min(1).default("node_modules/.cache/scrapbook-photos"),
+    // Vercel's cron sends it to the daily cleanup (ADR 0013). Optional: until
+    // it's set, the cleanup refuses every request.
+    CRON_SECRET: z.string().min(16).optional(),
   })
   .superRefine((env, context) => {
     const r2Settings = [
