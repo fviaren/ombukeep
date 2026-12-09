@@ -34,7 +34,8 @@ const valuesOf = (form: HTMLFormElement): PhotoDetailsValues => {
 const isSame = (a: PhotoDetailsValues, b: PhotoDetailsValues) =>
   a.altText === b.altText && a.caption === b.caption && a.takenOn === b.takenOn;
 
-// One Save for the photo's fields; Previous and Next save too (ADR 0015)
+// One Save for the photo's fields; Previous and Next save too, when
+// something changed (ADR 0015)
 export const PhotoDetailsForm = ({
   action,
   number,

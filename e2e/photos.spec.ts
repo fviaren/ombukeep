@@ -207,7 +207,7 @@ test.describe("editing photos", () => {
     await expect(page.getByRole("button", { name: "Clear list" })).toHaveCount(0);
   });
 
-  test("Previous and Next save before opening the other photo", async ({ page }) => {
+  test("Previous and Next save changes before opening the other photo", async ({ page }) => {
     await tile(page, /^Photo 1/).click();
     await page.getByLabel("Caption").fill("First look");
     await page.getByRole("button", { name: "Next →" }).click();
@@ -218,6 +218,9 @@ test.describe("editing photos", () => {
     await page.getByRole("button", { name: "← Previous" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Photo 1 of 3" })).toBeVisible();
     await expect(page.getByLabel("Caption")).toHaveValue("First look");
+    // Nothing changed on photo 2, so nothing claims it was saved
+    await expect(page).not.toHaveURL(/saved=/);
+    await expect(page.getByText("Photo 2 saved.")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "← Previous" })).toHaveAttribute(
       "aria-disabled",
       "true",

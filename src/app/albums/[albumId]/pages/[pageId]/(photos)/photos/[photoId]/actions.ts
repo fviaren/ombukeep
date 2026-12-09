@@ -31,7 +31,7 @@ const pageHrefOf = (albumId: string, pageId: string) => `/albums/${albumId}/page
 // stays in place (no reload, so the screen doesn't jump)
 export type InstantResult = { status: "done" | "failed"; message: string };
 
-export type PhotoFormState = FormState | { status: "saved" };
+export type PhotoFormState = FormState | { status: "saved" } | { status: "unchanged" };
 
 const notOnPage: InstantResult = {
   status: "failed",
@@ -71,18 +71,28 @@ export const savePhotoDetailsAction = async (
     };
   }
 
-  const saved = await updatePhotoDetails(db, membership, photoId, parsed.data);
-  if (!saved || saved.pageId !== pageId) return gone(values);
-  refresh(albumId, pageId);
-
   const photos = (await listPhotos(db, membership, pageId)) ?? [];
   const index = photos.findIndex((photo) => photo.id === photoId);
+  const current = photos[index];
+  if (!current) return gone(values);
+  // Stepping through photos without changing anything shouldn't claim a save
+  const isChanged =
+    current.altText !== parsed.data.altText ||
+    current.caption !== parsed.data.caption ||
+    current.takenOn !== parsed.data.takenOn;
+  if (isChanged) {
+    const saved = await updatePhotoDetails(db, membership, photoId, parsed.data);
+    if (!saved || saved.pageId !== pageId) return gone(values);
+    refresh(albumId, pageId);
+  }
+
   const then = formData.get("then");
   const target =
     then === "previous" ? photos[index - 1] : then === "next" ? photos[index + 1] : undefined;
-  if (!target) return { status: "saved" };
+  if (!target) return isChanged ? { status: "saved" } : { status: "unchanged" };
   // The next photo says which one was saved
-  redirect(`${pageHrefOf(albumId, pageId)}/photos/${target.id}?saved=${index + 1}`);
+  const photoHref = `${pageHrefOf(albumId, pageId)}/photos/${target.id}`;
+  redirect(isChanged ? `${photoHref}?saved=${index + 1}` : photoHref);
 };
 
 export const makePageCoverAction = async (
