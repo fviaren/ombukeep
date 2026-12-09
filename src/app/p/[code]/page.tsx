@@ -59,6 +59,33 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
   const page = pages[index];
   const label = preview ? previewLabel(preview) : null;
 
+  if (!page && visitorAlbum.emptyPageIds.has(visit.pageId)) {
+    return (
+      <Container>
+        <div className={styles.visit}>
+          {preview && (
+            <PreviewNotice
+              preview={preview}
+              path={`/p/${code}`}
+              editHref={`/albums/${album.id}/pages/${visit.pageId}`}
+            />
+          )}
+          <section className={styles.hiddenPage} aria-labelledby="empty-heading">
+            <h1 id="empty-heading">{shortLinkCopy.emptyPage.heading}</h1>
+            <p>{shortLinkCopy.emptyPage.body}</p>
+            {pages.length > 0 && (
+              <p>
+                <Link href={visitHref(code, preview, "album")}>
+                  {shortLinkCopy.emptyPage.toAlbum}
+                </Link>
+              </p>
+            )}
+          </section>
+        </div>
+      </Container>
+    );
+  }
+
   // Only a preview reaches here with a page its audience can't see (ADR 0011)
   if (!page) {
     if (!preview || label === null) notFound();

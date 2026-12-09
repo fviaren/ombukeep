@@ -77,14 +77,17 @@ export const createAlbum = async (page: Page, title: string, description = "") =
 
 export type NewPage = {
   title: string;
+  // Visitors only see pages with photos or a description (ADR 0015)
+  description?: string;
   date?: (page: Page) => Promise<void>;
   // The audience the page is limited to (ADR 0011)
   onlyFor?: string;
 };
 
-export const addPage = async (page: Page, { title, date, onlyFor }: NewPage) => {
+export const addPage = async (page: Page, { title, description, date, onlyFor }: NewPage) => {
   await page.getByRole("link", { name: "Add page" }).click();
   await page.getByLabel("Title").fill(title);
+  if (description) await page.getByLabel("Description (optional)").fill(description);
   await date?.(page);
   if (onlyFor) {
     await page.getByLabel("Only these audiences:").check();

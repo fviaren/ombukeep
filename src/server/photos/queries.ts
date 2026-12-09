@@ -160,6 +160,18 @@ export const listPhotos = async (db: Database, membership: AlbumMembership, page
   return rows.map(toPhoto);
 };
 
+// How many ready photos each page of the album has; pages with none are left
+// out of the map
+export const countPhotosByPage = async (db: Database, membership: AlbumMembership) => {
+  const rows = await db
+    .select({ pageId: photos.pageId, count: sql<number>`count(*)`.mapWith(Number) })
+    .from(photos)
+    .innerJoin(pages, eq(pages.id, photos.pageId))
+    .where(and(eq(pages.albumId, membership.albumId), eq(photos.status, "ready")))
+    .groupBy(photos.pageId);
+  return new Map(rows.map((row) => [row.pageId, row.count]));
+};
+
 export const findPhoto = async (db: Database, membership: AlbumMembership, photoId: string) => {
   if (!isUuid(photoId)) return null;
   const [row] = await db

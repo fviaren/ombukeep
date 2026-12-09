@@ -47,8 +47,12 @@ const createAlbumWithAudiences = async (page: Page, name: string) => {
   await addAudience(page, "Family", "aunt rosa bakes the cake");
 
   await page.goto(albumUrl);
-  await addPage(page, { title: "Lanterns" });
-  await addPage(page, { title: "The cousins", onlyFor: "Family" });
+  await addPage(page, { title: "Lanterns", description: "A day to remember." });
+  await addPage(page, {
+    title: "The cousins",
+    description: "A day to remember.",
+    onlyFor: "Family",
+  });
   await expect(page.getByText("Only for Family")).toBeVisible();
   const lanterns = await openPageAndReadShortLink(page, "Lanterns");
   await page.goto(albumUrl);

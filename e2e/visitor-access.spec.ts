@@ -38,8 +38,8 @@ const setPassword = async (page: Page, password: string) => {
 const createSharedAlbum = async (page: Page, name: string, password: string | null) => {
   await signUpAndVerify(page, name);
   await createAlbum(page, "Summer camp", "Five days by the lake.");
-  await addPage(page, { title: "Canoes" });
-  await addPage(page, { title: "Campfire" });
+  await addPage(page, { title: "Canoes", description: "A day to remember." });
+  await addPage(page, { title: "Campfire", description: "A day to remember." });
   const albumUrl = page.url();
   if (password) await setPassword(page, password);
   await page.goto(albumUrl);
@@ -99,6 +99,28 @@ test("a visitor with the password sees the album, and the device remembers it", 
 
   await page.goto(albumUrl);
   await expect(page.getByText("1 device has opened it.")).toBeVisible();
+  await visitor.context().close();
+});
+
+test("visitors don't see a page until it has photos or words", async ({ page, browser }) => {
+  const { albumUrl } = await createSharedAlbum(page, "Kofi", "lake days 2026");
+  await page.goto(albumUrl);
+  await addPage(page, { title: "Fishing" });
+  await expect(page.getByText("No photos yet · Hidden from visitors")).toBeVisible();
+  const { shortLink: fishingLink } = await openPageAndReadShortLink(page, "Fishing");
+
+  const visitor = await openVisitorPhone(browser);
+  await visitor.goto(fishingLink);
+  await unlock(visitor, "lake days 2026");
+  // Its own sticker says so, but it's nowhere else
+  await expect(
+    visitor.getByRole("heading", { level: 1, name: "Nothing on this page yet" }),
+  ).toBeVisible();
+  await visitor.getByRole("link", { name: "See the rest of the album" }).click();
+  await expect(visitor.getByRole("heading", { level: 1, name: "Summer camp" })).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "Fishing" })).toHaveCount(0);
+  await visitor.getByRole("link", { name: "Campfire" }).click();
+  await expect(visitor.getByRole("link", { name: /Next page/ })).toHaveCount(0);
   await visitor.context().close();
 });
 

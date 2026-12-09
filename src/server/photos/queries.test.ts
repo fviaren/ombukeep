@@ -8,12 +8,14 @@ import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import { albumAudiences, albums, pages, photos, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 import { findMembership, findOwnership } from "@/server/members/membership";
+import { loadVisitorAlbum } from "@/server/visitor/queries";
 import { createPage, deletePage } from "@/server/pages/queries";
 import type { UserId } from "@/server/user-id";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { addTestMember, createTestDatabase, createTestUser } from "@/test/test-database";
 import type { NewPhoto } from "./queries";
 import {
+  countPhotosByPage,
   createPendingPhoto,
   deletePhoto,
   findPhoto,
@@ -52,10 +54,11 @@ describe("photo queries", () => {
     membership: AlbumMembership,
     title: string,
     seenBy: PageSeenBy = seenByEveryone,
+    description: string | null = null,
   ) => {
     const page = await createPage(db, membership, {
       title,
-      description: null,
+      description,
       date: null,
       stickerLabel: null,
       seenBy,
@@ -83,6 +86,15 @@ describe("photo queries", () => {
     const ready = await markPhotoReady(db, membership, result.photo.id);
     if (!ready) throw new Error("Photo was not marked ready");
     return ready;
+  };
+
+  const addAudience = async (name: string) => {
+    const [row] = await db
+      .insert(albumAudiences)
+      .values({ albumId: alice.albumId, kind: "named", name, passwordHash: "not-a-real-hash" })
+      .returning({ id: albumAudiences.id });
+    if (!row) throw new Error("Audience was not created");
+    return row.id;
   };
 
   const idsInOrder = async () => (await listPhotos(db, alice, pageId))?.map((photo) => photo.id);
@@ -293,15 +305,6 @@ describe("photo queries", () => {
   });
 
   describe("for visitors", () => {
-    const addAudience = async (name: string) => {
-      const [row] = await db
-        .insert(albumAudiences)
-        .values({ albumId: alice.albumId, kind: "named", name, passwordHash: "not-a-real-hash" })
-        .returning({ id: albumAudiences.id });
-      if (!row) throw new Error("Audience was not created");
-      return row.id;
-    };
-
     it("shows the ready photos of a page for everyone", async () => {
       const photo = await addReadyPhoto();
       await createPendingPhoto(db, alice, pageId, newPhoto());
@@ -355,6 +358,69 @@ describe("photo queries", () => {
       await addReadyPhoto();
       const toBobsAlbum = toAlbumAccess(bobsOwnAlbum.albumId, "member", { kind: "all" });
       expect(await listVisitorPhotos(db, toBobsAlbum, pageId)).toBeNull();
+    });
+  });
+  it("counts each page's ready photos for members", async () => {
+    await addReadyPhoto();
+    await addReadyPhoto();
+    await createPendingPhoto(db, alice, pageId, newPhoto());
+    await addReadyPhoto(bobsOwnAlbum, (await addPage(bobsOwnAlbum, "Bob's page")).id);
+    expect([...(await countPhotosByPage(db, alice))]).toEqual([[pageId, 2]]);
+  });
+
+  describe("in the album's contents for visitors", () => {
+    const everyone = () =>
+      toAlbumAccess(alice.albumId, "grant", { kind: "audiences", audienceIds: [] });
+    const contents = async () => {
+      const visitorAlbum = await loadVisitorAlbum(db, everyone());
+      if (!visitorAlbum) throw new Error("No album");
+      return visitorAlbum;
+    };
+
+    it("leaves out pages with no photos and no description", async () => {
+      const told = await addPage(alice, "Only words", seenByEveryone, "No photos, just a story.");
+      const empty = await addPage(alice, "Nothing yet");
+      await createPendingPhoto(db, alice, empty.id, newPhoto());
+      await addReadyPhoto();
+
+      const { pages: shown, emptyPageIds } = await contents();
+      expect(shown.map((page) => page.title)).toEqual(["Box inspector", "Only words"]);
+      expect(shown.find((page) => page.id === told.id)?.photoCount).toBe(0);
+      expect([...emptyPageIds]).toEqual([empty.id]);
+    });
+
+    it("shows the chosen cover first, then the earliest other photos", async () => {
+      const photos = [];
+      for (let i = 0; i < 5; i++) photos.push(await addReadyPhoto());
+      const [first, second, third, , fifth] = photos;
+      await setPageCover(db, alice, pageId, fifth?.id ?? null);
+
+      const [page] = (await contents()).pages;
+      expect(page?.photoCount).toBe(5);
+      expect(page?.previews.map((photo) => photo.id)).toEqual([fifth?.id, first?.id, second?.id]);
+      await setPageCover(db, alice, pageId, null);
+      expect((await contents()).pages[0]?.previews.map((photo) => photo.id)).toEqual([
+        first?.id,
+        second?.id,
+        third?.id,
+      ]);
+    });
+
+    it("never shows photos of a page the visitor can't see", async () => {
+      const family = await addAudience("Family");
+      const limited = await addPage(alice, "Dressed up", {
+        visibility: "audiences",
+        audienceIds: [family],
+      });
+      const hidden = await addReadyPhoto(alice, limited.id);
+      await addReadyPhoto();
+
+      const { pages: shown, emptyPageIds } = await contents();
+      expect(shown.map((page) => page.title)).toEqual(["Box inspector"]);
+      expect(shown.flatMap((page) => page.previews.map((photo) => photo.id))).not.toContain(
+        hidden.id,
+      );
+      expect(emptyPageIds.has(limited.id)).toBe(false);
     });
   });
 });

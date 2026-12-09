@@ -85,8 +85,11 @@ export const resolveVisit = cache(
             access.scope.kind === "audiences" ? access.scope.audienceIds : [],
           )
         : null;
-    // A page this device's audiences can't see looks like any private page
-    const canSeePage = visitorAlbum.pages.some((page) => page.id === target.pageId);
+    // A page this device's audiences can't see looks like any private page.
+    // An empty one they may see says so (ADR 0015).
+    const canSeePage =
+      visitorAlbum.pages.some((page) => page.id === target.pageId) ||
+      visitorAlbum.emptyPageIds.has(target.pageId);
     if (!canSeePage && !preview) return { kind: "locked", code: code.data };
 
     return { kind: "visitor", code: code.data, pageId: target.pageId, preview, visitorAlbum };
