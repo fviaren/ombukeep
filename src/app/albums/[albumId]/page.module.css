@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--space-l);
 }
 
 .description {

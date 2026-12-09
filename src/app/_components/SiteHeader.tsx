@@ -15,7 +15,7 @@ export const SiteHeader = async () => {
           <Link className={styles.brand} href="/">
             {site.name}
           </Link>
-          <nav aria-label="Main">
+          <nav className={styles.nav} aria-label="Main">
             <ul className={styles.links}>
               {session ? (
                 <>
@@ -25,9 +25,6 @@ export const SiteHeader = async () => {
                   <li>
                     <Link href="/account">Account</Link>
                   </li>
-                  <li>
-                    <SignOutButton />
-                  </li>
                 </>
               ) : (
                 <li>
@@ -36,6 +33,12 @@ export const SiteHeader = async () => {
               )}
             </ul>
           </nav>
+          {/* An action, not a place to go, so it sits outside the navigation */}
+          {session && (
+            <div className={styles.signOut}>
+              <SignOutButton size="small" />
+            </div>
+          )}
         </div>
       </Container>
     </header>

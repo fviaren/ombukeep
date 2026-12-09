@@ -194,8 +194,9 @@ are now M8 and M9.
   photo shows a pet instead of a landscape.
 - **Motion pass:** small animations that make the app feel responsive, such
   as buttons that react when pressed, photos fading in as they load, and
-  sheets and dialogs that ease in. Every one is turned off or reduced when
-  the person asks for reduced motion.
+  sheets and dialogs that ease in. The site header slides away when
+  scrolling down and comes back when scrolling up. Every one is turned off
+  or reduced when the person asks for reduced motion.
 - Delete your account from the account page (ADR 0004). It removes your
   memberships, and the albums where you were the last owner (ADR 0010).
 - Name ideas.
