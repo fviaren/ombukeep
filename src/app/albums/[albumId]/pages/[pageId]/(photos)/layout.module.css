@@ -125,3 +125,17 @@
     display: none;
   }
 }
+
+/* In place of the drop area, and shaped like it (ADR 0019) */
+.demoUploads {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding: var(--space-m);
+  text-align: center;
+  background-color: var(--color-surface-raised);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-l);
+}

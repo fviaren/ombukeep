@@ -146,6 +146,29 @@ describe("photo uploads", () => {
     });
   });
 
+  it("refuses uploads from the demo, whose login is public", async () => {
+    // createTestUser("demo") gives the demo's address, demo@example.com
+    const demoId = toUserIdFromVerifiedSession(await createTestUser(db, "demo"));
+    const demoAlbum = (await createAlbum(db, demoId, { title: "Demo", description: null }))
+      .ownership;
+    const demoPage = await createPage(db, demoAlbum, {
+      title: "Box inspector",
+      description: null,
+      date: null,
+      stickerLabel: null,
+      seenBy: seenByEveryone,
+    });
+    const started = await startUpload(
+      db,
+      local.storage,
+      demoAlbum,
+      demoPage.id,
+      requestFor(files()),
+    );
+    expect(started).toEqual({ status: "demo" });
+    expect(await listPhotos(db, demoAlbum, demoPage.id)).toEqual([]);
+  });
+
   it("refuses requests that don't describe what the browser makes", async () => {
     const made = files();
     for (const request of [

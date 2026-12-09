@@ -22,6 +22,8 @@ import { getSiteOrigin } from "@/server/site-origin";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
 import { PhotoUploader } from "../upload/PhotoUploader";
+import { photosCopy } from "@/content/photos";
+import { isDemoUser } from "@/server/demo/is-demo-user";
 import styles from "./layout.module.css";
 import { LeaveWarnings } from "./LeaveWarnings";
 import { PhotoGrid } from "./PhotoGrid";
@@ -64,6 +66,7 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
 
   const photos = (await listPhotos(db, membership, page.id)) ?? [];
   const usedBytes = await storageUsedBy(db, membership.userId);
+  const isDemo = await isDemoUser(db, membership.userId);
   const coverId = photos.some((photo) => photo.id === page.coverPhotoId)
     ? page.coverPhotoId
     : (photos[0]?.id ?? null);
@@ -163,7 +166,14 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
                   </div>
                 </div>
               </div>
-              <PhotoUploader albumId={album.id} pageId={page.id} photoCount={photos.length} />
+              {isDemo ? (
+                <div className={styles.demoUploads}>
+                  <p>{photosCopy.demoUploads.body}</p>
+                  <Link href="/sign-up">{photosCopy.demoUploads.signUp}</Link>
+                </div>
+              ) : (
+                <PhotoUploader albumId={album.id} pageId={page.id} photoCount={photos.length} />
+              )}
             </div>
 
             <div className={styles.workspace}>

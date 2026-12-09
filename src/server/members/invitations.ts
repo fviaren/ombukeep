@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
-import { demo } from "@/content/demo";
 import { isUuid } from "@/server/albums/album-id";
+import { isDemoUser } from "@/server/demo/is-demo-user";
 import type { Database } from "@/server/db/client";
 import type { AlbumRole } from "@/server/db/schema";
 import { albumInvitations, albumMembers, albums, invitationSends, users } from "@/server/db/schema";
@@ -32,11 +32,6 @@ const isPending = (now: Date) =>
     isNull(albumInvitations.revokedAt),
     gt(albumInvitations.expiresAt, now),
   );
-
-const findEmail = async (db: Database, userId: UserId) => {
-  const [row] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId));
-  return row?.email ?? null;
-};
 
 const isMemberByEmail = async (db: Database, albumId: string, email: string) => {
   const [row] = await db
@@ -75,7 +70,7 @@ export const inviteMember = async (
   now = new Date(),
 ): Promise<InviteResult> => {
   // The demo's login is public, so it must not send email to anyone
-  if ((await findEmail(db, ownership.userId)) === demo.email) return { status: "demo" };
+  if (await isDemoUser(db, ownership.userId)) return { status: "demo" };
 
   const email = normalizeEmail(input.email);
   if (await isMemberByEmail(db, ownership.albumId, email)) return { status: "already-member" };

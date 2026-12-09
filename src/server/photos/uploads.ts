@@ -4,6 +4,7 @@ import { jpegInfo } from "@/lib/jpeg";
 import type { PhotoSize } from "@/lib/photo";
 import { maxStoredBytes, photoLongEdge, photoSizes, scaledSize } from "@/lib/photo";
 import type { Database } from "@/server/db/client";
+import { isDemoUser } from "@/server/demo/is-demo-user";
 import type { AlbumMembership } from "@/server/members/membership";
 import { removePhotoFiles } from "@/server/storage/file-deletes";
 import { newStorageKey, photoFileKey } from "@/server/storage/photo-files";
@@ -37,7 +38,7 @@ export type UploadRequest = z.infer<typeof uploadRequestSchema>;
 
 export type StartUploadResult =
   | { status: "started"; photoId: string; uploads: Record<PhotoSize, SignedUpload> }
-  | { status: "invalid" | "page-not-found" | "page-full" | "over-quota" };
+  | { status: "invalid" | "page-not-found" | "page-full" | "over-quota" | "demo" };
 
 export const startUpload = async (
   db: Database,
@@ -46,6 +47,8 @@ export const startUpload = async (
   pageId: string,
   input: unknown,
 ): Promise<StartUploadResult> => {
+  // Anyone can sign in to the demo, so it can't fill the storage
+  if (await isDemoUser(db, membership.userId)) return { status: "demo" };
   const request = uploadRequestSchema.safeParse(input);
   if (!request.success) return { status: "invalid" };
   const { width, height, bytes, takenOn } = request.data;
