@@ -114,6 +114,7 @@
       color-mix(in oklab, var(--teal-700), var(--navy-900) 30%),
       color-mix(in oklab, var(--mint-300), var(--espresso-950) 25%)
     );
+
     /* A light wash of the accent: hover on outlined buttons, and the fill of
        buttons that save at once (ADR 0019) */
     --color-accent-tint: light-dark(#e6f0ec, #2e3630);
@@ -140,7 +141,10 @@
     --color-photo-frame: light-dark(#fff, #f3ecdf);
     --color-on-photo-frame: var(--navy-900);
     --color-sheet-rule: light-dark(#a8865d, #6b5843);
-    --color-photo-corner: light-dark(var(--navy-900), var(--teal-700));
+    --color-photo-corner: light-dark(
+      var(--navy-900),
+      color-mix(in oklab, var(--teal-700), var(--mint-300))
+    );
 
     /* The card a page's text sits on, on its kraft sheet */
     --color-card: light-dark(#fbf7f0, #2a231c);

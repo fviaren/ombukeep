@@ -102,7 +102,6 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
                 }
                 photoCount={page.photoCount}
                 photos={photos}
-                excerpt={page.description}
               />
             ))}
           </ol>

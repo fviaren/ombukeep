@@ -12,8 +12,11 @@
   }
 }
 
+/* Its contents follow the sheet's own width, not the screen's */
 .item {
   position: relative;
+  container-type: inline-size;
+
   --tape: var(--color-tape-mint);
 
   &[data-tape="yellow"] {
@@ -31,11 +34,6 @@
   @container (inline-size >= 15rem) {
     translate: 7px 7px;
   }
-}
-
-/* Its contents follow the sheet's own width, not the screen's */
-.item {
-  container-type: inline-size;
 }
 
 .sheet {
@@ -191,9 +189,28 @@
 }
 
 .small {
+  position: relative;
   padding: 4px;
   background-color: var(--color-photo-frame);
   box-shadow: var(--shadow-photo);
+
+  /* A short, slightly crooked piece of tape on each */
+  &::before {
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline-start: 50%;
+    inline-size: 1.75rem;
+    block-size: 0.625rem;
+    content: "";
+    background-color: var(--tape);
+    opacity: 0.85;
+    translate: -50% 0;
+    rotate: -6deg;
+  }
+
+  &:nth-child(2)::before {
+    rotate: 5deg;
+  }
 
   & img {
     display: block;
@@ -205,9 +222,11 @@
   }
 }
 
+/* Centred, like the page's own card */
 .bottom {
   display: grid;
   margin-block-start: auto;
+  text-align: center;
 }
 
 /* Two lines at most */
@@ -237,19 +256,15 @@
 }
 
 /* A page with words and no photos shows the start of its story */
-.excerpt {
-  display: -webkit-box;
+
+/* A dashed space where the photos will go, as the design draws it */
+.noPhotos {
+  display: grid;
   flex: 1;
-  align-self: center;
-  max-inline-size: 90%;
-  margin-block: auto;
+  place-items: center;
+  margin-block: var(--space-3xs);
   padding: var(--space-xs);
-  overflow: hidden;
   font-size: var(--font-size-small);
-  line-height: 1.4;
-  color: var(--color-on-photo-frame);
-  background-color: var(--color-photo-frame);
-  box-shadow: var(--shadow-photo);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  text-align: center;
+  border: 2px dashed color-mix(in srgb, var(--color-on-sheet) 35%, transparent);
 }

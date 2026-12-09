@@ -93,33 +93,26 @@
 
   &[open] {
     display: grid;
-    grid-template-areas:
-      "top top top"
-      "stage stage stage"
-      "caption caption caption"
-      "previous hint next";
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    grid-template-columns: auto 1fr auto;
+    grid-template:
+      "top top top" auto
+      "stage stage stage" minmax(0, 1fr)
+      "caption caption caption" auto
+      "previous hint next" auto
+      / auto 1fr auto;
     animation: fade-in var(--duration-base) var(--easing-standard);
 
     @media (width >= 48rem) {
-      grid-template-areas:
-        "top top top"
-        "previous stage next"
-        "caption caption caption";
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      grid-template-columns: 6rem 1fr 6rem;
+      grid-template:
+        "top top top" auto
+        "previous stage next" minmax(0, 1fr)
+        "caption caption caption" auto
+        / 6rem 1fr 6rem;
     }
   }
 
   &::backdrop {
     background-color: var(--color-viewer-surface);
   }
-}
-
-/* The page behind doesn't scroll while the viewer is open */
-:global(html):has(.viewer[open]) {
-  overflow: hidden;
 }
 
 @keyframes fade-in {
@@ -197,8 +190,7 @@
 
 .previous,
 .next {
-  align-self: center;
-  justify-self: center;
+  place-self: center center;
   margin: var(--space-xs) var(--space-s) var(--space-m);
 
   @media (width >= 48rem) {

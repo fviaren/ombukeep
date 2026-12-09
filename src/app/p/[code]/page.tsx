@@ -203,10 +203,12 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
             {page.description && <p className={styles.description}>{page.description}</p>}
           </header>
 
-          {photos.length > 0 && (
+          {photos.length > 0 ? (
             <section aria-label="Photos">
               <PhotoGallery photos={photos} pageTitle={page.title} />
             </section>
+          ) : (
+            <p className={styles.noPhotos}>No photos on this page yet</p>
           )}
         </article>
 

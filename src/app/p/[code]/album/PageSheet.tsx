@@ -17,8 +17,6 @@ type PageSheetProps = Readonly<{
   photoCount: number;
   // The cover first, then up to two more
   photos: readonly SheetPhoto[];
-  // Shown instead when the page has words but no photos
-  excerpt: string | null;
 }>;
 
 const spiralRings = Array.from({ length: 9 }, (_, index) => index);
@@ -26,15 +24,7 @@ const spiralRings = Array.from({ length: 9 }, (_, index) => index);
 // A page in the album's contents, drawn as a kraft notebook sheet (ADR 0015).
 // The spiral, the sheet behind and the smaller photos are decoration; the
 // link reads as the page's number, photo count, title and date.
-export const PageSheet = ({
-  href,
-  number,
-  title,
-  date,
-  photoCount,
-  photos,
-  excerpt,
-}: PageSheetProps) => {
+export const PageSheet = ({ href, number, title, date, photoCount, photos }: PageSheetProps) => {
   const [cover, ...others] = photos;
 
   return (
@@ -91,9 +81,12 @@ export const PageSheet = ({
             )}
           </span>
         )}
-        {!cover && excerpt && (
-          <span className={styles.excerpt} aria-hidden="true">
-            {excerpt}
+        {/* A page with only words: what a visitor most needs to know is
+            that its photos haven't come yet */}
+        {!cover && (
+          <span className={styles.noPhotos}>
+            No photos yet
+            <span className="visuallyHidden">,</span>
           </span>
         )}
         <span className={styles.bottom}>
