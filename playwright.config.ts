@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const screenshotTests = "**/screenshots.spec.ts";
+
 // E2E_PORT picks another port when 3100 is taken by something else
 const port = Number(process.env.E2E_PORT ?? 3100);
 
@@ -21,9 +23,16 @@ export default defineConfig({
   },
   // WebKit stands in for Safari, which matters for iPhones
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "chromium", testIgnore: screenshotTests, use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", testIgnore: screenshotTests, use: { ...devices["Desktop Safari"] } },
+    // Fonts render a little differently on every system, so screenshots are
+    // only compared on CI's Linux runners. The "Update screenshots" workflow
+    // takes new ones when the design changes on purpose.
+    ...(process.env.CI
+      ? [{ name: "screenshots", testMatch: screenshotTests, use: { ...devices["Desktop Chrome"] } }]
+      : []),
   ],
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
   // Tests run against a production build, like the real site, on a fresh
   // PGlite database, with emails written to files (ADR 0008)
   webServer: {
