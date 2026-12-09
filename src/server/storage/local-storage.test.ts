@@ -58,6 +58,12 @@ describe("local photo storage", () => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(jpeg);
   });
 
+  it("stores a file the server has itself", async () => {
+    await local.storage.putFile(fileKey, jpeg);
+    expect(await local.storage.readStart(fileKey, 4)).toEqual(jpeg.subarray(0, 4));
+    await expect(local.storage.putFile("../outside.jpg", jpeg)).rejects.toThrow();
+  });
+
   it("refuses an upload that isn't the signed type or size", async () => {
     const { url } = await local.storage.signUpload(fileKey, jpeg.length);
     expect((await upload(url, { contentType: "image/png" })).status).toBe(403);

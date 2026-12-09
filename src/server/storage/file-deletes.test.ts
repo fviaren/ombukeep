@@ -12,6 +12,7 @@ const fakeStorage = () => {
   const storage: PhotoStorage = {
     signUpload: () => Promise.reject(new Error("Not used")),
     signDownload: () => Promise.reject(new Error("Not used")),
+    putFile: () => Promise.reject(new Error("Not used")),
     readStart: () => Promise.reject(new Error("Not used")),
     deleteFiles: async (fileKeys) => {
       if (down) throw new Error("Storage is down");

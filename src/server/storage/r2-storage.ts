@@ -59,6 +59,14 @@ export const createR2Storage = ({
       return { url, headers: { "content-type": "image/jpeg" } };
     },
     signDownload: (fileKey) => presign("GET", fileKey, downloadLinkWindow(now())),
+    putFile: async (fileKey, bytes) => {
+      const response = await client.fetch(objectUrl(fileKey), {
+        method: "PUT",
+        headers: { "content-type": "image/jpeg" },
+        body: new Uint8Array(bytes),
+      });
+      if (!response.ok) throw new Error(`Storage write failed: ${response.status}`);
+    },
     readStart: async (fileKey, length) => {
       const response = await client.fetch(objectUrl(fileKey), {
         headers: { range: `bytes=0-${length - 1}` },

@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // PGlite ships WebAssembly files that must not be bundled
   serverExternalPackages: ["@electric-sql/pglite"],
+  // The demo photos are read from disk when the demo is created or reset,
+  // which can happen in any server function (ADR 0014)
+  outputFileTracingIncludes: { "/**": ["./demo/photos/**/*.jpg"] },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

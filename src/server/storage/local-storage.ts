@@ -46,6 +46,11 @@ export const createLocalStorage = ({ dir, secret, now = Date.now }: LocalStorage
         signature: sign("GET", fileKey, expires, null),
       });
     },
+    putFile: async (fileKey, bytes) => {
+      const path = pathOf(photoFileKeySchema.parse(fileKey));
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, bytes);
+    },
     readStart: async (fileKey, length) => {
       const file = await open(pathOf(fileKey)).catch(() => null);
       if (!file) return null;
