@@ -146,15 +146,20 @@ are now M8 and M9.
 
 ### M8. Photos
 
-- **Design the visitor screens first,** with fictional or freely licensed
-  demo photos and mockups to choose from before any code: the album's
-  contents as a grid of cover photos instead of a list of titles, and a page
-  as its photos with a clear way to the previous and next page (for example
-  a compact "← Previous · 2 of 5 · Next →" bar, and swiping on phones).
+- **Design the screens first,** with demo photos and mockups to choose from
+  before any code (ADR 0015): the album's contents as notebook sheets, a
+  page with its text on top and its photos below, a full-screen viewer, and
+  a grid for owners and editors to manage photos.
+- Visitors don't see pages with no photos and no description.
 - Choose photos, read the capture date, strip location data and resize in the
   browser, then upload straight to storage.
 - Optional date per photo, prefilled from the photo when available.
+- Owners and editors choose a cover photo for the album and for each page;
+  until they do, the first photo is used.
 - Thumbnails, an accessible gallery and full-screen viewer, alt text.
+- The demo shows the owner's photos of Fluffy (ADR 0014) but can't add
+  photos, and a daily cleanup puts it back as it was, removes abandoned
+  uploads and retries failed deletes (ADR 0020).
 - **Done when** photos show only to allowed viewers, and a test confirms no
   location data is stored.
 
@@ -169,13 +174,32 @@ are now M8 and M9.
 ### M10. Polish and showcase
 
 - Landing page, demo content, full README with screenshots and architecture
-  notes.
+  notes. The landing page shows the ways people can use a scrapbook and what
+  sets it apart, above all how a printed page and its QR code lead to the
+  photos and videos online. Warm and personal in tone; its content is
+  decided when we get there.
 - Manual accessibility pass, privacy review, album export.
 - Delete confirmations open in a dialog (native `<dialog>`, focus starting on
   "Keep it"). The Delete link keeps pointing to the confirmation page, which
   stays the fallback without JavaScript.
 - The page screen's QR code moves into a dialog, opened by a "QR code" button
   next to "Edit page" and "Delete page".
+- A QR code for the whole album, for example for the scrapbook's cover. It
+  opens the album's contents after the same password as its pages, has its
+  own permanent short link, and appears on the Sharing screen and the
+  stickers sheet.
+- **A favicon and app icon** that reads as a scrapbook at 16 px, in light
+  and dark browser tabs: a framed photo held by the app's photo corners,
+  in its own colours. Also used for the icon when the site is added to a
+  phone's home screen. From the owner's review of the first options: it
+  mustn't look like a generic "image" icon, so the frame is the same width
+  on every side, the corners stick out past it (as in idea 2), and the
+  photo shows a pet instead of a landscape.
+- **Motion pass:** small animations that make the app feel responsive, such
+  as buttons that react when pressed, photos fading in as they load, and
+  sheets and dialogs that ease in. The site header slides away when
+  scrolling down and comes back when scrolling up. Every one is turned off
+  or reduced when the person asks for reduced motion.
 - Delete your account from the account page (ADR 0004). It removes your
   memberships, and the albums where you were the last owner (ADR 0010).
 - Name ideas.
@@ -192,13 +216,25 @@ are now M8 and M9.
   before it is stripped, prefill it, and let the owner edit it. Scanned
   photos and photos forwarded through chat apps often carry a wrong date or
   none, so the date must always be editable and optional.
+- **Who can create accounts and albums:** while this is a personal project,
+  limit new accounts so bots can't fill the free storage. Invitation-only
+  sign-up looks promising: it keeps invitations working (M6) and stops
+  strangers. The open question is ownership: owners can add owners, and one
+  account can own albums and share others, so limiting who creates albums
+  is harder than limiting accounts. Options include a single owner per
+  album with ownership transfer, or a cap on accounts that may create
+  albums. Decide with each case written out; it extends the sign-up switch
+  in ADR 0002.
 
 ## Ideas after launch
 
 - **Album themes:** the owner picks a theme for each album, which sets its
-  colours for viewers. The first themes are "Paper" (terracotta), "Sage"
-  and "Plum". Every theme defines light and dark colours and must pass the
-  same contrast tests. In the code it is an `AlbumTheme`; users see the word
+  colours for viewers. The default is the look from ADR 0012 (kraft and
+  mint, espresso in dark mode); the first extra themes could be "Plum",
+  "Coral" and "Lilac", which were tried on the M8 design canvas. A theme
+  could also change decoration, such as a torn edge instead of the spiral on
+  the album's page sheets. Every theme defines light and dark colours and
+  must pass the same contrast tests. In the code it is an `AlbumTheme`; users see the word
   "Theme".
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
@@ -209,9 +245,18 @@ are now M8 and M9.
   to get wrong.
 - **Audio memories:** audio files as media items, and recording a voice note
   straight in the browser.
+- **Composed pages:** lay out a page like a real scrapbook, where text can
+  lead and photos support it: text blocks, prompts to fill in (for example
+  "What you learned this month"), frames and stickers. The plain photo grid
+  stays the default. The M8 design picks fonts and a layout that can grow
+  into this.
 - **Starter pages:** when creating an album, optionally pick a set of
   suggested page titles (for example, a wedding: "Getting ready",
   "Ceremony", "Party"). They are normal pages; no page types.
+- **Spanish version:** the whole site in Spanish as well as English: screens,
+  help copy (already kept apart in `src/content/`), emails and dates. The
+  language follows the browser, with a switch to change it. What owners
+  write stays as they wrote it.
 - **Drag and drop:** reorder pages, and later photos, by dragging with a mouse
   or finger. The "Move up" and "Move down" buttons stay, as the keyboard,
   screen reader and voice control option WCAG 2.2 asks for.

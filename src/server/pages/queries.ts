@@ -4,7 +4,7 @@ import type { PartialDate } from "@/lib/partial-date";
 import { fromDateColumns, toDateColumns } from "@/lib/partial-date";
 import { isUuid, touchAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { albumAudiences, pageAudiences, pages } from "@/server/db/schema";
+import { albumAudiences, pageAudiences, pages, photos } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 
 export type PageInput = {
@@ -29,6 +29,8 @@ export const toPage = (row: PageRow) => ({
   date: fromDateColumns(row),
   stickerLabel: row.stickerLabel,
   visibility: row.visibility,
+  // The photo members chose as the cover; null means the first photo (ADR 0013)
+  coverPhotoId: row.coverPhotoId,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
@@ -146,13 +148,25 @@ export const updatePage = async (
   return toPage(row);
 };
 
+// Deletes the page and its photos' rows, and returns the photos' storage keys
+// so the caller removes their files right away (ADR 0005). The photos are
+// deleted first, because a cascade wouldn't say which files they had.
 export const deletePage = async (db: Database, membership: AlbumMembership, pageId: string) => {
-  if (!isUuid(pageId)) return false;
+  if (!isUuid(pageId)) return null;
+  const deletedPhotos = await db
+    .delete(photos)
+    .where(
+      inArray(
+        photos.pageId,
+        db.select({ id: pages.id }).from(pages).where(inAlbum(membership, pageId)),
+      ),
+    )
+    .returning();
   const deleted = await db.delete(pages).where(inAlbum(membership, pageId)).returning();
   const [first] = deleted;
-  if (!first) return false;
+  if (!first) return null;
   await touchAlbum(db, first.albumId);
-  return true;
+  return { storageKeys: deletedPhotos.map((photo) => photo.storageKey) };
 };
 
 export type MoveDirection = "up" | "down";

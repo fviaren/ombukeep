@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 test("a short link takes the owner to the page", async ({ page }) => {
   await signUpAndVerify(page, "Jun");
   await createAlbum(page, "Our garden");
-  await addPage(page, { title: "First tomatoes" });
+  await addPage(page, { title: "First tomatoes", description: "A day to remember." });
   const { pageUrl, shortLink } = await openPageAndReadShortLink(page, "First tomatoes");
 
   // A temporary redirect, so browsers never cache where a printed code leads
@@ -40,7 +40,7 @@ test("a short link takes the owner to the page", async ({ page }) => {
 test("everyone else learns only that the album is private", async ({ page }) => {
   const owner = await signUpAndVerify(page, "Kai");
   await createAlbum(page, "Secret recipes");
-  await addPage(page, { title: "Grandpa's stew" });
+  await addPage(page, { title: "Grandpa's stew", description: "A day to remember." });
   const { pageUrl, shortLink } = await openPageAndReadShortLink(page, "Grandpa's stew");
 
   const expectPrivate = async () => {
@@ -75,6 +75,7 @@ test("a deleted page's link says it's gone, and unknown links don't exist", asyn
   await addPage(page, { title: "First day" });
   const { shortLink } = await openPageAndReadShortLink(page, "First day");
 
+  await page.getByRole("link", { name: "Edit page" }).click();
   await page.getByRole("link", { name: "Delete page" }).click();
   await page.getByRole("button", { name: "Delete page" }).click();
   await page.goto(shortLink);

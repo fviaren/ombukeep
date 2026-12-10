@@ -3,8 +3,13 @@
   grid-template-rows: auto 1fr auto;
 }
 
+/* Room under the site header without pushing the screen's title down */
 .main {
-  padding-block: var(--space-2xl);
+  padding-block: var(--space-m) var(--space-2xl);
+
+  @media (width >= 56rem) {
+    padding-block-start: var(--space-l);
+  }
 }
 
 @media print {

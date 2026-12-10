@@ -1,0 +1,141 @@
+.page {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.overview {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.description {
+  max-inline-size: var(--measure);
+  font-size: var(--font-size-lead);
+  white-space: pre-line;
+}
+
+.sticker {
+  display: grid;
+  gap: var(--space-m);
+  justify-items: start;
+  max-inline-size: var(--measure);
+  padding: var(--space-m);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+.qr {
+  inline-size: min(100%, 12rem);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-xs);
+
+  & dt {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-muted);
+  }
+}
+
+/* Long addresses wrap instead of widening the page on phones */
+.link {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.photos {
+  display: grid;
+  gap: var(--space-m);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* The summary on the left, storage on the right, a line under both */
+.photosHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-block-end: var(--space-s);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.summary {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.storage {
+  display: grid;
+  gap: var(--space-3xs);
+  min-inline-size: min(100%, 15rem);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.meter {
+  block-size: 0.375rem;
+  overflow: hidden;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-full);
+
+  & > div {
+    block-size: 100%;
+    background-color: var(--color-accent);
+  }
+}
+
+/* The grid, with the chosen photo's editor beside it on wide screens */
+.workspace {
+  display: grid;
+  gap: var(--space-l);
+  align-items: start;
+
+  &:has([data-photo-panel]) {
+    @media (width >= 56rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+    }
+  }
+}
+
+/*
+ * On narrow screens the chosen photo's editor is a screen of its own
+ * (ADR 0015): everything else is hidden, but stays on the page, so uploads
+ * keep running.
+ */
+@media (width < 56rem) {
+  .page:has([data-photo-panel]) .overview {
+    display: none;
+  }
+}
+
+/* In place of the drop area, and shaped like it (ADR 0019) */
+.demoUploads {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding: var(--space-m);
+  text-align: center;
+  background-color: var(--color-surface-raised);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-l);
+}

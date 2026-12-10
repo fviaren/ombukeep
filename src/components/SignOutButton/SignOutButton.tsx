@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { authClient } from "@/lib/auth-client";
 
-type SignOutButtonProps = Readonly<{ returnTo?: string }>;
+type SignOutButtonProps = Readonly<{ returnTo?: string; size?: "regular" | "small" }>;
 
-export const SignOutButton = ({ returnTo = "/" }: SignOutButtonProps) => {
+export const SignOutButton = ({ returnTo = "/", size = "regular" }: SignOutButtonProps) => {
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -20,7 +20,7 @@ export const SignOutButton = ({ returnTo = "/" }: SignOutButtonProps) => {
   };
 
   return (
-    <Button variant="secondary" isBusy={isBusy} onClick={handleClick}>
+    <Button variant="secondary" size={size} isBusy={isBusy} onClick={handleClick}>
       Sign out
     </Button>
   );

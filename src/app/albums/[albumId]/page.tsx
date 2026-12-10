@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
 import { sharingCopy } from "@/content/sharing";
@@ -13,6 +14,7 @@ import { requireMembership } from "@/server/auth/session";
 import { isOwner } from "@/server/members/membership";
 import { db } from "@/server/db/client";
 import { listPageAudienceIds, listPages } from "@/server/pages/queries";
+import { countPhotosByPage } from "@/server/photos/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
 import styles from "./page.module.css";
 import { PageList } from "./PageList";
@@ -29,6 +31,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
   const album = await findAlbum(db, membership);
   if (!album) notFound();
   const pages = await listPages(db, membership);
+  const photoCounts = await countPhotosByPage(db, membership);
   const hasPassword = await hasVisitorPassword(db, album.id);
   const audienceNames = new Map(
     (await listNamedAudiences(db, membership)).map((audience) => [audience.id, audience.name]),
@@ -56,23 +59,22 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
       <div className={styles.page}>
         <Breadcrumbs trail={[{ label: "Your albums", href: "/albums" }]} current={album.title} />
 
-        <header className={styles.header}>
-          <h1>{album.title}</h1>
-          {album.description && <p className={styles.description}>{album.description}</p>}
-          <div className={styles.actions}>
-            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/edit`}>
-              Edit album
-            </ButtonLink>
-            <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
-              Members
-            </ButtonLink>
-            {isOwner(membership) && (
-              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/delete`}>
-                Delete album
+        <ScreenHeader
+          label={`Album · ${pages.length === 1 ? "1 page" : `${pages.length} pages`}`}
+          title={album.title}
+          actions={
+            <>
+              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/edit`}>
+                Edit album
               </ButtonLink>
-            )}
-          </div>
-        </header>
+              <ButtonLink variant="secondary" size="small" href={`/albums/${album.id}/members`}>
+                Members
+              </ButtonLink>
+            </>
+          }
+        >
+          {album.description && <p className={styles.description}>{album.description}</p>}
+        </ScreenHeader>
 
         <section className={styles.pages} aria-labelledby="pages-heading">
           <h2 id="pages-heading">Pages</h2>
@@ -85,6 +87,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
                 id: page.id,
                 title: page.title,
                 description: page.description,
+                photoCount: photoCounts.get(page.id) ?? 0,
                 seenBy: seenByLabel(page.id, page.visibility),
                 date: page.date
                   ? {

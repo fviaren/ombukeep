@@ -11,6 +11,7 @@ type PageListItem = {
   id: string;
   title: string;
   description: string | null;
+  photoCount: number;
   date: { label: string; dateTime: string } | null;
   // Who may see a page limited to audiences; null when it's for everyone
   seenBy: string | null;
@@ -38,6 +39,12 @@ export const PageList = ({ albumId, pages }: PageListProps) => {
                 </p>
               )}
               {page.seenBy && <p className={styles.seenBy}>{page.seenBy}</p>}
+              {/* Visitors don't see a page until it has photos or words (ADR 0015) */}
+              {page.photoCount === 0 && (
+                <p className={styles.seenBy}>
+                  {page.description ? "No photos yet" : "No photos yet · Hidden from visitors"}
+                </p>
+              )}
               {page.description && <p className={styles.excerpt}>{page.description}</p>}
             </div>
             <PageActions
@@ -89,7 +96,7 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
     <div className={styles.itemActions}>
       <Button
         ref={upRef}
-        variant="secondary"
+        variant="tonal"
         size="small"
         isBusy={isPending}
         aria-disabled={isFirst || undefined}
@@ -99,7 +106,7 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
       </Button>
       <Button
         ref={downRef}
-        variant="secondary"
+        variant="tonal"
         size="small"
         isBusy={isPending}
         aria-disabled={isLast || undefined}

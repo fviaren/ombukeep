@@ -1,15 +1,10 @@
 .page {
   display: grid;
-  gap: var(--space-xl);
-}
-
-.header {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
+  gap: var(--space-l);
 }
 
 .description {
+  max-inline-size: var(--measure);
   font-size: var(--font-size-lead);
   white-space: pre-line;
 }

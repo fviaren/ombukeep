@@ -1,0 +1,57 @@
+/*
+ * A modal dialog that asks before something happens (ADR 0015). Centred,
+ * raised above a dimmed page; the actions sit side by side when they fit and
+ * stack on phones, the safe choice always first.
+ */
+.dialog {
+  inline-size: min(100% - 2 * var(--page-gutter), 28rem);
+  margin: auto;
+  padding: var(--space-l);
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-dialog);
+
+  &[open] {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+    font-weight: var(--font-weight-strong);
+  }
+
+  &::backdrop {
+    background-color: var(--color-backdrop);
+  }
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-s);
+  margin-block-start: var(--space-xs);
+
+  @media (width >= 36rem) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  & form {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: dialog-in var(--duration-base) var(--easing-standard);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

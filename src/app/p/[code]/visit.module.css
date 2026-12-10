@@ -52,12 +52,23 @@
   gap: var(--space-xs);
   align-items: center;
 
+  /* The browser's own arrow sits against the edge, so it's drawn here with
+     room around it, in the text colour */
   & select {
     min-block-size: 2.5rem;
-    padding-inline: var(--space-xs);
+    padding-inline: var(--space-xs) 2.25rem;
     font: inherit;
     color: var(--color-text);
+    appearance: none;
     background-color: var(--color-surface);
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentcolor 50%),
+      linear-gradient(135deg, currentcolor 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-position:
+      calc(100% - 1.1rem) 52%,
+      calc(100% - 0.75rem) 52%;
+    background-size: 0.35rem 0.35rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-s);
   }
@@ -69,93 +80,43 @@
   max-inline-size: var(--measure);
 }
 
-.article {
-  display: grid;
-  gap: var(--space-l);
-}
-
-.header {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
-}
-
-.date {
-  font-weight: var(--font-weight-strong);
-  color: var(--color-accent);
-}
-
 .description {
   max-inline-size: var(--measure);
   font-size: var(--font-size-lead);
   white-space: pre-line;
 }
 
-/* Previous on the left and next on the right, stacked on narrow screens */
-.pager {
+/* Visitor screens open like a book's title page: centred (ADR 0012, 0019) */
+.albumHeader {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-s);
-  max-inline-size: 48rem;
+  gap: var(--space-xs);
+  justify-items: center;
+  text-align: center;
 
-  & a {
-    display: grid;
-    gap: var(--space-3xs);
-    padding: var(--space-s) var(--space-m);
-    font-weight: var(--font-weight-strong);
-    text-decoration: none;
-    background-color: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-m);
+  & h1 {
+    font-weight: 300;
+    line-height: 1;
   }
 
-  & a:hover {
-    border-color: var(--color-border-strong);
+  & .description {
+    color: var(--color-text-muted);
   }
 }
 
-.next {
-  grid-column: -2;
-  text-align: end;
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
 }
 
-.previous {
-  grid-column: 1;
-}
-
-.direction {
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-muted);
-}
-
-.contents {
-  display: grid;
-  gap: var(--space-m);
-
-  & h2 {
-    font-size: var(--font-size-heading-3);
-    font-weight: var(--font-weight-strong);
-  }
-}
-
-.pageList {
-  display: grid;
-  gap: var(--space-s);
-  max-inline-size: var(--measure);
-  padding-inline-start: var(--space-l);
-
-  & li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
-    align-items: baseline;
-    font-size: var(--font-size-lead);
-  }
-
-  & .date {
-    font-size: var(--font-size-small);
-  }
+.flourish {
+  display: block;
+  inline-size: 6rem;
+  block-size: 0.5rem;
+  margin-block-start: var(--space-3xs);
+  background-color: var(--color-tape-yellow);
 }
 
 .forget {
@@ -166,4 +127,123 @@
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
   border-block-start: 1px solid var(--color-border);
+}
+
+/* A page is a kraft sheet holding its words and photos (ADR 0015). On
+   phones it runs to the screen's edges. */
+.sheet {
+  display: grid;
+  gap: var(--space-m);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-xs) 1.25rem var(--space-xl);
+  color: var(--color-on-sheet);
+  background-color: var(--color-sheet);
+
+  @media (width >= 48rem) {
+    gap: var(--space-l);
+    margin-inline: 0;
+    padding: var(--space-l) var(--space-xl) var(--space-2xl);
+  }
+}
+
+.sheetNav {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: var(--space-xs);
+  border-block-end: 1px solid var(--color-sheet-rule);
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+  }
+}
+
+/* A long album title gives way to the page links */
+.toAlbum {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2xs);
+  align-items: center;
+  white-space: nowrap;
+
+  & a {
+    justify-content: center;
+    min-inline-size: 2.75rem;
+  }
+
+  @media (width >= 48rem) {
+    gap: var(--space-m);
+  }
+}
+
+/* Keeps "1 of 6" in place on the first and last page */
+.noStep {
+  visibility: hidden;
+}
+
+/* Phones show only the arrows */
+.stepWord {
+  @media (width < 36rem) {
+    display: none;
+  }
+}
+
+/* At most about 65 characters wide: longer text makes it taller */
+
+/* Centred, like the album's own header and every visitor screen (ADR 0019) */
+.card {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-self: center;
+  text-align: center;
+  max-inline-size: calc(var(--measure) + 4rem);
+  padding: 1.25rem;
+  color: var(--color-text);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-paper);
+
+  @media (width >= 48rem) {
+    gap: var(--space-xs);
+    padding: 1.75rem 2rem;
+  }
+
+  & h1 {
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  & .description {
+    font-size: inherit;
+    color: var(--color-on-card-muted);
+  }
+}
+
+/* The same dashed space as an empty sheet in the album's contents */
+.noPhotos {
+  display: grid;
+  place-items: center;
+  min-block-size: 10rem;
+  padding: var(--space-m);
+  color: var(--color-on-sheet);
+  text-align: center;
+  border: 2px dashed color-mix(in srgb, var(--color-on-sheet) 35%, transparent);
+}
+
+.details {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
 }

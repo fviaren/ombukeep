@@ -2,16 +2,22 @@ import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 
-// A starting policy: only our own origin. Next.js still needs inline scripts
-// for hydration; moving to nonces is a later step. Storage hosts are added
-// when photos arrive (ADR 0005).
+// Photos are shown from, and uploaded straight to, our R2 account's own
+// address (ADR 0005, ADR 0016). Only that account, never all of R2. Without
+// R2 settings, photos come from this site (the local storage).
+const photoStorageOrigin = process.env.R2_ACCOUNT_ID
+  ? ` https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+  : "";
+
+// Only our own origin and the photo storage. Next.js still needs inline
+// scripts for hydration; moving to nonces is a later step.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${photoStorageOrigin}`,
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${photoStorageOrigin}`,
   "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -38,6 +44,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // PGlite ships WebAssembly files that must not be bundled
   serverExternalPackages: ["@electric-sql/pglite"],
+  // The demo photos are read from disk when the demo is created or reset,
+  // which can happen in any server function (ADR 0014)
+  outputFileTracingIncludes: { "/**": ["./demo/photos/**/*.jpg"] },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

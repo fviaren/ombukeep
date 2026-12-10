@@ -4,9 +4,9 @@ _Working title._ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Albums of text pages can be made together
-> with co-owners and editors, printed as QR stickers and shared with
-> passwords, with some pages kept for some audiences (milestone M7). Photos
+> **Status:** early development. Albums of pages with photos can be made
+> together with co-owners and editors, printed as QR stickers and shared with
+> passwords, with some pages kept for some audiences (milestone M8). Videos
 > are next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
@@ -40,16 +40,17 @@ Every choice below is explained in an Architecture Decision Record in
 [`docs/adr`](docs/adr/README.md). The whole project runs on free tiers; the
 domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 
-| Area      | Choice                                              | ADR                                                            |
-| --------- | --------------------------------------------------- | -------------------------------------------------------------- |
-| Framework | Next.js (App Router), React, strict TypeScript      | —                                                              |
-| Styling   | CSS Modules, design tokens as CSS custom properties | [0007](docs/adr/0007-styling-and-design-tokens.md)             |
-| Hosting   | Vercel                                              | [0002](docs/adr/0002-free-tier-services-only.md)               |
-| Database  | Postgres on Neon, with Drizzle                      | [0003](docs/adr/0003-database-and-database-library.md)         |
-| Login     | Better Auth, email and password                     | [0004](docs/adr/0004-owner-login.md)                           |
-| Photos    | Processed in the browser, stored in Cloudflare R2   | [0005](docs/adr/0005-photo-processing-storage-and-delivery.md) |
-| Videos    | Converted in the browser, stored in Cloudflare R2   | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
-| Testing   | Vitest, Playwright with axe, in Chromium and WebKit | —                                                              |
+| Area      | Choice                                                                    | ADR                                                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Framework | Next.js (App Router), React, strict TypeScript                            | —                                                              |
+| Styling   | CSS Modules, design tokens as CSS custom properties                       | [0007](docs/adr/0007-styling-and-design-tokens.md)             |
+| Look      | Cream and kraft paper, espresso in dark mode; Cormorant Garamond and Jost | [0012](docs/adr/0012-look-and-feel.md)                         |
+| Hosting   | Vercel                                                                    | [0002](docs/adr/0002-free-tier-services-only.md)               |
+| Database  | Postgres on Neon, with Drizzle                                            | [0003](docs/adr/0003-database-and-database-library.md)         |
+| Login     | Better Auth, email and password                                           | [0004](docs/adr/0004-owner-login.md)                           |
+| Photos    | Processed in the browser, stored in Cloudflare R2                         | [0005](docs/adr/0005-photo-processing-storage-and-delivery.md) |
+| Videos    | Converted in the browser, stored in Cloudflare R2                         | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
+| Testing   | Vitest, Playwright with axe, in Chromium and WebKit                       | —                                                              |
 
 ## Accounts
 
@@ -124,6 +125,28 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   and can't reach any editing screen. Members can preview exactly what each
   audience sees.
 
+## Photos
+
+- Photos are turned upright, resized to three sizes and stripped of every
+  bit of metadata in the browser, before they leave the device. A test
+  checks that a file with location data is refused
+  ([ADR 0005](docs/adr/0005-photo-processing-storage-and-delivery.md),
+  [ADR 0017](docs/adr/0017-upload-details.md)).
+- Files go straight from the browser to storage through links that are
+  locked to one file, its type and its size, and expire after 10 minutes.
+  The server then checks each file before the photo is shown to anyone.
+- Every photo lives under a random path, and is only reachable through a
+  signed link made after the access check. A screen left open past a link's
+  lifetime fetches fresh ones
+  ([ADR 0016](docs/adr/0016-signing-storage-links-and-retrying-deletes.md)).
+- Visitors see a page's photos in rows that keep each photo's shape, and a
+  full-screen viewer that works with a keyboard, a screen reader and swipes
+  ([ADR 0015](docs/adr/0015-photo-screens.md)). Members add alt text,
+  captions and dates, and choose the cover photos.
+- A daily cleanup removes uploads that were never finished, retries files
+  that couldn't be deleted, and puts the demo back as it was
+  ([ADR 0020](docs/adr/0020-demo-photos-and-daily-reset.md)).
+
 ## Members and roles
 
 - An album can have several owners and editors
@@ -168,9 +191,12 @@ settings, no internet connection
 - **Emails:** confirmation and password reset links are printed in the
   terminal where the app runs.
 - **Demo account:** sign in as `demo@example.com` with the password
-  `try-the-scrapbook-demo` to see sample albums. All demo content is fictional.
-  "Biscuit's first year" opens for visitors with `biscuit loves the beach`,
-  and its Family page with `grandma knits biscuit a scarf`.
+  `try-the-scrapbook-demo` to see two albums of photos of Fluffy, the
+  owner's cat ([ADR 0014](docs/adr/0014-demo-photos-of-the-owners-cat.md)).
+  "Life with Fluffy" opens for visitors with `fluffy fits in every box`, and
+  its Family page with `fluffy wears a bow tie`. The demo can't add photos.
+- **Photos:** stored in `node_modules/.cache/scrapbook-photos`, served
+  through signed links like the real storage.
 - **Settings:** `.env.example` lists every setting, with what it does. Copy it
   to `.env.local` to change any of them.
 
@@ -192,6 +218,14 @@ build (`npm run vercel-build`). Deployed sites also need `BETTER_AUTH_SECRET`
 and `RESEND_API_KEY`, and production needs `BETTER_AUTH_URL`; the app refuses
 to start without them. `BETTER_AUTH_URL` is also the address printed in every
 QR code, so it must be the final domain before anyone prints stickers.
+
+Photos need a private Cloudflare R2 bucket: set `R2_ACCOUNT_ID`,
+`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`. Previews use a
+bucket of their own, because they get a copy of the production database: a
+photo deleted in a preview must not delete the live site's file. Each
+bucket's CORS policy allows `PUT` with a `content-type` header from the sites
+that upload to it. The daily cleanup
+in `vercel.json` runs only once `CRON_SECRET` is set to a long random value.
 
 ## Commands
 

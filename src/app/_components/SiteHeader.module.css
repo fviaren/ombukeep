@@ -1,22 +1,43 @@
 .header {
-  padding-block: var(--space-s);
+  padding-block: var(--space-xs);
   border-block-end: 1px solid var(--color-border);
 }
 
+/*
+ * On phones the name and Sign out share the first row, with the links under
+ * them; from 36rem everything fits on one row.
+ */
 .bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
+  display: grid;
+  grid-template-areas:
+    "brand sign-out"
+    "nav nav";
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3xs) var(--space-s);
   align-items: center;
-  justify-content: space-between;
+
+  @media (width >= 36rem) {
+    grid-template-areas: "brand nav sign-out";
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-m);
+  }
 }
 
 .brand {
+  grid-area: brand;
   font-family: var(--font-heading);
   font-size: var(--font-size-heading-3);
   font-weight: var(--font-weight-strong);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.nav {
+  grid-area: nav;
+}
+
+.signOut {
+  grid-area: sign-out;
 }
 
 .links {

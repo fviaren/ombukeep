@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { Button } from "@/components/Button/Button";
 import { Container } from "@/components/Container/Container";
+import { DismissibleMessage } from "@/components/FormMessage/DismissibleMessage";
 import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { RoleBadge } from "@/components/RoleBadge/RoleBadge";
 import { demo } from "@/content/demo";
@@ -66,7 +67,7 @@ const MembersPage = async ({ params, searchParams }: MembersPageProps) => {
             (outcome === "last-owner" ? (
               <FormMessage tone="error">{membersCopy.done[outcome]}</FormMessage>
             ) : (
-              <FormMessage tone="success">{membersCopy.done[outcome]}</FormMessage>
+              <DismissibleMessage>{membersCopy.done[outcome]}</DismissibleMessage>
             ))}
           <p>{membersCopy.intro}</p>
           {!ownership && <p>{membersCopy.editorNote}</p>}

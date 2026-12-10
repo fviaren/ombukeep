@@ -47,8 +47,12 @@ const createAlbumWithAudiences = async (page: Page, name: string) => {
   await addAudience(page, "Family", "aunt rosa bakes the cake");
 
   await page.goto(albumUrl);
-  await addPage(page, { title: "Lanterns" });
-  await addPage(page, { title: "The cousins", onlyFor: "Family" });
+  await addPage(page, { title: "Lanterns", description: "A day to remember." });
+  await addPage(page, {
+    title: "The cousins",
+    description: "A day to remember.",
+    onlyFor: "Family",
+  });
   await expect(page.getByText("Only for Family")).toBeVisible();
   const lanterns = await openPageAndReadShortLink(page, "Lanterns");
   await page.goto(albumUrl);
@@ -84,7 +88,7 @@ test("each audience sees its own pages, and one device can hold several", async 
   // The Family password adds the Family pages, and keeps the others
   await unlock(visitor, "aunt rosa bakes the cake");
   await expect(visitor.getByRole("heading", { level: 1, name: "The cousins" })).toBeVisible();
-  await visitor.getByRole("link", { name: /Previous page\s*Lanterns/ }).click();
+  await visitor.getByRole("link", { name: "Previous page: Lanterns" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: "Lanterns" })).toBeVisible();
 
   // Changing the Family password signs out only what it opened

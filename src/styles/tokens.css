@@ -15,8 +15,8 @@
 
     /* Type. Thin weights are only for large sizes, where thin strokes stay
        readable; everything people read is regular or heavier. */
-    --font-heading: var(--font-quicksand), ui-rounded, system-ui, sans-serif;
-    --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+    --font-heading: var(--font-cormorant), "Cormorant Garamond", "Georgia", serif;
+    --font-body: var(--font-jost), system-ui, sans-serif;
     --font-size-small: 0.9375rem;
     --font-size-body: 1.125rem;
     --font-size-lead: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
@@ -30,10 +30,11 @@
     --line-height-body: 1.6;
     --measure: 65ch;
 
-    /* Shape: rounded to match the type */
-    --radius-s: 0.5rem;
-    --radius-m: 1rem;
-    --radius-l: 1.5rem;
+    /* Shape: paper has nearly square corners (ADR 0012) */
+    --radius-s: 0.25rem;
+    --radius-control: 0.375rem;
+    --radius-m: 0.5rem;
+    --radius-l: 0.75rem;
     --radius-full: 999px;
 
     /* Layout */
@@ -64,42 +65,115 @@
 
   /* Colour theme. Everything colour-related is grouped under one selector so
      an album can swap the whole set with data-theme (see docs/roadmap.md,
-     "Album themes"). "paper" is the default theme. Every text pairing meets
-     WCAG AA in both light and dark mode. */
+     "Album themes"). "kraft" is the default theme (ADR 0012): cream and
+     kraft paper with navy text and teal links in light mode, espresso with
+     light text and mint links in dark mode. Every text pairing meets WCAG AA
+     in both modes. */
   :root,
-  [data-theme="paper"] {
+  [data-theme="kraft"] {
     /* Primitives: only used inside this block */
-    --paper-50: #fbf7f2;
-    --paper-100: #f4ede4;
-    --paper-200: #e8dfd5;
-    --paper-500: #8f8076;
-    --paper-700: #6b5e55;
-    --paper-900: #2b2420;
-    --umber-50: #f3ece4;
-    --umber-300: #b8aa9d;
-    --umber-500: #8c7e72;
-    --umber-800: #3a322c;
-    --umber-900: #26211d;
-    --umber-950: #1c1815;
-    --umber-975: #141110;
-    --terracotta-300: #ee9468;
-    --terracotta-600: #a84b25;
+    --cream-50: #f7f1e6;
+    --cream-100: #efe6d6;
+    --cream-200: #e4d8c2;
+    --cream-300: #d8cbb3;
+    --cream-600: #857761;
+    --cream-800: #5c5446;
+    --navy-900: #1f2a3a;
+    --teal-700: #1e5f57;
+    --espresso-50: #efe7d8;
+    --espresso-300: #b8ad9c;
+    --espresso-500: #8c7e6e;
+    --espresso-700: #4b4137;
+    --espresso-800: #3a322a;
+    --espresso-850: #332a22;
+    --espresso-950: #1c1814;
+    --espresso-975: #14110e;
+    --mint-300: #8fd3c1;
     --red-300: #f4a39a;
     --red-700: #b42318;
+    --amber-100: #fcefc7;
+    --amber-900: #5c3a00;
 
     /* Semantic tokens: what components use */
-    --color-surface: light-dark(var(--paper-50), var(--umber-950));
-    --color-surface-raised: light-dark(#fff, var(--umber-900));
-    --color-surface-sunken: light-dark(var(--paper-100), var(--umber-975));
-    --color-text: light-dark(var(--paper-900), var(--umber-50));
-    --color-text-muted: light-dark(var(--paper-700), var(--umber-300));
-    --color-border: light-dark(var(--paper-200), var(--umber-800));
-    --color-border-strong: light-dark(var(--paper-500), var(--umber-500));
-    --color-accent: light-dark(var(--terracotta-600), var(--terracotta-300));
-    --color-on-accent: light-dark(#fff, var(--umber-950));
+    --color-surface: light-dark(var(--cream-100), var(--espresso-950));
+
+    /* In dark mode raised surfaces are a clear step up from the page, so
+       cards, the editor and the upload list stand out */
+    --color-surface-raised: light-dark(#fff, var(--espresso-850));
+    --color-surface-sunken: light-dark(var(--cream-200), var(--espresso-975));
+    --color-text: light-dark(var(--navy-900), var(--espresso-50));
+    --color-text-muted: light-dark(var(--cream-800), var(--espresso-300));
+    --color-border: light-dark(var(--cream-300), var(--espresso-700));
+    --color-border-strong: light-dark(var(--cream-600), var(--espresso-500));
+    --color-accent: light-dark(var(--teal-700), var(--mint-300));
+    --color-on-accent: light-dark(#fff, var(--espresso-950));
+
+    /* Hover: darker in both modes. In light mode that raises the label's
+       contrast; in dark mode it keeps at least 5:1. */
+    --color-accent-hover: light-dark(
+      color-mix(in oklab, var(--teal-700), var(--navy-900) 30%),
+      color-mix(in oklab, var(--mint-300), var(--espresso-950) 25%)
+    );
+
+    /* A light wash of the accent: hover on outlined buttons, and the fill of
+       buttons that save at once (ADR 0019) */
+    --color-accent-tint: light-dark(#e6f0ec, #2e3630);
+    --color-accent-tint-hover: light-dark(#d3e6de, #3a4941);
     --color-danger: light-dark(var(--red-700), var(--red-300));
-    --color-on-danger: light-dark(#fff, var(--umber-950));
+    --color-on-danger: light-dark(#fff, var(--espresso-950));
+    --color-danger-hover: light-dark(
+      color-mix(in oklab, var(--red-700), var(--navy-900) 30%),
+      color-mix(in oklab, var(--red-300), var(--espresso-950) 25%)
+    );
     --color-focus: var(--color-accent);
+
+    /* Dialogs float above a dimmed page */
+    --color-backdrop: light-dark(rgb(31 42 58 / 45%), rgb(0 0 0 / 60%));
+    --shadow-dialog: 0 12px 40px light-dark(rgb(20 15 10 / 30%), rgb(0 0 0 / 60%));
+
+    /* Kraft paper for pages in the album's contents (ADR 0015): a sheet, the
+       one peeking out behind it, its spiral and the holes it goes through */
+    --color-sheet: light-dark(#cba77d, #4a3b2b);
+    --color-sheet-behind: light-dark(#be9a70, #3e3124);
+    --color-on-sheet: light-dark(var(--navy-900), var(--espresso-50));
+    --color-on-sheet-accent: light-dark(var(--navy-900), var(--mint-300));
+    --color-spiral: light-dark(#6e665c, var(--espresso-500));
+    --color-photo-frame: light-dark(#fff, #f3ecdf);
+    --color-on-photo-frame: var(--navy-900);
+    --color-sheet-rule: light-dark(#a8865d, #6b5843);
+    --color-photo-corner: light-dark(
+      var(--navy-900),
+      color-mix(in oklab, var(--teal-700), var(--mint-300))
+    );
+
+    /* The card a page's text sits on, on its kraft sheet */
+    --color-card: light-dark(#fbf7f0, #2a231c);
+    --color-on-card-muted: light-dark(#3e3a33, #d3c8b6);
+    --color-tape-mint: #9ed9c9;
+    --color-tape-yellow: #f4d35e;
+    --shadow-paper: 0 2px 6px light-dark(rgb(40 30 20 / 18%), rgb(0 0 0 / 40%));
+    --shadow-photo: 0 1px 4px light-dark(rgb(40 30 20 / 25%), rgb(0 0 0 / 45%));
+
+    /* The full-screen viewer is dark in both modes, so photos stand out
+       (ADR 0015) */
+    --color-viewer-surface: var(--espresso-975);
+    --color-viewer-text: var(--espresso-50);
+    --color-viewer-text-muted: var(--espresso-300);
+    --color-viewer-control: rgb(239 231 216 / 8%);
+    --color-viewer-control-hover: rgb(239 231 216 / 18%);
+    --color-viewer-control-border: rgb(239 231 216 / 40%);
+    --color-viewer-frame: #f3ecdf;
+
+    /* Labels on photos: the same in both modes, so they read on any photo.
+       Each pairing is at least 7:1, and the cream border and shadow set the
+       label apart from the photo behind it. */
+    --color-label-border: var(--cream-50);
+    --color-label-number: #fff;
+    --color-label-number-surface: rgb(31 42 58 / 85%);
+    --color-label-cover: #fff;
+    --color-label-cover-surface: var(--teal-700);
+    --color-label-todo: var(--amber-900);
+    --color-label-todo-surface: var(--amber-100);
   }
 
   /* Paper is white, so print in light mode even from a dark screen, and

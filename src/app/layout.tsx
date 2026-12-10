@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Quicksand } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import "@/styles/layers.css";
@@ -11,9 +11,16 @@ import { SiteHeader } from "./_components/SiteHeader";
 import { SkipLink } from "./_components/SkipLink";
 import styles from "./layout.module.css";
 
-// Downloaded at build time and served from our own domain (ADR 0007)
-const quicksand = Quicksand({ subsets: ["latin"], variable: "--font-quicksand", display: "swap" });
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
+// Downloaded at build time and served from our own domain (ADR 0007, ADR 0012)
+// Cormorant Garamond isn't a variable font, so its weights are
+// listed: light for large titles, the others for smaller headings.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
@@ -22,15 +29,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1815" },
+    { media: "(prefers-color-scheme: light)", color: "#efe6d6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1814" },
   ],
 };
 
 type RootLayoutProps = Readonly<{ children: ReactNode }>;
 
 const RootLayout = ({ children }: RootLayoutProps) => (
-  <html lang="en" className={`${quicksand.variable} ${nunito.variable}`}>
+  <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
     <body className={styles.body}>
       <SkipLink targetId="main" />
       <SiteHeader />

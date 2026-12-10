@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { ShortCode } from "@/lib/short-code";
 import { shortCodeSchema } from "@/lib/short-code";
+import type { AlbumAccess } from "@/server/access/album-access";
 import { listAudiences } from "@/server/access/audiences";
 import { findAccessAsMember } from "@/server/access/grants";
 import { findDeviceAccess } from "@/server/access/visitor-access";
@@ -32,6 +33,8 @@ export type Visit =
       // Set when a member is looking at what visitors see
       preview: Preview | null;
       visitorAlbum: VisitorAlbum;
+      // The proof of access, for loading the page's photos
+      access: AlbumAccess;
     };
 
 // "1" asks for the default preview; an audience ID for that audience's
@@ -85,11 +88,21 @@ export const resolveVisit = cache(
             access.scope.kind === "audiences" ? access.scope.audienceIds : [],
           )
         : null;
-    // A page this device's audiences can't see looks like any private page
-    const canSeePage = visitorAlbum.pages.some((page) => page.id === target.pageId);
+    // A page this device's audiences can't see looks like any private page.
+    // An empty one they may see says so (ADR 0015).
+    const canSeePage =
+      visitorAlbum.pages.some((page) => page.id === target.pageId) ||
+      visitorAlbum.emptyPageIds.has(target.pageId);
     if (!canSeePage && !preview) return { kind: "locked", code: code.data };
 
-    return { kind: "visitor", code: code.data, pageId: target.pageId, preview, visitorAlbum };
+    return {
+      kind: "visitor",
+      code: code.data,
+      pageId: target.pageId,
+      preview,
+      visitorAlbum,
+      access,
+    };
   },
 );
 

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/Container/Container";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
+import { scaledSize } from "@/lib/photo";
+import { photoFileKey } from "@/server/storage/photo-files";
+import { photoStorage } from "@/server/storage/storage";
 import { readPreviewParam, resolveVisit, visitHref } from "../resolve-visit";
 import { ForgetDeviceForm, LockedNotice, PreviewNotice, UnavailableNotice } from "../VisitNotices";
 import styles from "../visit.module.css";
+import { PageSheet } from "./PageSheet";
+import sheetStyles from "./PageSheet.module.css";
 
 export const metadata: Metadata = {
   title: "Scrapbook album",
@@ -44,6 +48,19 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
 
   const { code, preview, visitorAlbum } = visit;
   const { album, pages } = visitorAlbum;
+  // Signed only now, after resolveVisit checked this device may see them
+  const sheets = await Promise.all(
+    pages.map(async (page) => ({
+      page,
+      photos: await Promise.all(
+        page.previews.map(async (photo) => ({
+          src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "thumb")),
+          ...scaledSize(photo, "thumb"),
+          alt: photo.altText ?? "",
+        })),
+      ),
+    })),
+  );
 
   return (
     <Container>
@@ -55,23 +72,37 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
             editHref={`/albums/${album.id}`}
           />
         )}
-        <header className={styles.header}>
+        <header className={styles.albumHeader}>
+          <p className={styles.eyebrow}>
+            Album · {pages.length === 1 ? "1 page" : `${pages.length} pages`}
+          </p>
           <h1>{album.title}</h1>
           {album.description && <p className={styles.description}>{album.description}</p>}
+          <span className={styles.flourish} aria-hidden="true" />
         </header>
 
-        <section className={styles.contents} aria-labelledby="contents-heading">
-          <h2 id="contents-heading">Pages</h2>
-          <ol className={styles.pageList}>
-            {pages.map((page) => (
-              <li key={page.id}>
-                <Link href={visitHref(page.code, preview, "page")}>{page.title}</Link>
-                {page.date && (
-                  <time className={styles.date} dateTime={toDateTimeAttribute(page.date)}>
-                    {formatPartialDate(page.date)}
-                  </time>
-                )}
-              </li>
+        <section aria-labelledby="contents-heading">
+          <h2 id="contents-heading" className="visuallyHidden">
+            Pages
+          </h2>
+          <ol className={sheetStyles.list}>
+            {sheets.map(({ page, photos }, index) => (
+              <PageSheet
+                key={page.id}
+                href={visitHref(page.code, preview, "page")}
+                number={index + 1}
+                title={page.title}
+                date={
+                  page.date
+                    ? {
+                        label: formatPartialDate(page.date),
+                        dateTime: toDateTimeAttribute(page.date),
+                      }
+                    : null
+                }
+                photoCount={page.photoCount}
+                photos={photos}
+              />
             ))}
           </ol>
         </section>

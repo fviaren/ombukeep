@@ -82,10 +82,11 @@ describe("access to albums", () => {
   const accessOf = async (tokens: string[], id = albumId, now?: Date) =>
     (await findAccessByTokens(db, id, tokens, now)).access;
 
+  // With a description, so visitors see it even without photos (ADR 0015)
   const addPage = async (title: string, seenBy: PageSeenBy = seenByEveryone) => {
     const page = await createPage(db, album, {
       title,
-      description: null,
+      description: "A day to remember.",
       date: null,
       stickerLabel: null,
       seenBy,
@@ -308,7 +309,7 @@ describe("access to albums", () => {
       expect(await visiblePageTitles([everyone.token])).toEqual(["At the beach"]);
       await updatePage(db, album, pageId, {
         title: "Later for everyone",
-        description: null,
+        description: "A day to remember.",
         date: null,
         stickerLabel: null,
         seenBy: seenByEveryone,

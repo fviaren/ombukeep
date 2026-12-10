@@ -67,6 +67,11 @@
     white-space: nowrap;
   }
 
+  /* The page behind a full-screen dialog, such as the photo viewer, stays put */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   ::selection {
     color: var(--color-on-accent);
     background-color: var(--color-accent);

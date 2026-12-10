@@ -76,3 +76,17 @@
   gap: var(--space-2xs);
   padding-inline-start: var(--space-l);
 }
+
+/* Deleting sits under the form, apart from it, as a rare step (ADR 0019) */
+.deleteSection {
+  display: grid;
+  gap: var(--space-s);
+  justify-items: start;
+  max-inline-size: 40rem;
+  padding-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
+
+  & h2 {
+    font-size: var(--font-size-heading-3);
+  }
+}

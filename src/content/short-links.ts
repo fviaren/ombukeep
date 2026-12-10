@@ -15,6 +15,12 @@ export const shortLinkCopy = {
     heading: "This page is no longer available",
     body: "It was removed from its album. This QR code won't lead anywhere else.",
   },
+  // A page visitors may see, but with no photos or description yet (ADR 0015)
+  emptyPage: {
+    heading: "Nothing on this page yet",
+    body: "Its photos haven't been added yet. Come back a little later.",
+    toAlbum: "See the rest of the album",
+  },
   preview: {
     // The audience is named, since only members preview (ADR 0011)
     seeingAs: (audience: string) =>

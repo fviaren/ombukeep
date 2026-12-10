@@ -1,4 +1,8 @@
 .message {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-xs) var(--space-s);
   background-color: var(--color-surface-sunken);
   border-inline-start: 4px solid;
@@ -13,4 +17,25 @@
 .success {
   color: var(--color-text);
   border-color: var(--color-accent);
+}
+
+/* A 24px target at least, as WCAG 2.2 asks */
+.dismiss {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--color-surface);
+    }
+  }
 }

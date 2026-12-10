@@ -1,37 +1,88 @@
 import "server-only";
-import { and, asc, eq, exists, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, or, sql } from "drizzle-orm";
 import type { ShortCode } from "@/lib/short-code";
-import type { AlbumAccess, PageScope } from "@/server/access/album-access";
+import type { AlbumAccess } from "@/server/access/album-access";
 import { hasVisitorPassword } from "@/server/access/audiences";
+import { visiblePages } from "@/server/access/visible-pages";
 import type { Database } from "@/server/db/client";
-import { albums, pageAudiences, pages } from "@/server/db/schema";
+import { albums, pages, photos } from "@/server/db/schema";
 import { toPage } from "@/server/pages/queries";
 import { ensureAlbumShortLinks } from "@/server/short-links/queries";
 
-// The pages a scope may see: all of them for members, otherwise the pages for
-// everyone and those for one of its audiences (ADR 0011). A page whose
-// audiences were all deleted matches neither, so it stays hidden.
-const visiblePages = (db: Database, scope: PageScope) =>
-  scope.kind === "all"
-    ? undefined
-    : or(
-        eq(pages.visibility, "everyone"),
-        exists(
-          db
-            .select({ pageId: pageAudiences.pageId })
-            .from(pageAudiences)
-            .where(
-              and(
-                eq(pageAudiences.pageId, pages.id),
-                inArray(pageAudiences.audienceId, [...scope.audienceIds]),
-              ),
-            ),
-        ),
-      );
+// What a sheet in the album's contents shows of a photo
+export type PreviewPhoto = {
+  id: string;
+  storageKey: string;
+  width: number;
+  height: number;
+  altText: string | null;
+};
+
+// How many photos a sheet shows at most: the cover and two more (ADR 0015)
+const previewsPerPage = 3;
+
+// Each page's number of ready photos, and the ones its sheet shows: the
+// chosen cover, or else the first photo, then the earliest others. Only
+// called with pages the access was already checked for.
+const loadPagePhotos = async (
+  db: Database,
+  pageList: readonly { id: string; coverPhotoId: string | null }[],
+) => {
+  const pageIds = pageList.map((page) => page.id);
+  const coverIds = pageList.flatMap((page) => (page.coverPhotoId ? [page.coverPhotoId] : []));
+  const result = new Map<string, { count: number; previews: PreviewPhoto[] }>();
+  if (pageIds.length === 0) return result;
+
+  const ranked = db
+    .select({
+      id: photos.id,
+      pageId: photos.pageId,
+      storageKey: photos.storageKey,
+      width: photos.width,
+      height: photos.height,
+      altText: photos.altText,
+      rank: sql<number>`row_number() over (partition by ${photos.pageId} order by ${photos.position}, ${photos.createdAt})`.as(
+        "rank",
+      ),
+      count: sql<number>`count(*) over (partition by ${photos.pageId})`.as("count"),
+    })
+    .from(photos)
+    .where(and(inArray(photos.pageId, pageIds), eq(photos.status, "ready")))
+    .as("ranked");
+  const rows = await db
+    .select()
+    .from(ranked)
+    .where(
+      coverIds.length > 0
+        ? or(lte(ranked.rank, previewsPerPage), inArray(ranked.id, coverIds))
+        : lte(ranked.rank, previewsPerPage),
+    )
+    .orderBy(asc(ranked.pageId), asc(ranked.rank));
+
+  for (const page of pageList) {
+    const own = rows.filter((row) => row.pageId === page.id);
+    // A cover that's no longer a ready photo of this page falls back to the first
+    const cover = own.find((row) => row.id === page.coverPhotoId) ?? own[0];
+    const others = own.filter((row) => row !== cover && Number(row.rank) <= previewsPerPage);
+    const previews = (cover ? [cover, ...others] : others)
+      .slice(0, previewsPerPage)
+      .map(({ id, storageKey, width, height, altText }) => ({
+        id,
+        storageKey,
+        width,
+        height,
+        altText,
+      }));
+    result.set(page.id, { count: Number(own[0]?.count ?? 0), previews });
+  }
+  return result;
+};
 
 // Everything a visitor sees of an album: the pages they may see, in order,
-// each with the short link visitors use to move between them. Requires proof
-// of access.
+// each with the short link visitors use to move between them and the photos
+// its sheet shows. Pages with no photos and no description are left out
+// (ADR 0015), but their IDs are kept, so their own link can say so. Requires
+// proof of access.
 export const loadVisitorAlbum = async (db: Database, access: AlbumAccess) => {
   const [album] = await db
     .select({ id: albums.id, title: albums.title, description: albums.description })
@@ -45,13 +96,21 @@ export const loadVisitorAlbum = async (db: Database, access: AlbumAccess) => {
     .where(and(eq(pages.albumId, album.id), visiblePages(db, access.scope)))
     .orderBy(asc(pages.position));
   const codes = await ensureAlbumShortLinks(db, access);
+  const pagePhotos = await loadPagePhotos(db, rows);
+
+  const withPhotos = rows.flatMap((row) => {
+    const code: ShortCode | undefined = codes.get(row.id);
+    const { count, previews } = pagePhotos.get(row.id) ?? { count: 0, previews: [] };
+    return code ? [{ ...toPage(row), code, photoCount: count, previews }] : [];
+  });
+  const isEmpty = (page: (typeof withPhotos)[number]) => page.photoCount === 0 && !page.description;
+
   return {
     album: { ...album, hasPassword: await hasVisitorPassword(db, album.id) },
-    pages: rows.flatMap((row) => {
-      const code: ShortCode | undefined = codes.get(row.id);
-      return code ? [{ ...toPage(row), code }] : [];
-    }),
+    pages: withPhotos.filter((page) => !isEmpty(page)),
+    emptyPageIds: new Set(withPhotos.filter(isEmpty).map((page) => page.id)),
   };
 };
 
 export type VisitorAlbum = NonNullable<Awaited<ReturnType<typeof loadVisitorAlbum>>>;
+export type VisitorPage = VisitorAlbum["pages"][number];

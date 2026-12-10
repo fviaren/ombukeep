@@ -100,11 +100,14 @@ test("deleting asks first and says what will be lost", async ({ page }) => {
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(pageTitlesInOrder(page)).toHaveText(["New kitchen"]);
 
+  // Deleting the album is a rare step, on its Edit screen
+  await page.getByRole("link", { name: "Edit album" }).click();
   await page.getByRole("link", { name: "Delete album" }).click();
   await expect(page.getByText("“Moving house” and its 1 page will be deleted.")).toBeVisible();
   await page.getByRole("link", { name: "Keep it" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Moving house" })).toBeVisible();
 
+  await page.getByRole("link", { name: "Edit album" }).click();
   await page.getByRole("link", { name: "Delete album" }).click();
   await page.getByRole("button", { name: "Delete album" }).click();
   await expect(page.getByRole("heading", { name: "Start your first album, Hana" })).toBeVisible();
@@ -124,6 +127,19 @@ test("another owner's album looks like it doesn't exist", async ({ page }) => {
     expect(response?.status()).toBe(404);
     await expect(page.getByText("Private diary")).toHaveCount(0);
   }
+});
+
+test("the demo shows Fluffy's photos but can't add any", async ({ page }) => {
+  await signIn(page, demo.email, demo.password);
+  await page.getByRole("link", { name: demo.albums[0].title }).click();
+  await page.getByRole("link", { name: demo.albums[0].pages[0]?.title ?? "", exact: true }).click();
+  await expect(page.getByText("The demo can't add photos")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create your own account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose photos" })).toHaveCount(0);
+  const photos = page.getByRole("list", { name: `Photos on ${demo.albums[0].pages[0]?.title}` });
+  await expect(photos.getByRole("listitem")).toHaveCount(
+    demo.albums[0].pages[0]?.photos.length ?? 0,
+  );
 });
 
 test.describe("album screens are accessible", () => {

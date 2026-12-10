@@ -77,8 +77,11 @@ test("an owner invites an editor, who can change pages but not sharing", async (
   // Owners' instructions aren't shown to someone who can't follow them
   await expect(editor.page.getByText(/Set a password to let/)).toHaveCount(0);
   // …but nothing that only owners may do is offered, or reachable
-  await expect(editor.page.getByRole("link", { name: "Delete album" })).toHaveCount(0);
   await expect(editor.page.getByRole("link", { name: "Set a password" })).toHaveCount(0);
+  await editor.page.goto(`${albumUrl}/edit`);
+  await expect(editor.page.getByRole("heading", { level: 1, name: "Edit album" })).toBeVisible();
+  await expect(editor.page.getByRole("link", { name: "Delete album" })).toHaveCount(0);
+  await editor.page.goto(albumUrl);
   await editor.page.getByRole("link", { name: "Print QR stickers" }).click();
   await expect(
     editor.page.getByText(

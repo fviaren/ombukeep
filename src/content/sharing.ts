@@ -7,7 +7,7 @@ export const sharingCopy = {
   withPassword:
     "Anyone with one of this album's passwords can open it by scanning a QR code, and sees the pages meant for them. Share passwords the way you'd share a house key.",
   passwordHint:
-    "At least 8 characters. A few easy words work well, because people type it on a phone: for example, “biscuit loves the beach”. Letters are case-sensitive.",
+    "At least 8 characters. A few easy words work well, because people type it on a phone: for example, “sunny days by the lake”. Letters are case-sensitive.",
   everyone: {
     intro:
       "Whoever has this password sees the pages that are for everyone the album is shared with.",

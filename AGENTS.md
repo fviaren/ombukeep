@@ -50,8 +50,10 @@ be added over time.
 
 - Everything is private by default. No photo, video, page or album may be
   publicly reachable or guessable. See ADR 0001 for the access model.
-- Never commit secrets, real personal photos or real family data. Demo content
-  must be clearly fictional or freely licensed.
+- Never commit secrets, photos of real people or real personal data. Demo
+  content is fictional, freely licensed, or the owner's own photos of their
+  cat, prepared as ADR 0014 describes (no faces, no metadata, nothing
+  personal readable).
 - Code that touches the database or secrets is marked server-only, so it can
   never end up in the browser bundle.
 
