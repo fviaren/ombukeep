@@ -157,6 +157,9 @@ are now M8 and M9.
 - Owners and editors choose a cover photo for the album and for each page;
   until they do, the first photo is used.
 - Thumbnails, an accessible gallery and full-screen viewer, alt text.
+- The demo shows the owner's photos of Fluffy (ADR 0014) but can't add
+  photos, and a daily cleanup puts it back as it was, removes abandoned
+  uploads and retries failed deletes (ADR 0020).
 - **Done when** photos show only to allowed viewers, and a test confirms no
   location data is stored.
 

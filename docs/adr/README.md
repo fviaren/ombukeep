@@ -31,9 +31,10 @@ File name: `NNNN-short-title.md`. Sections:
 | [0011](0011-audiences.md)                                  | Audiences                                  | Accepted                                           |
 | [0012](0012-look-and-feel.md)                              | Look and feel                              | Accepted, partly superseded by 0015                |
 | [0013](0013-photo-details.md)                              | Photo details                              | Accepted, partly superseded by 0014 and 0018       |
-| [0014](0014-demo-photos-of-the-owners-cat.md)              | Demo photos of the owner's cat             | Accepted                                           |
+| [0014](0014-demo-photos-of-the-owners-cat.md)              | Demo photos of the owner's cat             | Accepted, partly superseded by 0020                |
 | [0015](0015-photo-screens.md)                              | Photo screens                              | Accepted                                           |
 | [0016](0016-signing-storage-links-and-retrying-deletes.md) | Signing storage links and retrying deletes | Accepted                                           |
 | [0017](0017-upload-details.md)                             | Upload details                             | Accepted                                           |
 | [0018](0018-file-names-in-upload-messages.md)              | File names in upload messages              | Accepted                                           |
 | [0019](0019-buttons-and-alignment.md)                      | Buttons and alignment                      | Accepted                                           |
+| [0020](0020-demo-photos-and-daily-reset.md)                | Demo photos, uploads and a daily reset     | Accepted                                           |
