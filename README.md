@@ -220,7 +220,11 @@ to start without them. `BETTER_AUTH_URL` is also the address printed in every
 QR code, so it must be the final domain before anyone prints stickers.
 
 Photos need a private Cloudflare R2 bucket: set `R2_ACCOUNT_ID`,
-`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`. The daily cleanup
+`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET`. Previews use a
+bucket of their own, because they get a copy of the production database: a
+photo deleted in a preview must not delete the live site's file. Each
+bucket's CORS policy allows `PUT` with a `content-type` header from the sites
+that upload to it. The daily cleanup
 in `vercel.json` runs only once `CRON_SECRET` is set to a long random value.
 
 ## Commands
