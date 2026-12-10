@@ -238,6 +238,10 @@ export const demo = {
               alt: "Fluffy sitting on clothes in a half-packed suitcase",
             },
             {
+              file: "packing-3.jpg",
+              alt: "Fluffy asleep on top of a closed suitcase, next to a folded towel",
+            },
+            {
               file: "packing-4.jpg",
               alt: "Fluffy sitting in a suitcase, eyes half closed",
             },
