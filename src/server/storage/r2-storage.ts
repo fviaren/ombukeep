@@ -60,10 +60,18 @@ export const createR2Storage = ({
     },
     signDownload: (fileKey) => presign("GET", fileKey, downloadLinkWindow(now())),
     putFile: async (fileKey, bytes) => {
-      const response = await client.fetch(objectUrl(fileKey), {
+      const body = new Uint8Array(bytes);
+      const signed = await client.sign(objectUrl(fileKey), {
         method: "PUT",
         headers: { "content-type": "image/jpeg" },
-        body: new Uint8Array(bytes),
+        body,
+      });
+      // Sent with the bytes themselves, not the signed Request: its body is a
+      // stream, which goes out without a length, and R2 refuses that (411)
+      const response = await fetch(signed.url, {
+        method: "PUT",
+        headers: signed.headers,
+        body,
       });
       if (!response.ok) throw new Error(`Storage write failed: ${response.status}`);
     },

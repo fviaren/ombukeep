@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { newStorageKey, photoFileKey } from "./photo-files";
 import { createR2Storage } from "./r2-storage";
 
@@ -40,5 +40,52 @@ describe("R2 photo storage links", () => {
     expect(await r2.signDownload(fileKey)).toBe(first.toString());
     clock += 30 * 60 * 1000;
     expect(await r2.signDownload(fileKey)).not.toBe(first.toString());
+  });
+});
+
+describe("R2 photo storage writes", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // R2 refuses a body without a length (411), which a stream body would be
+  it("sends a file as bytes of a known length, signed for the bucket", async () => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    vi.stubGlobal("fetch", async (url: string | URL, init: RequestInit) => {
+      sent.push({ url: url.toString(), init });
+      return new Response(null, { status: 200 });
+    });
+    const r2 = createR2Storage({
+      accountId: "account",
+      accessKeyId: "key-id",
+      secretAccessKey: "secret",
+      bucket: "photos-bucket",
+    });
+    const fileKey = photoFileKey(newStorageKey(), "thumb");
+
+    await r2.putFile(fileKey, new Uint8Array([1, 2, 3]));
+
+    expect(sent).toHaveLength(1);
+    const [{ url, init }] = sent as [(typeof sent)[number]];
+    expect(url).toBe(`https://account.r2.cloudflarestorage.com/photos-bucket/${fileKey}`);
+    expect(init.method).toBe("PUT");
+    expect(init.body).toEqual(new Uint8Array([1, 2, 3]));
+    const headers = new Headers(init.headers);
+    expect(headers.get("authorization")).toContain("AWS4-HMAC-SHA256");
+    expect(headers.get("content-type")).toBe("image/jpeg");
+  });
+
+  it("fails when the bucket refuses the file", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 411 }));
+    const r2 = createR2Storage({
+      accountId: "account",
+      accessKeyId: "key-id",
+      secretAccessKey: "secret",
+      bucket: "photos-bucket",
+    });
+
+    await expect(
+      r2.putFile(photoFileKey(newStorageKey(), "thumb"), new Uint8Array([1])),
+    ).rejects.toThrow("411");
   });
 });
