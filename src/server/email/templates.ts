@@ -1,4 +1,5 @@
 import "server-only";
+import { site } from "@/content/site";
 import type { AlbumRole } from "@/server/db/schema";
 import type { Email } from "./send-email";
 
@@ -16,13 +17,13 @@ const layout = (paragraphs: readonly string[], link: string, buttonLabel: string
 export const verificationEmail = ({ to, name, link }: EmailContent): Email => {
   const paragraphs = [
     `Hi ${name},`,
-    "Confirm your email address to finish creating your Scrapbook account. The link works for one hour.",
+    `Confirm your email address to finish creating your ${site.name} account. The link works for one hour.`,
     "If you didn't sign up, you can ignore this email.",
   ];
   return {
     to,
     link,
-    subject: "Confirm your email for Scrapbook",
+    subject: `Confirm your email for ${site.name}`,
     text: `${paragraphs.join("\n\n")}\n\n${link}`,
     html: layout(paragraphs, link, "Confirm your email"),
   };
@@ -38,14 +39,14 @@ export const existingAccountEmail = ({
 }: ExistingAccountContent): Email => {
   const paragraphs = [
     `Hi ${name},`,
-    "Someone tried to create a Scrapbook account with this email address, but you already have one.",
+    `Someone tried to create an account on ${site.name} with this email address, but you already have one.`,
     "If it was you, sign in with your existing account. Forgot your password? You can choose a new one.",
     "If it wasn't you, you can ignore this email. Nothing has changed.",
   ];
   return {
     to,
     link: signInLink,
-    subject: "You already have a Scrapbook account",
+    subject: `You already have an account on ${site.name}`,
     text: `${paragraphs.join("\n\n")}\n\nSign in: ${signInLink}\nReset your password: ${resetLink}`,
     html: `
 <div style="font-family: sans-serif; font-size: 16px; line-height: 1.6; color: #2b2420; max-width: 32rem;">
@@ -59,13 +60,13 @@ export const existingAccountEmail = ({
 export const passwordResetEmail = ({ to, name, link }: EmailContent): Email => {
   const paragraphs = [
     `Hi ${name},`,
-    "Someone asked to reset the password for your Scrapbook account. Use the link below to choose a new one. It works for one hour.",
+    `Someone asked to reset the password for your ${site.name} account. Use the link below to choose a new one. It works for one hour.`,
     "If it wasn't you, ignore this email: your password stays the same.",
   ];
   return {
     to,
     link,
-    subject: "Reset your Scrapbook password",
+    subject: `Reset your ${site.name} password`,
     text: `${paragraphs.join("\n\n")}\n\n${link}`,
     html: layout(paragraphs, link, "Choose a new password"),
   };
@@ -88,14 +89,14 @@ export const invitationEmail = ({
 }: InvitationContent): Email => {
   const paragraphs = [
     "Hi,",
-    `${inviterName} invited you to help with the album “${albumTitle}” on Scrapbook, as ${role === "owner" ? "an owner" : "an editor"}.`,
+    `${inviterName} invited you to help with the album “${albumTitle}” on ${site.name}, as ${role === "owner" ? "an owner" : "an editor"}.`,
     `Open the link to join. You'll need to sign in, or create an account, with this email address (${to}). The link works for 7 days.`,
     "If you weren't expecting this, you can ignore this email.",
   ];
   return {
     to,
     link,
-    subject: `${inviterName} invited you to an album on Scrapbook`,
+    subject: `${inviterName} invited you to an album on ${site.name}`,
     text: `${paragraphs.join("\n\n")}\n\n${link}`,
     html: layout(paragraphs, link, "See the invitation"),
   };

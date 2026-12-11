@@ -48,7 +48,7 @@ const loadPage = async (params: PageLayoutProps["params"]) => {
 
 export const generateMetadata = async ({ params }: PageLayoutProps): Promise<Metadata> => {
   const { page } = await loadPage(params);
-  // A plain title would stop the site's "· Scrapbook" ending from reaching
+  // A plain title would stop the site's "· Ombukeep" ending from reaching
   // the photo screens inside this layout
   return {
     title: { absolute: `${page.title} · ${site.name}`, template: `%s · ${site.name}` },

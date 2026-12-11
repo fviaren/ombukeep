@@ -7,6 +7,7 @@ import { db } from "@/server/db/client";
 import { accounts, rateLimits, sessions, users, verifications } from "@/server/db/schema";
 import { sendEmail } from "@/server/email/send-email";
 import { passwordResetEmail, verificationEmail } from "@/server/email/templates";
+import { site } from "@/content/site";
 import { env } from "@/server/env";
 import { configuredSiteOrigin, vercelOrigins } from "@/server/site-origin";
 import { beforeAuthRequest } from "./hooks";
@@ -23,7 +24,7 @@ const baseURL = configuredSiteOrigin ?? {
 
 // Owner login (ADR 0004)
 export const auth = betterAuth({
-  appName: "Scrapbook",
+  appName: site.name,
   secret: env.BETTER_AUTH_SECRET,
   baseURL,
   trustedOrigins: vercelOrigins,

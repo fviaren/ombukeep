@@ -202,7 +202,6 @@ are now M8 and M9.
   or reduced when the person asks for reduced motion.
 - Delete your account from the account page (ADR 0004). It removes your
   memberships, and the albums where you were the last owner (ADR 0010).
-- Name ideas.
 - **Done when** it's ready to link from the portfolio.
 
 ### M11. Invite links
