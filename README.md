@@ -4,10 +4,14 @@ A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
-> **Status:** early development. Albums of pages with photos can be made
-> together with co-owners and editors, printed as QR stickers and shared with
-> passwords, with some pages kept for some audiences (milestone M8). Videos
-> are next. See the [roadmap](docs/roadmap.md).
+**Live at [www.ombukeep.com](https://www.ombukeep.com).** To look around,
+sign in as `demo@example.com` with the password `try-the-ombukeep-demo`. The
+demo can't add photos, and it's put back as it was every night.
+
+> **Status:** in development, with nine of twelve milestones done. Albums of
+> pages with photos can be made together with co-owners and editors, printed
+> as QR stickers and shared with passwords, with some pages kept for some
+> audiences. Videos are next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -50,7 +54,7 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 | Login     | Better Auth, email and password                                           | [0004](docs/adr/0004-owner-login.md)                           |
 | Photos    | Processed in the browser, stored in Cloudflare R2                         | [0005](docs/adr/0005-photo-processing-storage-and-delivery.md) |
 | Videos    | Converted in the browser, stored in Cloudflare R2                         | [0006](docs/adr/0006-video-conversion-storage-and-playback.md) |
-| Testing   | Vitest, Playwright with axe, in Chromium and WebKit                       | —                                                              |
+| Testing   | Vitest, Playwright with axe in Chromium and WebKit, screenshot checks     | —                                                              |
 
 ## Accounts
 
@@ -271,5 +275,15 @@ role, is a type error, not a data leak.
 ## How this project is built
 
 The project is built step by step in small milestones, each in its own pull
-request. Decisions are written down before code, as short ADRs. The working
-rules for contributors, human or AI, are in [`AGENTS.md`](AGENTS.md).
+request. Decisions are written down before code, as short ADRs. I build it
+with Claude, Anthropic's AI model, as a pair programmer; the working rules
+for contributors, human or AI, are in [`AGENTS.md`](AGENTS.md).
+
+The project started in a private repository, so commit messages such as
+"Merge pull request #9" refer to pull requests that aren't public.
+
+## Copyright
+
+© 2026 Felicitas Viarenghi. All rights reserved. The code is public so it can
+be read; it isn't licensed for reuse. The photos of Fluffy are the author's
+own and may not be reused.
