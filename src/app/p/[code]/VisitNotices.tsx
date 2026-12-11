@@ -27,7 +27,7 @@ export const LockedNotice = async ({ code }: Readonly<{ code: ShortCode }>) => {
             {shortLinkCopy.locked.signedInAs(session.user.name)} {shortLinkCopy.locked.otherAccount}
           </p>
           <div>
-            <SignOutButton returnTo={signInPath} size="small" />
+            <SignOutButton size="small" />
           </div>
         </div>
       ) : (
