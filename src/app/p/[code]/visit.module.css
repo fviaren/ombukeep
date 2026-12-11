@@ -19,6 +19,11 @@
   color: var(--color-text-muted);
 }
 
+.otherAccount {
+  display: grid;
+  gap: var(--space-xs);
+}
+
 .visit {
   display: grid;
   gap: var(--space-xl);

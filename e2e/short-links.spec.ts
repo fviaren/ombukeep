@@ -59,6 +59,22 @@ test("everyone else learns only that the album is private", async ({ page }) => 
   await expectPrivate();
   expect((await page.goto(pageUrl))?.status()).toBe(404);
 
+  // Signed in to another account, the screen names it and offers a switch,
+  // since signing in again would only lead back here
+  await page.goto(shortLink);
+  await expect(page.getByText(/You're signed in as Demo/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in to see the page" })).toHaveCount(0);
+  await expectNoAccessibilityViolations(page);
+  // Both sign-out buttons keep you on the screen, to sign in again there
+  await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in to see the page" })).toBeVisible();
+  await expect(page).toHaveURL(shortLink);
+  await page.getByRole("link", { name: "Sign in to see the page" }).click();
+  await page.getByLabel("Email").fill(owner.email);
+  await page.getByLabel("Password").fill(owner.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(pageUrl);
+
   // The owner, signed out on another phone, signs in and comes back to the page
   await page.context().clearCookies();
   await page.goto(shortLink);
