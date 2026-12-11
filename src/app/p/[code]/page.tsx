@@ -23,7 +23,7 @@ import styles from "./visit.module.css";
 // The same title for every code, so a browser tab or history entry doesn't
 // reveal anything either
 export const metadata: Metadata = {
-  title: "Scrapbook page",
+  title: "Private page",
   robots: { index: false, follow: false },
 };
 

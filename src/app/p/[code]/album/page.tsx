@@ -12,7 +12,7 @@ import { PageSheet } from "./PageSheet";
 import sheetStyles from "./PageSheet.module.css";
 
 export const metadata: Metadata = {
-  title: "Scrapbook album",
+  title: "Private album",
   robots: { index: false, follow: false },
 };
 

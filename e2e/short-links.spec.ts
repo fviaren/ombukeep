@@ -47,7 +47,7 @@ test("everyone else learns only that the album is private", async ({ page }) => 
     await page.goto(shortLink);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("This album is private");
     await expect(page.getByText(/Secret recipes|Grandpa/)).toHaveCount(0);
-    await expect(page).toHaveTitle("Scrapbook page · Scrapbook");
+    await expect(page).toHaveTitle("Private page · Ombukeep");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   };
 

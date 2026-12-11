@@ -15,7 +15,7 @@ const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(32).default(developmentSecret),
     BETTER_AUTH_URL: z.url().optional(),
     RESEND_API_KEY: z.string().min(1).optional(),
-    EMAIL_FROM: z.string().min(1).default("Scrapbook <onboarding@resend.dev>"),
+    EMAIL_FROM: z.string().min(1).default("Ombukeep <onboarding@resend.dev>"),
     EMAIL_OUTBOX_DIR: z.string().min(1).optional(),
     SIGNUP_MODE: z.enum(["open", "closed"]).default("open"),
     DEMO_ACCOUNT: z.enum(["on", "off"]).default("on"),

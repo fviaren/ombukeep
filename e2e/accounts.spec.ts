@@ -146,7 +146,7 @@ test("signing up with a registered email emails its owner and reveals nothing", 
 
   // Exactly the same page as a new sign-up
   await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  const notice = await readLatestEmail(email, /already have a scrapbook account/i);
+  const notice = await readLatestEmail(email, /already have an account on Ombukeep/);
   expect(notice.link).toMatch(/\/sign-in$/);
 });
 

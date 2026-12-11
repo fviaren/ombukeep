@@ -1,6 +1,6 @@
-# Scrapbook
+# Ombukeep
 
-_Working title._ A private digital scrapbook for the moments worth keeping: a
+A private digital scrapbook for the moments worth keeping: a
 baby's first year, a wedding, a trip, a pet, a celebration or a whole life
 story.
 
@@ -191,7 +191,7 @@ settings, no internet connection
 - **Emails:** confirmation and password reset links are printed in the
   terminal where the app runs.
 - **Demo account:** sign in as `demo@example.com` with the password
-  `try-the-scrapbook-demo` to see two albums of photos of Fluffy, the
+  `try-the-ombukeep-demo` to see two albums of photos of Fluffy, the
   owner's cat ([ADR 0014](docs/adr/0014-demo-photos-of-the-owners-cat.md)).
   "Life with Fluffy" opens for visitors with `fluffy fits in every box`, and
   its Family page with `fluffy wears a bow tie`. The demo can't add photos.

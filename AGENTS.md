@@ -1,6 +1,7 @@
 # Agent rules
 
-Working title: **scrapbook** (final name not decided yet). A private digital
+The product is **Ombukeep** (ombukeep.com; this repository started under the
+working title "scrapbook"). A private digital
 scrapbook for anything worth remembering in pictures, videos and words: a
 baby's first year, a wedding, a trip, a pet, a celebration, a life story, a
 commemoration. Albums contain pages. Each page has a title, a description,

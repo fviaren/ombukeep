@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { verifyPassword } from "better-auth/crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { DemoPage } from "@/content/demo";
 import { demo } from "@/content/demo";
-import { albumMembers, albums, pages, photos, users } from "@/server/db/schema";
+import { accounts, albumMembers, albums, pages, photos, users } from "@/server/db/schema";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { createTestDatabase } from "@/test/test-database";
@@ -86,5 +87,26 @@ describe("the demo albums (ADR 0014)", () => {
     expect(after).toHaveLength(demo.albums.length);
     expect(files.size).toBe(demoPhotoCount * 3);
     expect([...files.keys()].some((key) => before.has(key))).toBe(false);
-  });
+  }, 30_000);
+
+  it("gives the demo account the password the demo describes", async () => {
+    const userId = randomUUID();
+    await db.delete(users).where(eq(users.email, demo.email));
+    await db.insert(users).values({ id: userId, name: "Demo", email: demo.email });
+    await db.insert(accounts).values({
+      id: randomUUID(),
+      userId,
+      accountId: userId,
+      providerId: "credential",
+      password: "an old hash",
+    });
+
+    await resetDemoAlbums(db, memoryStorage().storage);
+
+    const [account] = await db.select().from(accounts).where(eq(accounts.userId, userId));
+    expect(account?.password).toBeTruthy();
+    expect(await verifyPassword({ hash: account?.password ?? "", password: demo.password })).toBe(
+      true,
+    );
+  }, 30_000);
 });

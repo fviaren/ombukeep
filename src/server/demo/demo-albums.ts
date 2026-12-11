@@ -1,6 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 import type { DemoPage, DemoPhoto } from "@/content/demo";
 import { demo } from "@/content/demo";
@@ -9,7 +10,7 @@ import { photoSizes } from "@/lib/photo";
 import { createAudience, listNamedAudiences, setEveryonePassword } from "@/server/access/audiences";
 import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { albumMembers, users } from "@/server/db/schema";
+import { accounts, albumMembers, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 import { findOwnership } from "@/server/members/membership";
 import { createPage } from "@/server/pages/queries";
@@ -105,6 +106,12 @@ const findDemoUserId = async (database: Database) => {
 export const resetDemoAlbums = async (database: Database, storage: PhotoStorage) => {
   const userId = await findDemoUserId(database);
   if (!userId) return { reset: false };
+  // The account was made once, with the password of the time; this keeps it
+  // the one in src/content/demo.ts, so a changed password reaches production
+  await database
+    .update(accounts)
+    .set({ password: await hashPassword(demo.password) })
+    .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")));
   const owned = await database
     .select({ albumId: albumMembers.albumId })
     .from(albumMembers)

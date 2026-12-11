@@ -1,12 +1,14 @@
+// The product name, read everywhere it appears, so it lives in one place
+const name = "Ombukeep";
+
 export const site = {
-  name: "Scrapbook",
+  name,
   description: "A private digital scrapbook with a QR code for every page.",
   home: {
     heading: "The moments worth keeping",
     lead: "Private albums for a baby's first year, a wedding, a trip, a pet or a whole life story.",
     body: "Every page gets its own QR code to stick in your printed scrapbook. The people you share the album with scan it and enter the album's password to see the photos and videos. Nobody else can.",
-    status:
-      "Scrapbook is being built. Albums, pages, photos, QR stickers, co-owners and sharing with passwords work; videos are next.",
+    status: `${name} is being built. Albums, pages, photos, QR stickers, co-owners and sharing with passwords work; videos are next.`,
   },
   notFound: {
     heading: "We can't find this page",

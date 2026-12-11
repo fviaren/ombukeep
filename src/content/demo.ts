@@ -29,7 +29,7 @@ type DemoAudience = { name: string; password: string };
 export const demo = {
   name: "Demo",
   email: "demo@example.com",
-  password: "try-the-scrapbook-demo",
+  password: "try-the-ombukeep-demo",
   albums: [
     {
       title: "Life with Fluffy",

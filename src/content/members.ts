@@ -1,3 +1,5 @@
+import { site } from "./site";
+
 // Help text for album members and invitations (ADR 0010). Members make the
 // album together; visitors only look at it, and never become members.
 export const membersCopy = {
@@ -40,7 +42,7 @@ export const membersCopy = {
   invitation: {
     signedOut: {
       heading: "You're invited to an album",
-      body: "Sign in to see the invitation. New to Scrapbook? Create an account with the email address the invitation was sent to.",
+      body: `Sign in to see the invitation. New to ${site.name}? Create an account with the email address the invitation was sent to.`,
     },
     otherEmail: {
       heading: "This invitation is for another email address",
