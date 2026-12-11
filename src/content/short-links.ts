@@ -10,6 +10,11 @@ export const shortLinkCopy = {
     tooManyGuesses: "Too many wrong passwords were tried. Wait a while and try again.",
     owner: "Is this your album?",
     signIn: "Sign in to see the page",
+    // Signed in, but not to an account that's a member: signing in again
+    // would only lead back here
+    signedInAs: (name: string) =>
+      `You're signed in as ${name}, and that account can't see this album without its password.`,
+    otherAccount: "Is it yours on another account? Sign out, then sign in with that one.",
   },
   unavailable: {
     heading: "This page is no longer available",
