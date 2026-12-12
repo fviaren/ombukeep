@@ -10,7 +10,7 @@ import { photoSizes } from "@/lib/photo";
 import { createAudience, listNamedAudiences, setEveryonePassword } from "@/server/access/audiences";
 import { createAlbum, deleteAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { accounts, albumMembers, users } from "@/server/db/schema";
+import { accounts, albumMembers, mediaItems, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 import { findOwnership } from "@/server/members/membership";
 import { createPage } from "@/server/pages/queries";
@@ -123,4 +123,22 @@ export const resetDemoAlbums = async (database: Database, storage: PhotoStorage)
   }
   await seedDemoAlbums(database, storage, userId);
   return { reset: true };
+};
+
+// A preview starts with a copy of the production database, whose demo photos
+// point at files in the production bucket, which previews can't read. Their
+// files are missing from the preview's own bucket, so the demo is reset into
+// it (ADR 0020). Checking one file is enough: a reset stores them all.
+export const restoreMissingDemoFiles = async (database: Database, storage: PhotoStorage) => {
+  const userId = await findDemoUserId(database);
+  if (!userId) return { reset: false };
+  const [item] = await database
+    .select({ storageKey: mediaItems.storageKey })
+    .from(mediaItems)
+    .where(eq(mediaItems.uploadedBy, userId))
+    .limit(1);
+  if (item && (await storage.readStart(photoFileKey(item.storageKey, "thumb"), 1))) {
+    return { reset: false };
+  }
+  return resetDemoAlbums(database, storage);
 };
