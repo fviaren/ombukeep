@@ -17,7 +17,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { precisions, seasons } from "@/lib/partial-date";
-import { photoAltTextMaxLength, photoCaptionMaxLength, photoStatuses } from "@/lib/photo";
+import { mediaKinds, mediaStatuses } from "@/lib/media";
+import { photoAltTextMaxLength, photoCaptionMaxLength } from "@/lib/photo";
 import { shortCodeAlphabet, shortCodeLength } from "@/lib/short-code";
 import { stickerLabelMaxLength } from "@/lib/sticker-label";
 
@@ -232,9 +233,11 @@ export const pages = pgTable(
     // page_audiences, so a page whose audiences are all deleted stays hidden
     // instead of becoming visible to everyone.
     visibility: text("visibility", { enum: pageVisibilities }).notNull().default("everyone"),
-    // The photo members chose as the page's cover (ADR 0013). Null: the first
-    // photo. Queries only ever set a ready photo of this page.
-    coverPhotoId: uuid("cover_photo_id").references((): AnyPgColumn => photos.id, {
+    // The item members chose as the page's cover (ADR 0013): a photo, or a
+    // video's poster (ADR 0021). Null: the first item. Queries only ever set
+    // a ready item of this page. The column keeps its photo-era name, since
+    // renaming it would break the version still running during a deploy.
+    coverPhotoId: uuid("cover_photo_id").references((): AnyPgColumn => mediaItems.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -278,13 +281,13 @@ export const pageAudiences = pgTable(
   ],
 );
 
-export { photoStatuses, type PhotoStatus } from "@/lib/photo";
+export { mediaKinds, mediaStatuses, type MediaKind, type MediaStatus } from "@/lib/media";
 
-// A photo on a page (ADR 0005, ADR 0013). The files live in storage under
-// storage_key; the original file's name is never stored. Its date is kept
-// here only, never in the files.
-export const photos = pgTable(
-  "photos",
+// A photo or a video on a page, in one order (ADR 0005, ADR 0013, ADR 0021).
+// The files live in storage under storage_key; the original file's name is
+// never stored. Its date is kept here only, never in the files.
+export const mediaItems = pgTable(
+  "media_items",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     pageId: uuid("page_id")
@@ -293,7 +296,10 @@ export const photos = pgTable(
     // Whose storage the photo counts against (ADR 0013). Kept when they
     // leave the album; cleared if their account is deleted.
     uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
-    status: text("status", { enum: photoStatuses }).notNull().default("pending"),
+    // Defaults to photo, so the previous version can still add photos while a
+    // deploy switches over (ADR 0021, decision 10)
+    kind: text("kind", { enum: mediaKinds }).notNull().default("photo"),
+    status: text("status", { enum: mediaStatuses }).notNull().default("pending"),
     position: integer("position").notNull(),
     // Random and unguessable; every stored version of the photo starts with it
     storageKey: text("storage_key").notNull().unique(),
@@ -305,21 +311,27 @@ export const photos = pgTable(
     altText: text("alt_text"),
     caption: text("caption"),
     takenOn: date("taken_on", { mode: "string" }),
+    // Videos only, in milliseconds; a photo has none
+    durationMs: integer("duration_ms"),
     ...timestamps,
   },
   (table) => [
-    index("photos_page_id_position_idx").on(table.pageId, table.position),
-    index("photos_uploaded_by_idx").on(table.uploadedBy),
-    index("photos_status_created_at_idx").on(table.status, table.createdAt),
-    check("photos_position_not_negative", sql`${table.position} >= 0`),
-    check("photos_size_positive", sql`${table.width} > 0 and ${table.height} > 0`),
-    check("photos_bytes_not_negative", sql`${table.bytes} >= 0`),
+    index("media_items_page_id_position_idx").on(table.pageId, table.position),
+    index("media_items_uploaded_by_idx").on(table.uploadedBy),
+    index("media_items_status_created_at_idx").on(table.status, table.createdAt),
+    check("media_items_position_not_negative", sql`${table.position} >= 0`),
+    check("media_items_size_positive", sql`${table.width} > 0 and ${table.height} > 0`),
+    check("media_items_bytes_not_negative", sql`${table.bytes} >= 0`),
     check(
-      "photos_alt_text_length",
+      "media_items_duration_by_kind",
+      sql`(${table.kind} = 'photo' and ${table.durationMs} is null) or (${table.kind} = 'video' and ${table.durationMs} is not null and ${table.durationMs} > 0)`,
+    ),
+    check(
+      "media_items_alt_text_length",
       sql`char_length(${table.altText}) between 1 and ${sql.raw(String(photoAltTextMaxLength))}`,
     ),
     check(
-      "photos_caption_length",
+      "media_items_caption_length",
       sql`char_length(${table.caption}) between 1 and ${sql.raw(String(photoCaptionMaxLength))}`,
     ),
   ],

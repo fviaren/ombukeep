@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { photoAltTextMaxLength, photoCaptionMaxLength } from "@/lib/photo";
-import type { PhotoDetails } from "@/server/photos/queries";
+import type { MediaItemDetails } from "@/server/media/queries";
 
 // The photo editor's fields (ADR 0013, ADR 0015), parsed at the boundary.
 // Every field is optional: an empty one is saved as "none".
@@ -31,7 +31,7 @@ export const readPhotoDetailsValues = (formData: FormData): PhotoDetailsValues =
 export const parsePhotoDetails = (
   values: PhotoDetailsValues,
 ):
-  | { success: true; data: PhotoDetails }
+  | { success: true; data: MediaItemDetails }
   | { success: false; fieldErrors: Partial<Record<keyof PhotoDetailsValues, string>> } => {
   const parsed = photoDetailsSchema.safeParse(values);
   if (parsed.success) return { success: true, data: parsed.data };

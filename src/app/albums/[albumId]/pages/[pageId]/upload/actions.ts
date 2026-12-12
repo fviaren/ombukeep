@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findMembership } from "@/server/members/membership";
-import type { FinishUploadResult, StartUploadResult } from "@/server/photos/uploads";
-import { finishUpload, startUpload } from "@/server/photos/uploads";
+import type { FinishUploadResult, StartUploadResult } from "@/server/media/uploads";
+import { finishUpload, startUpload } from "@/server/media/uploads";
 import { photoStorage } from "@/server/storage/storage";
 
 // Each call checks the session and the person's role in the album itself

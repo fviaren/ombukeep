@@ -14,7 +14,7 @@ import { accounts, albumMembers, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 import { findOwnership } from "@/server/members/membership";
 import { createPage } from "@/server/pages/queries";
-import { createPendingPhoto, markPhotoReady, updatePhotoDetails } from "@/server/photos/queries";
+import { createPendingItem, markItemReady, updateItemDetails } from "@/server/media/queries";
 import { removePhotoFiles } from "@/server/storage/file-deletes";
 import { newStorageKey, photoFileKey } from "@/server/storage/photo-files";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
@@ -41,7 +41,7 @@ const addDemoPhoto = async (
   await Promise.all(
     photoSizes.map((size) => storage.putFile(photoFileKey(storageKey, size), bytes)),
   );
-  const created = await createPendingPhoto(database, membership, pageId, {
+  const created = await createPendingItem(database, membership, pageId, {
     storageKey,
     width: info.width,
     height: info.height,
@@ -49,8 +49,8 @@ const addDemoPhoto = async (
     takenOn: null,
   });
   if (created.status !== "created") throw new Error(`Demo photo not added: ${created.status}`);
-  await markPhotoReady(database, membership, created.photo.id);
-  await updatePhotoDetails(database, membership, created.photo.id, {
+  await markItemReady(database, membership, created.item.id);
+  await updateItemDetails(database, membership, created.item.id, {
     altText: photo.alt,
     caption: photo.caption ?? null,
     takenOn: null,

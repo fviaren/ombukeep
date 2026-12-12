@@ -9,7 +9,7 @@ import type { AlbumMembership } from "@/server/members/membership";
 import { removePhotoFiles } from "@/server/storage/file-deletes";
 import { newStorageKey, photoFileKey } from "@/server/storage/photo-files";
 import type { PhotoStorage, SignedUpload } from "@/server/storage/photo-storage";
-import { createPendingPhoto, deletePhoto, findPhoto, markPhotoReady } from "./queries";
+import { createPendingItem, deleteItem, findItem, markItemReady } from "./queries";
 
 // The upload flow from ADR 0005: the browser asks to add a photo, uploads its
 // three files with signed links, then asks the server to check them. Only
@@ -54,7 +54,7 @@ export const startUpload = async (
   const { width, height, bytes, takenOn } = request.data;
 
   const storageKey = newStorageKey();
-  const created = await createPendingPhoto(db, membership, pageId, {
+  const created = await createPendingItem(db, membership, pageId, {
     storageKey,
     width,
     height,
@@ -71,7 +71,7 @@ export const startUpload = async (
   );
   return {
     status: "started",
-    photoId: created.photo.id,
+    photoId: created.item.id,
     uploads: Object.fromEntries(entries) as Record<PhotoSize, SignedUpload>,
   };
 };
@@ -92,7 +92,7 @@ export const finishUpload = async (
   membership: AlbumMembership,
   photoId: string,
 ): Promise<FinishUploadResult> => {
-  const photo = await findPhoto(db, membership, photoId);
+  const photo = await findItem(db, membership, photoId);
   if (!photo || photo.status !== "pending") return { status: "not-found" };
 
   const checks = await Promise.all(
@@ -110,12 +110,12 @@ export const finishUpload = async (
   );
 
   if (checks.every(Boolean)) {
-    return (await markPhotoReady(db, membership, photo.id))
+    return (await markItemReady(db, membership, photo.id))
       ? { status: "ready" }
       : { status: "not-found" };
   }
 
-  const deleted = await deletePhoto(db, membership, photo.id);
+  const deleted = await deleteItem(db, membership, photo.id);
   if (deleted) await removePhotoFiles(db, storage, [deleted.storageKey]);
   return { status: "rejected" };
 };

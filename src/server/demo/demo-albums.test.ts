@@ -4,7 +4,7 @@ import { verifyPassword } from "better-auth/crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { DemoPage } from "@/content/demo";
 import { demo } from "@/content/demo";
-import { accounts, albumMembers, albums, pages, photos, users } from "@/server/db/schema";
+import { accounts, albumMembers, albums, pages, mediaItems, users } from "@/server/db/schema";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { createTestDatabase } from "@/test/test-database";
@@ -61,9 +61,9 @@ describe("the demo albums (ADR 0014)", () => {
     const [page] = await db.select().from(pages).where(eq(pages.title, firstPage.title));
     const stored = await db
       .select()
-      .from(photos)
-      .where(eq(photos.pageId, page!.id))
-      .orderBy(photos.position);
+      .from(mediaItems)
+      .where(eq(mediaItems.pageId, page!.id))
+      .orderBy(mediaItems.position);
     expect(stored.map((photo) => photo.altText)).toEqual(firstPage.photos.map((p) => p.alt));
     expect(stored.every((photo) => photo.status === "ready")).toBe(true);
     // Three sizes of each photo

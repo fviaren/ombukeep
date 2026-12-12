@@ -9,14 +9,14 @@ import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { QrCode } from "@/components/QrCode/QrCode";
 import { site } from "@/content/site";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
-import { storageQuotaBytes } from "@/lib/photo";
+import { storageQuotaBytes } from "@/lib/media";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
 import { findAlbum } from "@/server/albums/queries";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
-import { listPhotos, storageUsedBy } from "@/server/photos/queries";
+import { listItems, storageUsedBy } from "@/server/media/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
 import { getSiteOrigin } from "@/server/site-origin";
 import { photoFileKey } from "@/server/storage/photo-files";
@@ -64,7 +64,7 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
   const shortLink = `${await getSiteOrigin()}${shortLinkPath(code)}`;
   const pageHref = `/albums/${album.id}/pages/${page.id}`;
 
-  const photos = (await listPhotos(db, membership, page.id)) ?? [];
+  const photos = (await listItems(db, membership, page.id)) ?? [];
   const usedBytes = await storageUsedBy(db, membership.userId);
   const isDemo = await isDemoUser(db, membership.userId);
   const coverId = photos.some((photo) => photo.id === page.coverPhotoId)

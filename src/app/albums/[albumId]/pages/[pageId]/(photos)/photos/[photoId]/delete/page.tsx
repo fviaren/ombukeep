@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/Button/ButtonLink";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
-import { listPhotos } from "@/server/photos/queries";
+import { listItems } from "@/server/media/queries";
 import { deletePhotoAction } from "../actions";
 import styles from "../PhotoPanel.module.css";
 
@@ -20,7 +20,7 @@ const DeletePhotoPage = async ({ params }: DeletePhotoPageProps) => {
   const { albumId, pageId, photoId } = await params;
   const membership = await requireMembership(albumId);
   const page = await findPage(db, membership, pageId);
-  const photos = page ? ((await listPhotos(db, membership, page.id)) ?? []) : [];
+  const photos = page ? ((await listItems(db, membership, page.id)) ?? []) : [];
   const index = photos.findIndex((photo) => photo.id === photoId);
   if (!page || index < 0) notFound();
   const photoHref = `/albums/${albumId}/pages/${page.id}/photos/${photoId}`;

@@ -1,6 +1,6 @@
 import { count, desc, eq, getTableColumns, inArray } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
-import { albumMembers, albums, pages, photos } from "@/server/db/schema";
+import { albumMembers, albums, pages, mediaItems } from "@/server/db/schema";
 import type { AlbumMembership, OwnerMembership } from "@/server/members/membership";
 import { toNewAlbumOwnership } from "@/server/members/membership";
 import type { UserId } from "@/server/user-id";
@@ -56,10 +56,10 @@ export const updateAlbum = async (db: Database, membership: AlbumMembership, alb
 // and the caller removes their files right away (ADR 0005).
 export const deleteAlbum = async (db: Database, ownership: OwnerMembership) => {
   const deletedPhotos = await db
-    .delete(photos)
+    .delete(mediaItems)
     .where(
       inArray(
-        photos.pageId,
+        mediaItems.pageId,
         db.select({ id: pages.id }).from(pages).where(eq(pages.albumId, ownership.albumId)),
       ),
     )

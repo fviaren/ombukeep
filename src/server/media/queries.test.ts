@@ -2,10 +2,10 @@ import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PageSeenBy } from "@/lib/audience";
 import { seenByEveryone } from "@/lib/audience";
-import { maxPhotosPerPage, storageQuotaBytes } from "@/lib/photo";
+import { maxItemsPerPage, storageQuotaBytes } from "@/lib/media";
 import { toAlbumAccess } from "@/server/access/album-access";
 import { createAlbum, deleteAlbum } from "@/server/albums/queries";
-import { albumAudiences, albums, pages, photos, users } from "@/server/db/schema";
+import { albumAudiences, albums, pages, mediaItems, users } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 import { findMembership, findOwnership } from "@/server/members/membership";
 import { loadVisitorAlbum } from "@/server/visitor/queries";
@@ -13,20 +13,20 @@ import { createPage, deletePage } from "@/server/pages/queries";
 import type { UserId } from "@/server/user-id";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { addTestMember, createTestDatabase, createTestUser } from "@/test/test-database";
-import type { NewPhoto } from "./queries";
+import type { NewMediaItem } from "./queries";
 import {
-  countPhotosByPage,
-  createPendingPhoto,
-  deletePhoto,
-  findPhoto,
-  listPhotos,
-  listVisitorPhotos,
-  markPhotoReady,
-  movePhoto,
+  countItemsByPage,
+  createPendingItem,
+  deleteItem,
+  findItem,
+  listItems,
+  listVisitorItems,
+  markItemReady,
+  moveItem,
   setAlbumCover,
   setPageCover,
   storageUsedBy,
-  updatePhotoDetails,
+  updateItemDetails,
 } from "./queries";
 
 describe("photo queries", () => {
@@ -67,7 +67,7 @@ describe("photo queries", () => {
     return page;
   };
 
-  const newPhoto = (overrides: Partial<NewPhoto> = {}): NewPhoto => ({
+  const newPhoto = (overrides: Partial<NewMediaItem> = {}): NewMediaItem => ({
     storageKey: crypto.randomUUID(),
     width: 1600,
     height: 1200,
@@ -79,11 +79,11 @@ describe("photo queries", () => {
   const addReadyPhoto = async (
     membership = alice,
     onPage = pageId,
-    overrides: Partial<NewPhoto> = {},
+    overrides: Partial<NewMediaItem> = {},
   ) => {
-    const result = await createPendingPhoto(db, membership, onPage, newPhoto(overrides));
+    const result = await createPendingItem(db, membership, onPage, newPhoto(overrides));
     if (result.status !== "created") throw new Error(`Photo was not created: ${result.status}`);
-    const ready = await markPhotoReady(db, membership, result.photo.id);
+    const ready = await markItemReady(db, membership, result.item.id);
     if (!ready) throw new Error("Photo was not marked ready");
     return ready;
   };
@@ -97,18 +97,18 @@ describe("photo queries", () => {
     return row.id;
   };
 
-  const idsInOrder = async () => (await listPhotos(db, alice, pageId))?.map((photo) => photo.id);
+  const idsInOrder = async () => (await listItems(db, alice, pageId))?.map((photo) => photo.id);
 
   describe("for members", () => {
     it("adds photos at the end of the page, pending until they're checked", async () => {
       const first = await addReadyPhoto();
-      const pending = await createPendingPhoto(db, alice, pageId, newPhoto());
+      const pending = await createPendingItem(db, alice, pageId, newPhoto());
       expect(pending.status).toBe("created");
       expect(await idsInOrder()).toEqual([first.id]);
 
       if (pending.status !== "created") return;
-      await markPhotoReady(db, alice, pending.photo.id);
-      expect(await idsInOrder()).toEqual([first.id, pending.photo.id]);
+      await markItemReady(db, alice, pending.item.id);
+      expect(await idsInOrder()).toEqual([first.id, pending.item.id]);
     });
 
     it("lets an editor manage photos too", async () => {
@@ -119,18 +119,18 @@ describe("photo queries", () => {
 
       const photo = await addReadyPhoto(editor);
       expect(
-        await updatePhotoDetails(db, editor, photo.id, {
+        await updateItemDetails(db, editor, photo.id, {
           altText: "Fluffy in a box",
           caption: null,
           takenOn: "2022-05-13",
         }),
       ).toMatchObject({ altText: "Fluffy in a box", takenOn: "2022-05-13" });
-      expect(await deletePhoto(db, editor, photo.id)).toEqual({ storageKey: photo.storageKey });
+      expect(await deleteItem(db, editor, photo.id)).toEqual({ storageKey: photo.storageKey });
     });
 
     it("counts storage against the uploader, pending uploads and every album included", async () => {
       await addReadyPhoto(alice, pageId, { bytes: 1000 });
-      await createPendingPhoto(db, alice, pageId, newPhoto({ bytes: 500 }));
+      await createPendingItem(db, alice, pageId, newPhoto({ bytes: 500 }));
       const otherPage = await addPage(alice, "Naps");
       await addReadyPhoto(alice, otherPage.id, { bytes: 250 });
       await addReadyPhoto(bobsOwnAlbum, (await addPage(bobsOwnAlbum, "Bob's page")).id, {
@@ -141,17 +141,17 @@ describe("photo queries", () => {
 
     it("refuses a photo that would go over the uploader's storage", async () => {
       await addReadyPhoto(alice, pageId, { bytes: storageQuotaBytes - 1000 });
-      expect((await createPendingPhoto(db, alice, pageId, newPhoto({ bytes: 1001 }))).status).toBe(
+      expect((await createPendingItem(db, alice, pageId, newPhoto({ bytes: 1001 }))).status).toBe(
         "over-quota",
       );
-      expect((await createPendingPhoto(db, alice, pageId, newPhoto({ bytes: 1000 }))).status).toBe(
+      expect((await createPendingItem(db, alice, pageId, newPhoto({ bytes: 1000 }))).status).toBe(
         "created",
       );
     });
 
     it("refuses a photo on a full page", async () => {
-      await db.insert(photos).values(
-        Array.from({ length: maxPhotosPerPage }, (_, position) => ({
+      await db.insert(mediaItems).values(
+        Array.from({ length: maxItemsPerPage }, (_, position) => ({
           pageId,
           uploadedBy: alice.userId,
           status: "ready" as const,
@@ -162,31 +162,31 @@ describe("photo queries", () => {
           bytes: 1,
         })),
       );
-      expect((await createPendingPhoto(db, alice, pageId, newPhoto())).status).toBe("page-full");
+      expect((await createPendingItem(db, alice, pageId, newPhoto())).status).toBe("page-full");
     });
 
     it("moves a photo to a position, clamped to the page", async () => {
       const [a, b, c] = [await addReadyPhoto(), await addReadyPhoto(), await addReadyPhoto()];
       if (!a || !b || !c) throw new Error("Photos were not created");
 
-      expect(await movePhoto(db, alice, c.id, 1)).toEqual({
+      expect(await moveItem(db, alice, c.id, 1)).toEqual({
         status: "moved",
         position: 1,
         total: 3,
       });
       expect(await idsInOrder()).toEqual([c.id, a.id, b.id]);
 
-      expect(await movePhoto(db, alice, c.id, 99)).toMatchObject({ position: 3 });
+      expect(await moveItem(db, alice, c.id, 99)).toMatchObject({ position: 3 });
       expect(await idsInOrder()).toEqual([a.id, b.id, c.id]);
     });
 
     it("rejects details that break the field rules", async () => {
       const photo = await addReadyPhoto();
       await expect(
-        updatePhotoDetails(db, alice, photo.id, { altText: "", caption: null, takenOn: null }),
+        updateItemDetails(db, alice, photo.id, { altText: "", caption: null, takenOn: null }),
       ).rejects.toThrow();
       await expect(
-        updatePhotoDetails(db, alice, photo.id, {
+        updateItemDetails(db, alice, photo.id, {
           altText: null,
           caption: "x".repeat(301),
           takenOn: null,
@@ -199,30 +199,30 @@ describe("photo queries", () => {
     it("can't see, change, move or delete another album's photos", async () => {
       const photo = await addReadyPhoto();
 
-      expect(await listPhotos(db, bobsOwnAlbum, pageId)).toBeNull();
-      expect(await findPhoto(db, bobsOwnAlbum, photo.id)).toBeNull();
+      expect(await listItems(db, bobsOwnAlbum, pageId)).toBeNull();
+      expect(await findItem(db, bobsOwnAlbum, photo.id)).toBeNull();
       expect(
-        await updatePhotoDetails(db, bobsOwnAlbum, photo.id, {
+        await updateItemDetails(db, bobsOwnAlbum, photo.id, {
           altText: "Mine now",
           caption: null,
           takenOn: null,
         }),
       ).toBeNull();
-      expect(await movePhoto(db, bobsOwnAlbum, photo.id, 1)).toEqual({ status: "not-found" });
-      expect(await deletePhoto(db, bobsOwnAlbum, photo.id)).toBeNull();
-      expect(await markPhotoReady(db, bobsOwnAlbum, photo.id)).toBeNull();
-      expect(await findPhoto(db, alice, photo.id)).toMatchObject({ altText: null });
+      expect(await moveItem(db, bobsOwnAlbum, photo.id, 1)).toEqual({ status: "not-found" });
+      expect(await deleteItem(db, bobsOwnAlbum, photo.id)).toBeNull();
+      expect(await markItemReady(db, bobsOwnAlbum, photo.id)).toBeNull();
+      expect(await findItem(db, alice, photo.id)).toMatchObject({ altText: null });
     });
 
     it("can't add photos to another album's page", async () => {
-      expect((await createPendingPhoto(db, bobsOwnAlbum, pageId, newPhoto())).status).toBe(
+      expect((await createPendingItem(db, bobsOwnAlbum, pageId, newPhoto())).status).toBe(
         "page-not-found",
       );
     });
 
     it("finds nothing for IDs that aren't UUIDs", async () => {
-      expect(await findPhoto(db, alice, "not-a-uuid")).toBeNull();
-      expect(await listPhotos(db, alice, "not-a-uuid")).toBeNull();
+      expect(await findItem(db, alice, "not-a-uuid")).toBeNull();
+      expect(await listItems(db, alice, "not-a-uuid")).toBeNull();
     });
   });
 
@@ -235,11 +235,11 @@ describe("photo queries", () => {
       const photo = await addReadyPhoto();
       const otherPage = await addPage(alice, "Naps");
       const elsewhere = await addReadyPhoto(alice, otherPage.id);
-      const pending = await createPendingPhoto(db, alice, pageId, newPhoto());
+      const pending = await createPendingItem(db, alice, pageId, newPhoto());
       if (pending.status !== "created") throw new Error("Photo was not created");
 
       expect(await setPageCover(db, alice, pageId, elsewhere.id)).toBe(false);
-      expect(await setPageCover(db, alice, pageId, pending.photo.id)).toBe(false);
+      expect(await setPageCover(db, alice, pageId, pending.item.id)).toBe(false);
       expect(await setPageCover(db, bobsOwnAlbum, pageId, photo.id)).toBe(false);
       expect(await coverOf(pageId)).toBeNull();
 
@@ -250,7 +250,7 @@ describe("photo queries", () => {
     it("falls back to no choice when the cover photo is deleted", async () => {
       const photo = await addReadyPhoto();
       await setPageCover(db, alice, pageId, photo.id);
-      await deletePhoto(db, alice, photo.id);
+      await deleteItem(db, alice, photo.id);
       expect(await coverOf(pageId)).toBeNull();
     });
 
@@ -276,19 +276,19 @@ describe("photo queries", () => {
   describe("deleting pages and albums", () => {
     it("returns the storage keys of the page's photos, pending ones included", async () => {
       const ready = await addReadyPhoto();
-      const pending = await createPendingPhoto(db, alice, pageId, newPhoto());
+      const pending = await createPendingItem(db, alice, pageId, newPhoto());
       const otherPage = await addPage(alice, "Naps");
       await addReadyPhoto(alice, otherPage.id);
       if (pending.status !== "created") throw new Error("Photo was not created");
 
       expect(await deletePage(db, bobsOwnAlbum, pageId)).toBeNull();
-      expect(await listPhotos(db, alice, pageId)).toHaveLength(1);
+      expect(await listItems(db, alice, pageId)).toHaveLength(1);
 
       const deleted = await deletePage(db, alice, pageId);
       expect(deleted?.storageKeys.sort()).toEqual(
-        [ready.storageKey, pending.photo.storageKey].sort(),
+        [ready.storageKey, pending.item.storageKey].sort(),
       );
-      expect(await listPhotos(db, alice, otherPage.id)).toHaveLength(1);
+      expect(await listItems(db, alice, otherPage.id)).toHaveLength(1);
     });
 
     it("returns the storage keys of every photo in the album", async () => {
@@ -307,12 +307,12 @@ describe("photo queries", () => {
   describe("for visitors", () => {
     it("shows the ready photos of a page for everyone", async () => {
       const photo = await addReadyPhoto();
-      await createPendingPhoto(db, alice, pageId, newPhoto());
+      await createPendingItem(db, alice, pageId, newPhoto());
       const everyone = toAlbumAccess(alice.albumId, "grant", {
         kind: "audiences",
         audienceIds: [],
       });
-      expect((await listVisitorPhotos(db, everyone, pageId))?.map((p) => p.id)).toEqual([photo.id]);
+      expect((await listVisitorItems(db, everyone, pageId))?.map((p) => p.id)).toEqual([photo.id]);
     });
 
     it("shows a limited page's photos only to its audiences", async () => {
@@ -332,10 +332,10 @@ describe("photo queries", () => {
         kind: "audiences",
         audienceIds: [friends],
       });
-      expect((await listVisitorPhotos(db, asFamily, limited.id))?.map((p) => p.id)).toEqual([
+      expect((await listVisitorItems(db, asFamily, limited.id))?.map((p) => p.id)).toEqual([
         photo.id,
       ]);
-      expect(await listVisitorPhotos(db, asFriends, limited.id)).toBeNull();
+      expect(await listVisitorItems(db, asFriends, limited.id)).toBeNull();
     });
 
     it("hides a page whose audiences were all deleted", async () => {
@@ -351,21 +351,21 @@ describe("photo queries", () => {
         kind: "audiences",
         audienceIds: [family],
       });
-      expect(await listVisitorPhotos(db, asFamily, limited.id)).toBeNull();
+      expect(await listVisitorItems(db, asFamily, limited.id)).toBeNull();
     });
 
     it("never shows another album's photos, whatever the access", async () => {
       await addReadyPhoto();
       const toBobsAlbum = toAlbumAccess(bobsOwnAlbum.albumId, "member", { kind: "all" });
-      expect(await listVisitorPhotos(db, toBobsAlbum, pageId)).toBeNull();
+      expect(await listVisitorItems(db, toBobsAlbum, pageId)).toBeNull();
     });
   });
   it("counts each page's ready photos for members", async () => {
     await addReadyPhoto();
     await addReadyPhoto();
-    await createPendingPhoto(db, alice, pageId, newPhoto());
+    await createPendingItem(db, alice, pageId, newPhoto());
     await addReadyPhoto(bobsOwnAlbum, (await addPage(bobsOwnAlbum, "Bob's page")).id);
-    expect([...(await countPhotosByPage(db, alice))]).toEqual([[pageId, 2]]);
+    expect([...(await countItemsByPage(db, alice))]).toEqual([[pageId, 2]]);
   });
 
   describe("in the album's contents for visitors", () => {
@@ -380,7 +380,7 @@ describe("photo queries", () => {
     it("leaves out pages with no photos and no description", async () => {
       const told = await addPage(alice, "Only words", seenByEveryone, "No photos, just a story.");
       const empty = await addPage(alice, "Nothing yet");
-      await createPendingPhoto(db, alice, empty.id, newPhoto());
+      await createPendingItem(db, alice, empty.id, newPhoto());
       await addReadyPhoto();
 
       const { pages: shown, emptyPageIds } = await contents();
@@ -390,9 +390,9 @@ describe("photo queries", () => {
     });
 
     it("shows the chosen cover first, then the earliest other photos", async () => {
-      const photos = [];
-      for (let i = 0; i < 5; i++) photos.push(await addReadyPhoto());
-      const [first, second, third, , fifth] = photos;
+      const added = [];
+      for (let i = 0; i < 5; i++) added.push(await addReadyPhoto());
+      const [first, second, third, , fifth] = added;
       await setPageCover(db, alice, pageId, fifth?.id ?? null);
 
       const [page] = (await contents()).pages;

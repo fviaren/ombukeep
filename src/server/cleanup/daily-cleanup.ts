@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, lt } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
-import { photos } from "@/server/db/schema";
+import { mediaItems } from "@/server/db/schema";
 import { resetDemoAlbums } from "@/server/demo/demo-albums";
 import { removePhotoFiles, retryPendingFileDeletes } from "@/server/storage/file-deletes";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
@@ -13,8 +13,13 @@ const dayMs = 24 * 60 * 60 * 1000;
 // (ADR 0013)
 export const removeAbandonedUploads = async (db: Database, storage: PhotoStorage, now: Date) => {
   const abandoned = await db
-    .delete(photos)
-    .where(and(eq(photos.status, "pending"), lt(photos.createdAt, new Date(now.getTime() - dayMs))))
+    .delete(mediaItems)
+    .where(
+      and(
+        eq(mediaItems.status, "pending"),
+        lt(mediaItems.createdAt, new Date(now.getTime() - dayMs)),
+      ),
+    )
     .returning();
   await removePhotoFiles(
     db,
