@@ -8,7 +8,7 @@ import { accounts, albumMembers, albums, pages, mediaItems, users } from "@/serv
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { createTestDatabase } from "@/test/test-database";
-import { resetDemoAlbums, seedDemoAlbums } from "./demo-albums";
+import { resetDemoAlbums, restoreMissingDemoFiles, seedDemoAlbums } from "./demo-albums";
 
 // Storage in memory, which remembers what's in it
 const memoryStorage = () => {
@@ -19,7 +19,7 @@ const memoryStorage = () => {
     putFile: async (fileKey, bytes) => {
       files.set(fileKey, bytes);
     },
-    readStart: () => Promise.reject(new Error("Not used")),
+    readStart: async (fileKey, length) => files.get(fileKey)?.slice(0, length) ?? null,
     deleteFiles: async (fileKeys) => {
       for (const fileKey of fileKeys) files.delete(fileKey);
     },
@@ -109,4 +109,34 @@ describe("the demo albums (ADR 0014)", () => {
       true,
     );
   }, 30_000);
+
+  describe("on a preview", () => {
+    const seededDemo = async () => {
+      const userId = randomUUID();
+      await db.delete(users).where(eq(users.email, demo.email));
+      await db.insert(users).values({ id: userId, name: "Demo", email: demo.email });
+      const production = memoryStorage();
+      await seedDemoAlbums(db, production.storage, toUserIdFromVerifiedSession(userId));
+      return { userId, production };
+    };
+
+    it("stores the demo again when its files are in another bucket", async () => {
+      const { userId, production } = await seededDemo();
+      const preview = memoryStorage();
+
+      expect(await restoreMissingDemoFiles(db, preview.storage)).toEqual({ reset: true });
+      expect(preview.files.size).toBe(demoPhotoCount * 3);
+      expect(await demoAlbums(userId)).toHaveLength(demo.albums.length);
+      // Production's bucket is never touched
+      expect(production.files.size).toBe(demoPhotoCount * 3);
+    }, 30_000);
+
+    it("leaves the demo alone when its files are there", async () => {
+      const { production } = await seededDemo();
+      const before = new Set(production.files.keys());
+
+      expect(await restoreMissingDemoFiles(db, production.storage)).toEqual({ reset: false });
+      expect(new Set(production.files.keys())).toEqual(before);
+    }, 30_000);
+  });
 });
