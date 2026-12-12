@@ -6,7 +6,7 @@ import { shortLinkCopy } from "@/content/short-links";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { scaledSize } from "@/lib/photo";
 import { db } from "@/server/db/client";
-import { listVisitorPhotos } from "@/server/photos/queries";
+import { listVisitorItems } from "@/server/media/queries";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
 import { PhotoGallery } from "./PhotoGallery";
@@ -123,7 +123,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
   const next = pages[index + 1];
   // Signed only now, after resolveVisit checked this device may see the page
   const photos = await Promise.all(
-    ((await listVisitorPhotos(db, visit.access, page.id)) ?? []).map(async (photo) => ({
+    ((await listVisitorItems(db, visit.access, page.id)) ?? []).map(async (photo) => ({
       id: photo.id,
       src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "medium")),
       ...scaledSize(photo, "medium"),

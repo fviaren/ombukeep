@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
-import { listPhotos } from "@/server/photos/queries";
+import { listItems } from "@/server/media/queries";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
 import {
@@ -28,7 +28,7 @@ const loadPhoto = async (params: PhotoPageProps["params"]) => {
   const { albumId, pageId, photoId } = await params;
   const membership = await requireMembership(albumId);
   const page = await findPage(db, membership, pageId);
-  const photos = page ? ((await listPhotos(db, membership, page.id)) ?? []) : [];
+  const photos = page ? ((await listItems(db, membership, page.id)) ?? []) : [];
   const index = photos.findIndex((photo) => photo.id === photoId);
   const photo = photos[index];
   if (!page || !photo) notFound();

@@ -4,12 +4,8 @@ import { useRouter } from "next/navigation";
 import type { DragEvent } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button/Button";
-import {
-  acceptedPhotoTypes,
-  maxConcurrentUploads,
-  maxPhotosPerPage,
-  photoSizes,
-} from "@/lib/photo";
+import { maxItemsPerPage } from "@/lib/media";
+import { acceptedPhotoTypes, maxConcurrentUploads, photoSizes } from "@/lib/photo";
 import type { LeaveWarning } from "../(photos)/LeaveWarnings";
 import { useLeaveWarning } from "../(photos)/LeaveWarnings";
 import { finishPhotoUploadAction, startPhotoUploadAction } from "./actions";
@@ -222,7 +218,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
 
   const inProgress = items.filter((item) => item.status !== "done" && item.status !== "failed");
   const added = items.filter((item) => item.status === "done").length;
-  const placesLeft = Math.max(0, maxPhotosPerPage - photoCount - inProgress.length);
+  const placesLeft = Math.max(0, maxItemsPerPage - photoCount - inProgress.length);
 
   const addFiles = (files: readonly File[]) => {
     const photos = files.filter(isAccepted).toSorted(byName);
@@ -233,7 +229,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
       leftOut.length > 0 &&
         `${listNames(leftOut)} ${leftOut.length === 1 ? "was" : "were"} left out: only JPEG, PNG and WebP photos can be added.`,
       notFitting.length > 0 &&
-        `${listNames(notFitting)} ${notFitting.length === 1 ? "wasn't" : "weren't"} added: a page holds up to ${maxPhotosPerPage} photos.`,
+        `${listNames(notFitting)} ${notFitting.length === 1 ? "wasn't" : "weren't"} added: a page holds up to ${maxItemsPerPage} photos.`,
     ].filter(Boolean);
     setNotice(messages.length > 0 ? { id: nextId.current++, text: messages.join(" ") } : null);
     if (fitting.length === 0) return;
@@ -359,7 +355,7 @@ export const PhotoUploader = ({ albumId, pageId, photoCount }: PhotoUploaderProp
         {placesLeft < fewPlacesLeft && (
           <p className={styles.hint}>
             {placesLeft === 0
-              ? `This page is full: it holds up to ${maxPhotosPerPage} photos.`
+              ? `This page is full: it holds up to ${maxItemsPerPage} photos.`
               : `${plural(placesLeft, "place", "places")} left on this page.`}
           </p>
         )}

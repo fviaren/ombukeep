@@ -5,7 +5,7 @@ import type { AlbumAccess } from "@/server/access/album-access";
 import { hasVisitorPassword } from "@/server/access/audiences";
 import { visiblePages } from "@/server/access/visible-pages";
 import type { Database } from "@/server/db/client";
-import { albums, pages, photos } from "@/server/db/schema";
+import { albums, pages, mediaItems } from "@/server/db/schema";
 import { toPage } from "@/server/pages/queries";
 import { ensureAlbumShortLinks } from "@/server/short-links/queries";
 
@@ -35,19 +35,19 @@ const loadPagePhotos = async (
 
   const ranked = db
     .select({
-      id: photos.id,
-      pageId: photos.pageId,
-      storageKey: photos.storageKey,
-      width: photos.width,
-      height: photos.height,
-      altText: photos.altText,
-      rank: sql<number>`row_number() over (partition by ${photos.pageId} order by ${photos.position}, ${photos.createdAt})`.as(
+      id: mediaItems.id,
+      pageId: mediaItems.pageId,
+      storageKey: mediaItems.storageKey,
+      width: mediaItems.width,
+      height: mediaItems.height,
+      altText: mediaItems.altText,
+      rank: sql<number>`row_number() over (partition by ${mediaItems.pageId} order by ${mediaItems.position}, ${mediaItems.createdAt})`.as(
         "rank",
       ),
-      count: sql<number>`count(*) over (partition by ${photos.pageId})`.as("count"),
+      count: sql<number>`count(*) over (partition by ${mediaItems.pageId})`.as("count"),
     })
-    .from(photos)
-    .where(and(inArray(photos.pageId, pageIds), eq(photos.status, "ready")))
+    .from(mediaItems)
+    .where(and(inArray(mediaItems.pageId, pageIds), eq(mediaItems.status, "ready")))
     .as("ranked");
   const rows = await db
     .select()

@@ -14,7 +14,7 @@ import { photoFileKey } from "@/server/storage/photo-files";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { commentSegment, exifSegment, jpegBytes } from "@/test/jpeg-bytes";
 import { createTestDatabase, createTestUser } from "@/test/test-database";
-import { findPhoto, listPhotos } from "./queries";
+import { findItem, listItems } from "./queries";
 import type { StartUploadResult } from "./uploads";
 import { finishUpload, startUpload } from "./uploads";
 
@@ -93,10 +93,10 @@ describe("photo uploads", () => {
       requestFor(made, "2022-05-13"),
     );
     const photoId = await upload(started, made);
-    expect(await listPhotos(db, alice, pageId)).toEqual([]);
+    expect(await listItems(db, alice, pageId)).toEqual([]);
 
     expect(await finishUpload(db, local.storage, alice, photoId)).toEqual({ status: "ready" });
-    expect(await listPhotos(db, alice, pageId)).toMatchObject([
+    expect(await listItems(db, alice, pageId)).toMatchObject([
       { id: photoId, width: 1600, height: 1200, takenOn: "2022-05-13" },
     ]);
     // Finishing twice does nothing
@@ -115,10 +115,10 @@ describe("photo uploads", () => {
       await startUpload(db, local.storage, alice, pageId, requestFor(made)),
       made,
     );
-    const photo = await findPhoto(db, alice, photoId);
+    const photo = await findItem(db, alice, photoId);
 
     expect(await finishUpload(db, local.storage, alice, photoId)).toEqual({ status: "rejected" });
-    expect(await findPhoto(db, alice, photoId)).toBeNull();
+    expect(await findItem(db, alice, photoId)).toBeNull();
     expect(await local.storage.readStart(photoFileKey(photo!.storageKey, "large"), 2)).toBeNull();
   });
 
@@ -135,7 +135,7 @@ describe("photo uploads", () => {
       );
       expect(await finishUpload(db, local.storage, alice, photoId)).toEqual({ status: "rejected" });
     }
-    expect(await listPhotos(db, alice, pageId)).toEqual([]);
+    expect(await listItems(db, alice, pageId)).toEqual([]);
   });
 
   it("deletes a photo whose files never arrived", async () => {
@@ -166,7 +166,7 @@ describe("photo uploads", () => {
       requestFor(files()),
     );
     expect(started).toEqual({ status: "demo" });
-    expect(await listPhotos(db, demoAlbum, demoPage.id)).toEqual([]);
+    expect(await listItems(db, demoAlbum, demoPage.id)).toEqual([]);
   });
 
   it("refuses requests that don't describe what the browser makes", async () => {
@@ -197,6 +197,6 @@ describe("photo uploads", () => {
     expect(await finishUpload(db, local.storage, bobsOwnAlbum, photoId)).toEqual({
       status: "not-found",
     });
-    expect((await findPhoto(db, alice, photoId))?.status).toBe("pending");
+    expect((await findItem(db, alice, photoId))?.status).toBe("pending");
   });
 });
