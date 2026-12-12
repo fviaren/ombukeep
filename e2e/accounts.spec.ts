@@ -163,3 +163,61 @@ test("the password can be shown and is hidden again when the form is sent", asyn
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(password).toHaveAttribute("type", "password");
 });
+
+test.describe("the demo account", () => {
+  // Its login is public, so one visitor must not be able to change it for the
+  // next. Each request is what a visitor could send by hand, bypassing the UI.
+  const changes = [
+    {
+      path: "change-password",
+      data: { currentPassword: demo.password, newPassword: strongPassword() },
+    },
+    { path: "update-user", data: { name: "Someone else" } },
+    { path: "revoke-other-sessions", data: {} },
+    { path: "revoke-sessions", data: {} },
+  ];
+
+  for (const { path, data } of changes) {
+    test(`refuses ${path}`, async ({ page, baseURL }) => {
+      await signIn(page, demo.email, demo.password);
+      await expect(page).toHaveURL(/\/albums$/);
+
+      const response = await page.request.post(`/api/auth/${path}`, {
+        data,
+        headers: { origin: baseURL ?? "" },
+      });
+      expect(response.status()).toBe(403);
+    });
+  }
+
+  test("sends no emails to its address", async ({ page, baseURL }) => {
+    const response = await page.request.post("/api/auth/request-password-reset", {
+      data: { email: demo.email, redirectTo: "/reset-password" },
+      // Its own address, so other tests' resets don't hit the rate limit first
+      headers: {
+        origin: baseURL ?? "",
+        "x-forwarded-for": `10.0.0.${test.info().workerIndex + 1}`,
+      },
+    });
+    expect(response.status()).toBe(403);
+  });
+
+  test("sees only its own device", async ({ page, browser }) => {
+    const otherVisitor = await browser.newContext();
+    const otherPage = await otherVisitor.newPage();
+    await assignOwnIpAddress(otherPage);
+    await signIn(otherPage, demo.email, demo.password);
+    await expect(otherPage).toHaveURL(/\/albums$/);
+    await signIn(page, demo.email, demo.password);
+    await expect(page).toHaveURL(/\/albums$/);
+
+    await page.goto("/account");
+    const sessions = page.getByRole("region", { name: "Where you're signed in" });
+    await expect(sessions.getByRole("listitem")).toHaveCount(1);
+    await expect(sessions.getByText("(this device)")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out on all other devices" })).toHaveCount(
+      0,
+    );
+    await otherVisitor.close();
+  });
+});
