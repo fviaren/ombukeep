@@ -7,12 +7,12 @@ import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findMembership } from "@/server/members/membership";
 import {
-  deletePhoto,
-  listPhotos,
-  movePhoto,
+  deleteItem,
+  listItems,
+  moveItem,
   setPageCover,
-  updatePhotoDetails,
-} from "@/server/photos/queries";
+  updateItemDetails,
+} from "@/server/media/queries";
 import { removePhotoFiles } from "@/server/storage/file-deletes";
 import { photoStorage } from "@/server/storage/storage";
 import { parsePhotoDetails, readPhotoDetailsValues } from "./details-form";
@@ -71,7 +71,7 @@ export const savePhotoDetailsAction = async (
     };
   }
 
-  const photos = (await listPhotos(db, membership, pageId)) ?? [];
+  const photos = (await listItems(db, membership, pageId)) ?? [];
   const index = photos.findIndex((photo) => photo.id === photoId);
   const current = photos[index];
   if (!current) return gone(values);
@@ -81,7 +81,7 @@ export const savePhotoDetailsAction = async (
     current.caption !== parsed.data.caption ||
     current.takenOn !== parsed.data.takenOn;
   if (isChanged) {
-    const saved = await updatePhotoDetails(db, membership, photoId, parsed.data);
+    const saved = await updateItemDetails(db, membership, photoId, parsed.data);
     if (!saved || saved.pageId !== pageId) return gone(values);
     refresh(albumId, pageId);
   }
@@ -113,7 +113,7 @@ export const movePhotoAction = async (
   toPosition: number,
 ): Promise<InstantResult> => {
   const membership = await membershipOf(albumId);
-  const moved = membership ? await movePhoto(db, membership, photoId, toPosition) : null;
+  const moved = membership ? await moveItem(db, membership, photoId, toPosition) : null;
   if (moved?.status !== "moved") return notOnPage;
   refresh(albumId, pageId);
   return { status: "done", message: `Moved to ${moved.position}.` };
@@ -123,7 +123,7 @@ export const movePhotoAction = async (
 // it was falls back to its first photo.
 export const deletePhotoAction = async (albumId: string, pageId: string, photoId: string) => {
   const membership = await membershipOf(albumId);
-  const deleted = membership ? await deletePhoto(db, membership, photoId) : null;
+  const deleted = membership ? await deleteItem(db, membership, photoId) : null;
   if (membership && deleted) {
     await removePhotoFiles(db, photoStorage, [deleted.storageKey]);
     refresh(albumId, pageId);

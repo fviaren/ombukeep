@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { seenByEveryone } from "@/lib/audience";
 import { createAlbum } from "@/server/albums/queries";
-import { albums, pendingFileDeletes, photos, users } from "@/server/db/schema";
+import { albums, pendingFileDeletes, mediaItems, users } from "@/server/db/schema";
 import { createPage } from "@/server/pages/queries";
-import { createPendingPhoto, markPhotoReady } from "@/server/photos/queries";
+import { createPendingItem, markItemReady } from "@/server/media/queries";
 import { allPhotoFileKeys, newStorageKey } from "@/server/storage/photo-files";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
@@ -55,7 +55,7 @@ describe("the daily cleanup", () => {
     for (const { ready, hoursAgo } of entries) {
       const storageKey = newStorageKey();
       keys.push(storageKey);
-      const created = await createPendingPhoto(db, ownership, page.id, {
+      const created = await createPendingItem(db, ownership, page.id, {
         storageKey,
         width: 1600,
         height: 1200,
@@ -63,11 +63,11 @@ describe("the daily cleanup", () => {
         takenOn: null,
       });
       if (created.status !== "created") throw new Error(created.status);
-      if (ready) await markPhotoReady(db, ownership, created.photo.id);
+      if (ready) await markItemReady(db, ownership, created.item.id);
       await db
-        .update(photos)
+        .update(mediaItems)
         .set({ createdAt: new Date(Date.now() - hoursAgo * hourMs) })
-        .where(eq(photos.id, created.photo.id));
+        .where(eq(mediaItems.id, created.item.id));
     }
     return keys;
   };
@@ -81,7 +81,7 @@ describe("the daily cleanup", () => {
     const { storage, deleted } = fakeStorage();
 
     expect(await removeAbandonedUploads(db, storage, new Date())).toBe(1);
-    const left = (await db.select().from(photos)).map((photo) => photo.storageKey).sort();
+    const left = (await db.select().from(mediaItems)).map((photo) => photo.storageKey).sort();
     expect(left).toEqual([recent, ready].sort());
     expect(deleted.sort()).toEqual(allPhotoFileKeys(abandoned!).sort());
   });

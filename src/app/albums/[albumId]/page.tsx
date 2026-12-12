@@ -14,7 +14,7 @@ import { requireMembership } from "@/server/auth/session";
 import { isOwner } from "@/server/members/membership";
 import { db } from "@/server/db/client";
 import { listPageAudienceIds, listPages } from "@/server/pages/queries";
-import { countPhotosByPage } from "@/server/photos/queries";
+import { countItemsByPage } from "@/server/media/queries";
 import { ensureShortLink } from "@/server/short-links/queries";
 import styles from "./page.module.css";
 import { PageList } from "./PageList";
@@ -31,7 +31,7 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
   const album = await findAlbum(db, membership);
   if (!album) notFound();
   const pages = await listPages(db, membership);
-  const photoCounts = await countPhotosByPage(db, membership);
+  const photoCounts = await countItemsByPage(db, membership);
   const hasPassword = await hasVisitorPassword(db, album.id);
   const audienceNames = new Map(
     (await listNamedAudiences(db, membership)).map((audience) => [audience.id, audience.name]),
