@@ -4,6 +4,7 @@ import { SignOutButton } from "@/components/SignOutButton/SignOutButton";
 import { requireUser } from "@/server/auth/session";
 import { listActiveSessions } from "@/server/auth/sessions";
 import { db } from "@/server/db/client";
+import { isDemoUser } from "@/server/demo/is-demo-user";
 import { describeDevice } from "./describe-device";
 import styles from "./page.module.css";
 import { SignOutEverywhereButton } from "./SignOutEverywhereButton";
@@ -14,7 +15,12 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyl
 
 const AccountPage = async () => {
   const { userId, user, session } = await requireUser();
-  const activeSessions = await listActiveSessions(db, userId);
+  // Other demo sessions belong to other visitors, who share its public login,
+  // so the demo sees only its own device and can't sign the others out
+  const isDemo = await isDemoUser(db, userId);
+  const activeSessions = (await listActiveSessions(db, userId)).filter(
+    (active) => !isDemo || active.id === session.id,
+  );
   const hasOtherSessions = activeSessions.some((active) => active.id !== session.id);
 
   return (
