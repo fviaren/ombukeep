@@ -38,3 +38,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0018](0018-file-names-in-upload-messages.md)              | File names in upload messages              | Accepted                                           |
 | [0019](0019-buttons-and-alignment.md)                      | Buttons and alignment                      | Accepted                                           |
 | [0020](0020-demo-photos-and-daily-reset.md)                | Demo photos, uploads and a daily reset     | Accepted                                           |
+| [0021](0021-video-details.md)                              | Video details                              | Accepted                                           |

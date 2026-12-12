@@ -166,8 +166,17 @@ are now M8 and M9.
 ### M9. Videos
 
 - Convert in the browser, upload to storage, with progress and a fallback for
-  browsers that can't convert.
-- Signed playback in an accessible player.
+  browsers that can't convert (ADR 0006).
+- Photos and videos become one list of media items, in one order per page.
+  A video's poster can be a cover. Every video thumbnail shows a play symbol
+  and its duration, for owners, editors and visitors (ADR 0021).
+- Signed playback in the browser's own player, inside a frame of our own
+  design, chosen from mockups (retro TV, film strip, VHS label). Links are
+  renewed during playback.
+- Editing a video's description, caption and date, like a photo's.
+- Copy: "No photos or videos yet", the demo note, the home page and the
+  README. One short demo clip of Fluffy.
+- Seven pull requests, each safe on the live site (ADR 0021, decision 10).
 - **Done when** a video uploaded from a phone plays for an allowed viewer,
   and only for them.
 
