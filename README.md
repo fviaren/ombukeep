@@ -1,8 +1,7 @@
 # Ombukeep
 
-A private digital scrapbook for the moments worth keeping: a
-baby's first year, a wedding, a trip, a pet, a celebration or a whole life
-story.
+A private digital scrapbook for the moments worth keeping: a trip, a wedding,
+a child growing up, a pet or a whole life story.
 
 **Live at [www.ombukeep.com](https://www.ombukeep.com).** To look around,
 sign in as `demo@example.com` with the password `try-the-ombukeep-demo`. The
