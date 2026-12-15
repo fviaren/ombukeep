@@ -27,8 +27,8 @@ const AlbumsPage = async () => {
           <div className={styles.empty}>
             <h2>Start your first album, {user.name}</h2>
             <p>
-              An album can be anything worth remembering: a baby&apos;s first year, a wedding, a
-              trip or a whole life story.
+              An album can be anything worth remembering: a trip, a wedding, a child growing up, a
+              pet or a whole life story.
             </p>
             <div>
               <ButtonLink href="/albums/new">New album</ButtonLink>

@@ -3,10 +3,9 @@
 The product is **Ombukeep** (ombukeep.com; this repository started under the
 working title "scrapbook"). A private digital
 scrapbook for anything worth remembering in pictures, videos and words: a
-baby's first year, a wedding, a trip, a pet, a celebration, a life story, a
-commemoration. Albums contain pages. Each page has a title, a description,
-photos and videos, and its own printable QR code that family and friends can
-scan to see the page online.
+trip, a wedding, a child growing up, a pet, a life story. Albums contain
+pages. Each page has a title, a description, photos and videos, and its own
+printable QR code that family and friends can scan to see the page online.
 
 These rules apply to any AI agent working in this repository. More rules will
 be added over time.
