@@ -1,8 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { pendingFileDeletes } from "@/server/db/schema";
 import { createTestDatabase } from "@/test/test-database";
-import { removePhotoFiles, retryPendingFileDeletes } from "./file-deletes";
-import { allPhotoFileKeys, newStorageKey } from "./photo-files";
+import { unusedStorage } from "@/test/unused-storage";
+import { removeItemFiles, retryPendingFileDeletes } from "./file-deletes";
+import { allMediaFileKeys, newStorageKey } from "./photo-files";
 import type { PhotoStorage } from "./photo-storage";
 
 // Storage that's either reachable or down, and remembers what it deleted
@@ -10,10 +11,7 @@ const fakeStorage = () => {
   const deleted: string[] = [];
   let down = false;
   const storage: PhotoStorage = {
-    signUpload: () => Promise.reject(new Error("Not used")),
-    signDownload: () => Promise.reject(new Error("Not used")),
-    putFile: () => Promise.reject(new Error("Not used")),
-    readStart: () => Promise.reject(new Error("Not used")),
+    ...unusedStorage,
     deleteFiles: async (fileKeys) => {
       if (down) throw new Error("Storage is down");
       deleted.push(...fileKeys);
@@ -39,8 +37,8 @@ describe("removing photo files", () => {
   it("deletes every size of each photo", async () => {
     const fake = fakeStorage();
     const keys = [newStorageKey(), newStorageKey()];
-    await removePhotoFiles(db, fake.storage, keys);
-    expect(fake.deleted).toEqual(keys.flatMap(allPhotoFileKeys));
+    await removeItemFiles(db, fake.storage, keys);
+    expect(fake.deleted).toEqual(keys.flatMap(allMediaFileKeys));
     expect(await pending()).toEqual([]);
   });
 
@@ -48,8 +46,8 @@ describe("removing photo files", () => {
     const fake = fakeStorage();
     const keys = [newStorageKey(), newStorageKey()];
     fake.setDown(true);
-    await removePhotoFiles(db, fake.storage, keys);
-    await removePhotoFiles(db, fake.storage, [keys[0]!]);
+    await removeItemFiles(db, fake.storage, keys);
+    await removeItemFiles(db, fake.storage, [keys[0]!]);
     expect(await pending()).toEqual([...keys].sort());
 
     expect(await retryPendingFileDeletes(db, fake.storage)).toEqual({ deleted: 0, failed: true });
@@ -57,7 +55,7 @@ describe("removing photo files", () => {
 
     fake.setDown(false);
     expect(await retryPendingFileDeletes(db, fake.storage)).toEqual({ deleted: 2, failed: false });
-    expect(fake.deleted.sort()).toEqual(keys.flatMap(allPhotoFileKeys).sort());
+    expect(fake.deleted.sort()).toEqual(keys.flatMap(allMediaFileKeys).sort());
     expect(await pending()).toEqual([]);
   });
 });

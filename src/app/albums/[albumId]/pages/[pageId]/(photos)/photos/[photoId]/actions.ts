@@ -13,7 +13,7 @@ import {
   setPageCover,
   updateItemDetails,
 } from "@/server/media/queries";
-import { removePhotoFiles } from "@/server/storage/file-deletes";
+import { removeItemFiles } from "@/server/storage/file-deletes";
 import { photoStorage } from "@/server/storage/storage";
 import { parsePhotoDetails, readPhotoDetailsValues } from "./details-form";
 
@@ -125,7 +125,7 @@ export const deletePhotoAction = async (albumId: string, pageId: string, photoId
   const membership = await membershipOf(albumId);
   const deleted = membership ? await deleteItem(db, membership, photoId) : null;
   if (membership && deleted) {
-    await removePhotoFiles(db, photoStorage, [deleted.storageKey]);
+    await removeItemFiles(db, photoStorage, [deleted.storageKey]);
     refresh(albumId, pageId);
   }
   redirect(pageHrefOf(albumId, pageId));

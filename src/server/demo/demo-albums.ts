@@ -15,7 +15,7 @@ import type { AlbumMembership } from "@/server/members/membership";
 import { findOwnership } from "@/server/members/membership";
 import { createPage } from "@/server/pages/queries";
 import { createPendingItem, markItemReady, updateItemDetails } from "@/server/media/queries";
-import { removePhotoFiles } from "@/server/storage/file-deletes";
+import { removeItemFiles } from "@/server/storage/file-deletes";
 import { newStorageKey, photoFileKey } from "@/server/storage/photo-files";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import type { UserId } from "@/server/user-id";
@@ -119,7 +119,7 @@ export const resetDemoAlbums = async (database: Database, storage: PhotoStorage)
   for (const { albumId } of owned) {
     const ownership = await findOwnership(database, userId, albumId);
     const deleted = ownership ? await deleteAlbum(database, ownership) : null;
-    if (deleted) await removePhotoFiles(database, storage, deleted.storageKeys);
+    if (deleted) await removeItemFiles(database, storage, deleted.storageKeys);
   }
   await seedDemoAlbums(database, storage, userId);
   return { reset: true };

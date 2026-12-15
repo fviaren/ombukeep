@@ -81,6 +81,8 @@ export type NewMediaItem = {
   height: number;
   bytes: number;
   takenOn: string | null;
+  // Only videos have one, so it also says which kind the item is
+  durationMs?: number;
 };
 
 export type CreateItemResult =
@@ -123,6 +125,8 @@ export const createPendingItem = async (
       height: photo.height,
       bytes: photo.bytes,
       takenOn: photo.takenOn,
+      kind: photo.durationMs === undefined ? "photo" : "video",
+      durationMs: photo.durationMs,
     })
     .returning();
   if (!row) throw new Error("Photo was not created");

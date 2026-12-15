@@ -5,24 +5,27 @@ import { createAlbum } from "@/server/albums/queries";
 import { albums, pendingFileDeletes, mediaItems, users } from "@/server/db/schema";
 import { createPage } from "@/server/pages/queries";
 import { createPendingItem, markItemReady } from "@/server/media/queries";
-import { allPhotoFileKeys, newStorageKey } from "@/server/storage/photo-files";
+import { allMediaFileKeys, newStorageKey } from "@/server/storage/photo-files";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { createTestDatabase, createTestUser } from "@/test/test-database";
+import { unusedStorage } from "@/test/unused-storage";
 import { removeAbandonedUploads, runDailyCleanup } from "./daily-cleanup";
 
 const fakeStorage = () => {
   const deleted: string[] = [];
+  const cancelledBefore: Date[] = [];
   const storage: PhotoStorage = {
-    signUpload: () => Promise.reject(new Error("Not used")),
-    signDownload: () => Promise.reject(new Error("Not used")),
-    putFile: () => Promise.reject(new Error("Not used")),
-    readStart: () => Promise.reject(new Error("Not used")),
+    ...unusedStorage,
+    cancelUnfinishedParts: async (openedBefore) => {
+      cancelledBefore.push(openedBefore);
+      return 2;
+    },
     deleteFiles: async (fileKeys) => {
       deleted.push(...fileKeys);
     },
   };
-  return { storage, deleted };
+  return { storage, deleted, cancelledBefore };
 };
 
 const hourMs = 60 * 60 * 1000;
@@ -83,16 +86,19 @@ describe("the daily cleanup", () => {
     expect(await removeAbandonedUploads(db, storage, new Date())).toBe(1);
     const left = (await db.select().from(mediaItems)).map((photo) => photo.storageKey).sort();
     expect(left).toEqual([recent, ready].sort());
-    expect(deleted.sort()).toEqual(allPhotoFileKeys(abandoned!).sort());
+    expect(deleted.sort()).toEqual(allMediaFileKeys(abandoned!).sort());
   });
 
   it("runs every part and says which ones worked", async () => {
     await pageWith([{ ready: false, hoursAgo: 30 }]);
-    const { storage } = fakeStorage();
+    const { storage, cancelledBefore } = fakeStorage();
+    const now = new Date();
 
-    const summary = await runDailyCleanup(db, storage, { now: new Date(), resetDemo: false });
+    const summary = await runDailyCleanup(db, storage, { now, resetDemo: false });
+    expect(cancelledBefore).toEqual([new Date(now.getTime() - 24 * hourMs)]);
     expect(summary).toEqual({
       abandonedUploads: { ok: true, result: 1 },
+      unfinishedVideos: { ok: true, result: 2 },
       fileDeletes: { ok: true, result: { deleted: 0, failed: false } },
       demo: { ok: true, result: { reset: false } },
     });

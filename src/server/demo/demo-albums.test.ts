@@ -8,14 +8,14 @@ import { accounts, albumMembers, albums, pages, mediaItems, users } from "@/serv
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { createTestDatabase } from "@/test/test-database";
+import { unusedStorage } from "@/test/unused-storage";
 import { resetDemoAlbums, restoreMissingDemoFiles, seedDemoAlbums } from "./demo-albums";
 
 // Storage in memory, which remembers what's in it
 const memoryStorage = () => {
   const files = new Map<string, Uint8Array>();
   const storage: PhotoStorage = {
-    signUpload: () => Promise.reject(new Error("Not used")),
-    signDownload: () => Promise.reject(new Error("Not used")),
+    ...unusedStorage,
     putFile: async (fileKey, bytes) => {
       files.set(fileKey, bytes);
     },

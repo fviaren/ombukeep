@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { LocalStorage } from "./local-storage";
 import { createLocalStorage } from "./local-storage";
-import { allPhotoFileKeys, newStorageKey, photoFileKey } from "./photo-files";
+import { allMediaFileKeys, newStorageKey, photoFileKey, videoFileKey } from "./photo-files";
 
 describe("local photo storage", () => {
   let dir: string;
@@ -126,19 +126,135 @@ describe("local photo storage", () => {
 
   it("reads the start of a file and deletes all sizes", async () => {
     const storageKey = newStorageKey();
-    for (const key of allPhotoFileKeys(storageKey)) {
-      const { url } = await local.storage.signUpload(key, jpeg.length);
-      expect((await upload(url)).status).toBe(200);
+    for (const key of allMediaFileKeys(storageKey)) {
+      await local.storage.putFile(key, jpeg);
     }
     expect(await local.storage.readStart(photoFileKey(storageKey, "thumb"), 2)).toEqual(
       new Uint8Array([0xff, 0xd8]),
     );
 
-    await local.storage.deleteFiles(allPhotoFileKeys(storageKey));
-    for (const key of allPhotoFileKeys(storageKey)) {
+    await local.storage.deleteFiles(allMediaFileKeys(storageKey));
+    for (const key of allMediaFileKeys(storageKey)) {
       expect(await local.storage.readStart(key, 2)).toBeNull();
     }
     // Deleting again is fine: missing files count as deleted
-    await local.storage.deleteFiles(allPhotoFileKeys(storageKey));
+    await local.storage.deleteFiles(allMediaFileKeys(storageKey));
+  });
+});
+
+describe("local video storage", () => {
+  let dir: string;
+  let clock: number;
+  let local: LocalStorage;
+  let fileKey: string;
+  const bytes = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "scrapbook-storage-"));
+    clock = Date.UTC(2026, 11, 15, 10, 20);
+    local = createLocalStorage({ dir, secret: "test-secret", now: () => clock });
+    fileKey = videoFileKey(newStorageKey());
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const putPart = async (url: string, body: Uint8Array) => {
+    const target = new URL(url, "http://localhost");
+    const request = new Request(target, { method: "PUT", body: new Uint8Array(body) });
+    return (await local.handleUpload(request, fileKey)).status;
+  };
+
+  const openUpload = async () => {
+    await local.storage.startParts(fileKey);
+    return (await local.storage.findParts(fileKey))!.uploadId;
+  };
+
+  const stored = async () => {
+    const uploadId = await openUpload();
+    // Out of order, as a retried part would arrive
+    const second = await local.storage.signPart(fileKey, uploadId, 2, 4);
+    const first = await local.storage.signPart(fileKey, uploadId, 1, 6);
+    expect(await putPart(second.url, bytes.subarray(6))).toBe(200);
+    expect(await putPart(first.url, bytes.subarray(0, 6))).toBe(200);
+    const upload = (await local.storage.findParts(fileKey))!;
+    expect(upload.parts.map((part) => [part.number, part.bytes])).toEqual([
+      [1, 6],
+      [2, 4],
+    ]);
+    await local.storage.completeParts(fileKey, upload);
+  };
+
+  const download = async (range?: string) =>
+    local.handleDownload(
+      new Request(new URL(await local.storage.signDownload(fileKey), "http://localhost"), {
+        headers: range ? { range } : {},
+      }),
+      fileKey,
+    );
+
+  it("joins the parts in order and serves the video", async () => {
+    await stored();
+    expect(await local.storage.fileSize(fileKey)).toBe(10);
+    expect(await local.storage.findParts(fileKey)).toBeNull();
+    const response = await download();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("video/mp4");
+    expect(response.headers.get("accept-ranges")).toBe("bytes");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+  });
+
+  it.each([
+    ["bytes=2-5", "bytes 2-5/10", [2, 3, 4, 5]],
+    ["bytes=7-", "bytes 7-9/10", [7, 8, 9]],
+    ["bytes=-2", "bytes 8-9/10", [8, 9]],
+    ["bytes=8-100", "bytes 8-9/10", [8, 9]],
+  ])("serves the piece asked for with %s", async (range, contentRange, expected) => {
+    await stored();
+    const response = await download(range);
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-range")).toBe(contentRange);
+    expect(response.headers.get("content-length")).toBe(String(expected.length));
+    expect([...new Uint8Array(await response.arrayBuffer())]).toEqual(expected);
+  });
+
+  it("refuses a piece past the end", async () => {
+    await stored();
+    const response = await download("bytes=10-");
+    expect(response.status).toBe(416);
+    expect(response.headers.get("content-range")).toBe("bytes */10");
+  });
+
+  it("refuses a part that isn't the signed size, number or upload", async () => {
+    const uploadId = await openUpload();
+    const { url } = await local.storage.signPart(fileKey, uploadId, 1, 10);
+    expect(await putPart(url, bytes.subarray(1))).toBe(403);
+    for (const [name, value] of [
+      ["partNumber", "2"],
+      ["uploadId", `1-${crypto.randomUUID()}`],
+      ["uploadId", "../../elsewhere"],
+    ] as const) {
+      const changed = new URL(url, "http://localhost");
+      changed.searchParams.set(name, value);
+      expect(await putPart(changed.toString(), bytes)).toBe(403);
+    }
+    clock += 11 * 60 * 1000;
+    expect(await putPart(url, bytes)).toBe(403);
+    expect((await local.storage.findParts(fileKey))?.parts).toEqual([]);
+  });
+
+  it("never takes a whole video in one go", async () => {
+    const { url } = await local.storage.signUpload(fileKey, bytes.length);
+    expect(await putPart(url, bytes)).toBe(403);
+  });
+
+  it("cancels only the uploads opened before the moment given", async () => {
+    const uploadId = await openUpload();
+    const { url } = await local.storage.signPart(fileKey, uploadId, 1, 10);
+    expect(await local.storage.cancelUnfinishedParts(new Date(clock))).toBe(0);
+    expect(await local.storage.cancelUnfinishedParts(new Date(clock + 1))).toBe(1);
+    expect(await local.storage.findParts(fileKey)).toBeNull();
+    expect(await putPart(url, bytes)).toBe(404);
   });
 });
