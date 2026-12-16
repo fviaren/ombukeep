@@ -122,3 +122,32 @@
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-full);
 }
+
+/*
+ * On a phone, everything that can be pressed fills the width: the main button
+ * on its own line, then the pairs that belong together side by side. Labels
+ * line up with them.
+ */
+@media (width < 30rem) {
+  .actions {
+    display: grid;
+  }
+
+  .itemActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    & > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .itemLink {
+    justify-content: center;
+  }
+
+  .seenBy {
+    justify-self: stretch;
+    text-align: center;
+  }
+}
