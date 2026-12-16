@@ -170,9 +170,8 @@ are now M8 and M9.
 - Photos and videos become one list of media items, in one order per page.
   A video's poster can be a cover. Every video thumbnail shows a play symbol
   and its duration, for owners, editors and visitors (ADR 0021).
-- Signed playback in the browser's own player, inside a frame of our own
-  design, chosen from mockups (retro TV, film strip, VHS label). Links are
-  renewed during playback.
+- Signed playback in the browser's own player, inside a film strip frame
+  (ADR 0022). Links are renewed during playback.
 - Editing a video's description, caption and date, like a photo's.
 - Copy: "No photos or videos yet", the demo note, the home page and the
   README. One short demo clip of Fluffy.
@@ -241,9 +240,10 @@ are now M8 and M9.
   mint, espresso in dark mode); the first extra themes could be "Plum",
   "Coral" and "Lilac", which were tried on the M8 design canvas. A theme
   could also change decoration, such as a torn edge instead of the spiral on
-  the album's page sheets. Every theme defines light and dark colours and
-  must pass the same contrast tests. In the code it is an `AlbumTheme`; users see the word
-  "Theme".
+  the album's page sheets, or a retro TV instead of the film strip around
+  videos (drawn on the design canvas in M9, "Videos A"). Every theme defines
+  light and dark colours and must pass the same contrast tests. In the code
+  it is an `AlbumTheme`; users see the word "Theme".
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
 - **Timeline view:** show an album or a page along a timeline.
