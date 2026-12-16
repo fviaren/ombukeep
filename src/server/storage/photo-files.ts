@@ -11,13 +11,25 @@ export const newStorageKey = () => `photos/${randomUUID()}`;
 
 const uuidPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
+const videoFileName = "video.mp4";
+
 // Only paths of this exact shape are ever signed or served, which also rules
 // out "../" and anything else outside the photos folder
-export const photoFileKeySchema = z
+export const mediaFileKeySchema = z
   .string()
-  .regex(new RegExp(`^photos/${uuidPattern}/(${photoSizes.join("|")})\\.jpg$`));
+  .regex(new RegExp(`^photos/${uuidPattern}/((${photoSizes.join("|")})\\.jpg|video\\.mp4)$`));
 
 export const photoFileKey = (storageKey: string, size: PhotoSize) => `${storageKey}/${size}.jpg`;
 
-export const allPhotoFileKeys = (storageKey: string) =>
-  photoSizes.map((size) => photoFileKey(storageKey, size));
+// A video's own file. Its poster is stored next to it, in the same three
+// sizes as a photo (ADR 0021).
+export const videoFileKey = (storageKey: string) => `${storageKey}/${videoFileName}`;
+
+export const isVideoFileKey = (fileKey: string) => fileKey.endsWith(`/${videoFileName}`);
+
+// Everything that can be in an item's folder, for deleting it. Photos have no
+// video file, and missing files count as deleted.
+export const allMediaFileKeys = (storageKey: string) => [
+  ...photoSizes.map((size) => photoFileKey(storageKey, size)),
+  videoFileKey(storageKey),
+];

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 
-// Photos are shown from, and uploaded straight to, our R2 account's own
+// Photos and videos are shown from, and uploaded straight to, our R2 account's own
 // address (ADR 0005, ADR 0016). Only that account, never all of R2. Without
 // R2 settings, photos come from this site (the local storage).
 const photoStorageOrigin = process.env.R2_ACCOUNT_ID
@@ -18,7 +18,7 @@ const contentSecurityPolicy = [
   `img-src 'self' data: blob:${photoStorageOrigin}`,
   "font-src 'self'",
   `connect-src 'self'${photoStorageOrigin}`,
-  "media-src 'self' blob:",
+  `media-src 'self' blob:${photoStorageOrigin}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

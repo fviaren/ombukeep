@@ -6,6 +6,8 @@ test("sends security headers", async ({ page }) => {
 
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("object-src 'none'");
+  // Tests use the local storage; with R2, only its address is added
+  expect(headers["content-security-policy"]).toContain("media-src 'self' blob:;");
   expect(headers["referrer-policy"]).toBe("no-referrer");
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-frame-options"]).toBe("DENY");

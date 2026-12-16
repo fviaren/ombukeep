@@ -15,10 +15,36 @@ export type PhotoStorage = {
   // The first bytes of a file, to check it without downloading all of it.
   // Null when there's no such file.
   readStart: (fileKey: string, length: number) => Promise<Uint8Array | null>;
+  // A file's size in bytes, or null when there's no such file
+  fileSize: (fileKey: string) => Promise<number | null>;
+  // Videos are uploaded in parts (ADR 0006). This opens an upload for one
+  // file; nothing is stored under its name until completeParts.
+  startParts: (fileKey: string) => Promise<void>;
+  // The upload open for a file and the parts that arrived, as storage itself
+  // reports them. Null when there's none.
+  findParts: (fileKey: string) => Promise<OpenUpload | null>;
+  // A link the browser PUTs one part to, locked to the file, the part and its
+  // exact size. Parts are numbered from 1.
+  signPart: (
+    fileKey: string,
+    uploadId: string,
+    partNumber: number,
+    bytes: number,
+  ) => Promise<SignedUpload>;
+  // Joins the parts into the file
+  completeParts: (fileKey: string, upload: OpenUpload) => Promise<void>;
+  // Cancels uploads opened before a moment and removes their parts. Returns
+  // how many there were.
+  cancelUnfinishedParts: (openedBefore: Date) => Promise<number>;
   // Deletes the files; missing ones count as deleted. Throws when storage
   // can't be reached, so the caller can retry later.
   deleteFiles: (fileKeys: readonly string[]) => Promise<void>;
 };
+
+export type UploadedPart = { number: number; bytes: number; etag: string };
+
+// Parts are in order
+export type OpenUpload = { uploadId: string; parts: readonly UploadedPart[] };
 
 export type SignedUpload = { url: string; headers: Record<string, string> };
 

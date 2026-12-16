@@ -6,16 +6,24 @@ import { maxStoredBytes, photoLongEdge, photoSizes, scaledSize } from "@/lib/pho
 import type { Database } from "@/server/db/client";
 import { isDemoUser } from "@/server/demo/is-demo-user";
 import type { AlbumMembership } from "@/server/members/membership";
-import { removePhotoFiles } from "@/server/storage/file-deletes";
+import { removeItemFiles } from "@/server/storage/file-deletes";
 import { newStorageKey, photoFileKey } from "@/server/storage/photo-files";
 import type { PhotoStorage, SignedUpload } from "@/server/storage/photo-storage";
+import type { MediaItem } from "./queries";
 import { createPendingItem, deleteItem, findItem, markItemReady } from "./queries";
 
 // The upload flow from ADR 0005: the browser asks to add a photo, uploads its
 // three files with signed links, then asks the server to check them. Only
 // then is the photo shown to anyone.
 
-const isoDate = z.iso.date();
+export const takenOnSchema = z.iso.date().nullable();
+
+// A photo's three files, or a video's poster
+export const photoBytesSchema = z.object({
+  thumb: z.number().int().positive().max(maxStoredBytes.thumb),
+  medium: z.number().int().positive().max(maxStoredBytes.medium),
+  large: z.number().int().positive().max(maxStoredBytes.large),
+});
 
 // What the browser says about the files it made. Parsed here, at the
 // boundary, so nothing else trusts it unchecked.
@@ -23,12 +31,8 @@ export const uploadRequestSchema = z
   .object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
-    bytes: z.object({
-      thumb: z.number().int().positive().max(maxStoredBytes.thumb),
-      medium: z.number().int().positive().max(maxStoredBytes.medium),
-      large: z.number().int().positive().max(maxStoredBytes.large),
-    }),
-    takenOn: isoDate.nullable(),
+    bytes: photoBytesSchema,
+    takenOn: takenOnSchema,
   })
   .refine((request) => Math.max(request.width, request.height) <= photoLongEdge.large, {
     message: "The large version is bigger than it should be",
@@ -63,17 +67,25 @@ export const startUpload = async (
   });
   if (created.status !== "created") return { status: created.status };
 
+  return {
+    status: "started",
+    photoId: created.item.id,
+    uploads: await signPhotoUploads(storage, storageKey, bytes),
+  };
+};
+
+export const signPhotoUploads = async (
+  storage: PhotoStorage,
+  storageKey: string,
+  bytes: Record<PhotoSize, number>,
+) => {
   const entries = await Promise.all(
     photoSizes.map(
       async (size) =>
         [size, await storage.signUpload(photoFileKey(storageKey, size), bytes[size])] as const,
     ),
   );
-  return {
-    status: "started",
-    photoId: created.item.id,
-    uploads: Object.fromEntries(entries) as Record<PhotoSize, SignedUpload>,
-  };
+  return Object.fromEntries(entries) as Record<PhotoSize, SignedUpload>;
 };
 
 // Enough to reach the frame header of a JPEG with no metadata, which is
@@ -82,24 +94,15 @@ const headerBytes = 64 * 1024;
 
 export type FinishUploadResult = { status: "ready" | "rejected" | "not-found" };
 
-// Checks each stored file without decoding it (ADR 0005): a JPEG, of the
-// size the photo was declared with, with no metadata. The exact byte size was
-// already enforced by the signed upload link. A photo that fails is deleted
-// with its files.
-export const finishUpload = async (
-  db: Database,
-  storage: PhotoStorage,
-  membership: AlbumMembership,
-  photoId: string,
-): Promise<FinishUploadResult> => {
-  const photo = await findItem(db, membership, photoId);
-  if (!photo || photo.status !== "pending") return { status: "not-found" };
-
+// Checks each stored JPEG without decoding it (ADR 0005): of the size the
+// item was declared with, with no metadata. The exact byte size was already
+// enforced by the signed upload link.
+export const photoFilesAreValid = async (storage: PhotoStorage, item: MediaItem) => {
   const checks = await Promise.all(
     photoSizes.map(async (size) => {
-      const start = await storage.readStart(photoFileKey(photo.storageKey, size), headerBytes);
+      const start = await storage.readStart(photoFileKey(item.storageKey, size), headerBytes);
       const info = start && jpegInfo(start);
-      const expected = scaledSize(photo, size);
+      const expected = scaledSize(item, size);
       return (
         info !== null &&
         !info.hasMetadata &&
@@ -108,14 +111,27 @@ export const finishUpload = async (
       );
     }),
   );
+  return checks.every(Boolean);
+};
 
-  if (checks.every(Boolean)) {
+// A photo that fails the checks is deleted with its files
+export const finishUpload = async (
+  db: Database,
+  storage: PhotoStorage,
+  membership: AlbumMembership,
+  photoId: string,
+): Promise<FinishUploadResult> => {
+  const photo = await findItem(db, membership, photoId);
+  // A video has more to check, so it can't be finished as a photo
+  if (photo?.kind !== "photo" || photo.status !== "pending") return { status: "not-found" };
+
+  if (await photoFilesAreValid(storage, photo)) {
     return (await markItemReady(db, membership, photo.id))
       ? { status: "ready" }
       : { status: "not-found" };
   }
 
   const deleted = await deleteItem(db, membership, photo.id);
-  if (deleted) await removePhotoFiles(db, storage, [deleted.storageKey]);
+  if (deleted) await removeItemFiles(db, storage, [deleted.storageKey]);
   return { status: "rejected" };
 };

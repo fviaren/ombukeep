@@ -3,7 +3,7 @@ import { and, eq, lt } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
 import { mediaItems } from "@/server/db/schema";
 import { resetDemoAlbums } from "@/server/demo/demo-albums";
-import { removePhotoFiles, retryPendingFileDeletes } from "@/server/storage/file-deletes";
+import { removeItemFiles, retryPendingFileDeletes } from "@/server/storage/file-deletes";
 import type { PhotoStorage } from "@/server/storage/photo-storage";
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -21,13 +21,18 @@ export const removeAbandonedUploads = async (db: Database, storage: PhotoStorage
       ),
     )
     .returning();
-  await removePhotoFiles(
+  await removeItemFiles(
     db,
     storage,
     abandoned.map((photo) => photo.storageKey),
   );
   return abandoned.length;
 };
+
+// Parts of videos that were never joined. Storage is asked directly, so none
+// is missed when its item is already gone, such as with a deleted page.
+export const cancelUnfinishedVideos = (storage: PhotoStorage, now: Date) =>
+  storage.cancelUnfinishedParts(new Date(now.getTime() - dayMs));
 
 type CleanupOptions = { now: Date; resetDemo: boolean };
 
@@ -50,10 +55,13 @@ export const runDailyCleanup = async (
   const abandonedUploads = await attempt("abandoned uploads", () =>
     removeAbandonedUploads(db, storage, now),
   );
+  const unfinishedVideos = await attempt("unfinished videos", () =>
+    cancelUnfinishedVideos(storage, now),
+  );
   const fileDeletes = await attempt("file deletes", () => retryPendingFileDeletes(db, storage));
   const demo = resetDemo
     ? await attempt("demo reset", () => resetDemoAlbums(db, storage))
     : { ok: true as const, result: { reset: false } };
 
-  return { abandonedUploads, fileDeletes, demo };
+  return { abandonedUploads, unfinishedVideos, fileDeletes, demo };
 };
