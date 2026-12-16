@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/Button/Button";
+import { ButtonLink } from "@/components/Button/ButtonLink";
 import type { MoveDirection } from "@/server/pages/queries";
 import { movePageAction } from "../actions";
 import styles from "./page.module.css";
@@ -94,6 +95,17 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
 
   return (
     <div className={styles.itemActions}>
+      {/* Goes where the title does: photos are added on the page's own
+          screen, which a title alone doesn't tell */}
+      {page.photoCount === 0 ? (
+        <ButtonLink size="small" href={`/albums/${albumId}/pages/${page.id}`}>
+          Add photos<span className="visuallyHidden"> to “{page.title}”</span>
+        </ButtonLink>
+      ) : (
+        <ButtonLink variant="secondary" size="small" href={`/albums/${albumId}/pages/${page.id}`}>
+          Open page<span className="visuallyHidden"> “{page.title}”</span>
+        </ButtonLink>
+      )}
       <Button
         ref={upRef}
         variant="tonal"
