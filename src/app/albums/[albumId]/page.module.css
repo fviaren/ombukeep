@@ -47,9 +47,10 @@
 
 .itemText {
   display: grid;
-  gap: var(--space-3xs);
+  gap: var(--space-2xs);
 
   & h3 {
+    margin-block-end: var(--space-3xs);
     font-family: var(--font-heading);
     font-size: var(--font-size-heading-3);
     font-weight: var(--font-weight-strong);
@@ -120,4 +121,35 @@
   color: var(--color-text-muted);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-full);
+}
+
+/*
+ * On a phone, everything that can be pressed fills the width: the main button
+ * on its own line, then the two that move the page side by side. Edit and
+ * Delete stay together below, and labels line up with the buttons.
+ */
+@media (width < 30rem) {
+  .actions {
+    display: grid;
+  }
+
+  .itemActions {
+    & > :first-child {
+      flex: 1 0 100%;
+    }
+
+    & > button {
+      flex: 1 0 calc(50% - var(--space-xs) / 2);
+    }
+  }
+
+  /* Lined up with the text above, without the space around a button */
+  .itemLink {
+    padding-inline: 0 var(--space-2xs);
+  }
+
+  .seenBy {
+    justify-self: stretch;
+    text-align: center;
+  }
 }

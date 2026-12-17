@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import type { DemoPage } from "../src/content/demo";
 import { demo } from "../src/content/demo";
 import { addPage, createAlbum, signIn, signUpAndVerify, assignOwnIpAddress } from "./helpers";
 
@@ -42,6 +43,24 @@ test("an owner builds an album with dated pages", async ({ page }) => {
 
   await page.getByRole("link", { name: "Your albums" }).first().click();
   await expect(page.getByText("3 pages")).toBeVisible();
+});
+
+test("a page's box says where to add photos or open it", async ({ page }) => {
+  await signUpAndVerify(page, "Irene");
+  await createAlbum(page, "Our wedding");
+  await addPage(page, { title: "The ceremony" });
+  await page.getByRole("link", { name: "Add photos to “The ceremony”" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "The ceremony" })).toBeVisible();
+  await expect(page.getByText("No photos on this page yet.")).toBeVisible();
+});
+
+test("a page with photos has a link to open it", async ({ page }) => {
+  const album = demo.albums[0];
+  await signIn(page, demo.email, demo.password);
+  await page.getByRole("link", { name: album.title }).click();
+  const withPhotos = (album.pages as readonly DemoPage[]).find((each) => each.photos.length > 0)!;
+  await page.getByRole("link", { name: `Open page “${withPhotos.title}”` }).click();
+  await expect(page.getByRole("heading", { level: 1, name: withPhotos.title })).toBeVisible();
 });
 
 test("pages can be reordered with the keyboard", async ({ page }) => {
