@@ -66,6 +66,14 @@
   background-color: var(--color-label-number-surface);
 }
 
+/* The free corner: the number is top left, the other labels at the bottom */
+.badge {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-end: var(--space-2xs);
+  display: flex;
+}
+
 .labels {
   position: absolute;
   inset-block-end: var(--space-2xs);

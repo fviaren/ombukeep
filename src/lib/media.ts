@@ -14,3 +14,17 @@ export const maxItemsPerPage = 200;
 
 // Storage counts against the account that added the item (ADR 0013)
 export const storageQuotaBytes = 1024 * 1024 * 1024;
+
+// "3 photos", "1 video" or "3 photos · 1 video"; null when there's nothing
+export const itemCountLabel = ({ photos, videos }: { photos: number; videos: number }) =>
+  [
+    photos > 0 && `${photos} ${photos === 1 ? "photo" : "photos"}`,
+    videos > 0 && `${videos} ${videos === 1 ? "video" : "videos"}`,
+  ]
+    .filter(Boolean)
+    .join(" · ") || null;
+
+export const countByKind = (items: readonly { kind: MediaKind }[]) => {
+  const videos = items.filter((item) => item.kind === "video").length;
+  return { photos: items.length - videos, videos };
+};

@@ -22,3 +22,25 @@ export const videoPartSizes = (bytes: number): number[] =>
   Array.from({ length: Math.ceil(bytes / videoPartBytes) }, (_, index) =>
     Math.min(videoPartBytes, bytes - index * videoPartBytes),
   );
+
+// Rounded to whole seconds, and never shown as nothing
+const wholeSeconds = (durationMs: number) => Math.max(1, Math.round(durationMs / 1000));
+
+// "1:23", as players show it
+export const formatDuration = (durationMs: number) => {
+  const seconds = wholeSeconds(durationMs);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
+
+// "1 minute 23 seconds", for screen readers (ADR 0021)
+export const spokenDuration = (durationMs: number) => {
+  const total = wholeSeconds(durationMs);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return [
+    minutes > 0 && `${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+    seconds > 0 && `${seconds} ${seconds === 1 ? "second" : "seconds"}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+};

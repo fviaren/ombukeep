@@ -6,16 +6,19 @@ import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { TextArea } from "@/components/TextArea/TextArea";
 import { TextField } from "@/components/TextField/TextField";
 import { idleFormState } from "@/app/albums/form-state";
+import type { MediaKind } from "@/lib/media";
 import { photoAltTextMaxLength, photoCaptionMaxLength } from "@/lib/photo";
 import type { LeaveWarning } from "../../LeaveWarnings";
 import { useLeaveWarning } from "../../LeaveWarnings";
 import type { PhotoFormState } from "./actions";
 import type { PhotoDetailsValues } from "./details-form";
+import { itemNames } from "./item-names";
 import { useShowConfirmation } from "./PhotoConfirmation";
 import styles from "./PhotoPanel.module.css";
 
 type PhotoDetailsFormProps = Readonly<{
   action: (state: PhotoFormState, formData: FormData) => Promise<PhotoFormState>;
+  kind: MediaKind;
   number: number;
   saved: PhotoDetailsValues;
   hasPrevious: boolean;
@@ -38,11 +41,13 @@ const isSame = (a: PhotoDetailsValues, b: PhotoDetailsValues) =>
 // something changed (ADR 0015)
 export const PhotoDetailsForm = ({
   action,
+  kind,
   number,
   saved,
   hasPrevious,
   hasNext,
 }: PhotoDetailsFormProps) => {
+  const { noun } = itemNames[kind];
   const show = useShowConfirmation();
   const [isDirty, setIsDirty] = useState(false);
   // Saving stays on this photo without reloading, so the screen doesn't jump
@@ -65,12 +70,12 @@ export const PhotoDetailsForm = ({
       isDirty
         ? {
             title: "Leave without saving?",
-            message: `Your changes to photo ${number} aren't saved yet.`,
+            message: `Your changes to ${noun} ${number} aren't saved yet.`,
             stay: "Keep editing",
             leave: "Leave without saving",
           }
         : null,
-    [isDirty, number],
+    [isDirty, noun, number],
   );
   useLeaveWarning(leaveWarning);
 
@@ -83,7 +88,7 @@ export const PhotoDetailsForm = ({
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <TextArea
         label="Description for screen readers"
-        hint="What's in the photo, for people who can't see it."
+        hint={`What's in the ${noun}, for people who can't see it.`}
         name="altText"
         rows={3}
         maxLength={photoAltTextMaxLength}
@@ -92,7 +97,7 @@ export const PhotoDetailsForm = ({
       />
       <TextField
         label="Caption"
-        hint="Optional. Shown with the photo."
+        hint={`Optional. Shown with the ${noun}.`}
         name="caption"
         maxLength={photoCaptionMaxLength}
         defaultValue={values.caption}
@@ -100,7 +105,7 @@ export const PhotoDetailsForm = ({
       />
       <TextField
         label="Date"
-        hint="Filled in from the photo when it has one. You can change or clear it."
+        hint={`Filled in from the ${noun} when it has one. You can change or clear it.`}
         name="takenOn"
         type="date"
         defaultValue={values.takenOn}
@@ -116,7 +121,7 @@ export const PhotoDetailsForm = ({
           </p>
         )}
       </div>
-      <nav className={styles.steps} aria-label="Other photos on this page">
+      <nav className={styles.steps} aria-label="The rest of this page">
         {/* Buttons, not links: they save this photo before opening the next */}
         <Button
           type="submit"

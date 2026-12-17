@@ -7,6 +7,7 @@ import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
 import { listItems } from "@/server/media/queries";
 import { deletePhotoAction } from "../actions";
+import { itemNames } from "../item-names";
 import styles from "../PhotoPanel.module.css";
 
 export const metadata: Metadata = { title: "Delete photo" };
@@ -22,19 +23,23 @@ const DeletePhotoPage = async ({ params }: DeletePhotoPageProps) => {
   const page = await findPage(db, membership, pageId);
   const photos = page ? ((await listItems(db, membership, page.id)) ?? []) : [];
   const index = photos.findIndex((photo) => photo.id === photoId);
-  if (!page || index < 0) notFound();
+  const photo = photos[index];
+  if (!page || !photo) notFound();
+  const { noun } = itemNames[photo.kind];
   const photoHref = `/albums/${albumId}/pages/${page.id}/photos/${photoId}`;
 
   return (
     <section className={styles.panel} aria-labelledby="delete-photo-heading" data-photo-panel>
-      <h2 id="delete-photo-heading">Delete photo {index + 1}?</h2>
+      <h2 id="delete-photo-heading">
+        Delete {noun} {index + 1}?
+      </h2>
       <p>It will be removed from “{page.title}”, with its files. This can&apos;t be undone.</p>
       <form
         action={deletePhotoAction.bind(null, albumId, page.id, photoId)}
         className={styles.moves}
       >
         <Button type="submit" variant="danger">
-          Delete photo
+          Delete {noun}
         </Button>
         <ButtonLink variant="secondary" href={photoHref}>
           Keep it

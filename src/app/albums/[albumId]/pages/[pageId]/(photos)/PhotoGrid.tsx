@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import styles from "./PhotoGrid.module.css";
 import { SignedImage } from "@/components/SignedImage/SignedImage";
+import { VideoBadge } from "@/components/VideoBadge/VideoBadge";
+import { spokenDuration } from "@/lib/video";
+import styles from "./PhotoGrid.module.css";
 
 type Tile = {
   id: string;
@@ -11,18 +13,25 @@ type Tile = {
   src: string;
   isCover: boolean;
   hasDescription: boolean;
+  // Only videos have one
+  durationMs: number | null;
 };
 
-type PhotoGridProps = Readonly<{ tiles: readonly Tile[]; pageHref: string; pageTitle: string }>;
+type PhotoGridProps = Readonly<{
+  tiles: readonly Tile[];
+  pageHref: string;
+  // Names the list, such as "Photos on Box inspector"
+  label: string;
+}>;
 
 // Square thumbnails with their number and labels inside (ADR 0015). Choosing
 // one opens its editor; the chosen photo is read from the address, so it
 // stays chosen on reload and Back works.
-export const PhotoGrid = ({ tiles, pageHref, pageTitle }: PhotoGridProps) => {
+export const PhotoGrid = ({ tiles, pageHref, label }: PhotoGridProps) => {
   const { photoId } = useParams<{ photoId?: string }>();
 
   return (
-    <ol className={styles.grid} aria-label={`Photos on ${pageTitle}`}>
+    <ol className={styles.grid} aria-label={label}>
       {tiles.map((tile) => (
         <li key={tile.id}>
           {/* Named by its own text, with a few hidden words, so the name
@@ -35,13 +44,21 @@ export const PhotoGrid = ({ tiles, pageHref, pageTitle }: PhotoGridProps) => {
           >
             <SignedImage src={tile.src} alt="" loading="lazy" decoding="async" />
             <span className={styles.number}>
-              <span className="visuallyHidden">Photo </span>
+              <span className="visuallyHidden">
+                {tile.durationMs === null ? "Photo " : "Video "}
+              </span>
               {tile.number}
               <span className="visuallyHidden">
                 {` of ${tiles.length}`}
+                {tile.durationMs !== null && `, ${spokenDuration(tile.durationMs)}`}
                 {(tile.isCover || !tile.hasDescription) && ","}
               </span>
             </span>
+            {tile.durationMs !== null && (
+              <span className={styles.badge}>
+                <VideoBadge durationMs={tile.durationMs} />
+              </span>
+            )}
             {(tile.isCover || !tile.hasDescription) && (
               <span className={styles.labels}>
                 {tile.isCover && (

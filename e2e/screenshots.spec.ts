@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { openAlbumAsVisitor } from "./helpers";
+import { testVideoAlbum } from "../src/content/test-videos";
+import { openAlbumAsVisitor, previewTestVideos } from "./helpers";
 
 // The parts of the design that are easy to break without any other test
 // noticing: the notebook sheets, the photo corners and the viewer (ADR
@@ -46,4 +47,33 @@ test("sheets and a page on a phone", async ({ page }) => {
   await page.getByRole("link", { name: /Box inspector/ }).click();
   await imagesLoaded(page);
   await expect(page.getByRole("article")).toHaveScreenshot("page-phone.png");
+});
+
+// The film strip around videos (ADR 0022). The viewer is left out: every
+// browser draws its own player controls.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`videos on a page and on sheets in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await previewTestVideos(page);
+    await imagesLoaded(page);
+    await expect(page.getByRole("article")).toHaveScreenshot(`videos-page-${colorScheme}.png`);
+    await page.getByRole("link", { name: testVideoAlbum.title }).click();
+    const sheets = page.getByRole("region", { name: "Pages" });
+    await expect(sheets).toBeVisible();
+    await imagesLoaded(page);
+    await expect(sheets).toHaveScreenshot(`videos-sheets-${colorScheme}.png`);
+  });
+}
+
+test("videos on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await previewTestVideos(page);
+  await imagesLoaded(page);
+  await expect(page.getByRole("article")).toHaveScreenshot("videos-page-phone.png");
+  await page.getByRole("link", { name: testVideoAlbum.title }).click();
+  const sheets = page.getByRole("region", { name: "Pages" });
+  await expect(sheets).toBeVisible();
+  await imagesLoaded(page);
+  await expect(sheets).toHaveScreenshot("videos-sheets-phone.png");
 });

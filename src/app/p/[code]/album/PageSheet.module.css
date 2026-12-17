@@ -118,7 +118,6 @@
   font-size: 0.625rem;
   font-weight: var(--font-weight-strong);
   color: var(--color-on-sheet-accent);
-  white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 
@@ -126,6 +125,19 @@
     font-size: 0.75rem;
     letter-spacing: 0.18em;
   }
+
+  /* On a narrow sheet, "2 photos · 2 videos" takes two lines */
+  & > :first-child {
+    white-space: nowrap;
+  }
+
+  & > :last-child {
+    text-align: end;
+  }
+}
+
+.count {
+  white-space: nowrap;
 }
 
 .photos {
@@ -146,18 +158,21 @@
 }
 
 .cover {
+  --film-edge: 0.75rem;
+  --film-side: 4px;
+  --around-inline: 14px;
+  --around-block: 18px;
+
   position: relative;
-  padding: 5px;
-  background-color: var(--color-photo-frame);
-  box-shadow: var(--shadow-photo);
 
   @container (inline-size >= 15rem) {
-    padding: 7px;
+    --film-edge: 1rem;
   }
 
   /* A strip of tape over the top edge */
   &::before {
     position: absolute;
+    z-index: 1;
     inset-block-start: -7px;
     inset-inline-start: 50%;
     inline-size: 3rem;
@@ -172,8 +187,32 @@
     display: block;
     inline-size: auto;
     block-size: auto;
-    max-inline-size: calc(100cqi - 14px);
-    max-block-size: calc(100cqb - 18px);
+    max-inline-size: calc(100cqi - var(--around-inline));
+    max-block-size: calc(100cqb - var(--around-block));
+  }
+
+  /* A film strip takes more room than a photo's frame */
+  & [data-shape="wide"] {
+    --around-inline: calc(2 * var(--film-side));
+    --around-block: calc(2 * var(--film-edge) + 4px);
+  }
+
+  & [data-shape="tall"] {
+    --around-inline: calc(2 * var(--film-edge));
+    --around-block: calc(2 * var(--film-side) + 4px);
+  }
+}
+
+/* In the corner of the picture, inside the strip */
+.badge {
+  position: absolute;
+  inset-block-start: calc(var(--film-edge) + 4px);
+  inset-inline-end: calc(var(--film-side) + 4px);
+  display: flex;
+
+  [data-shape="tall"] > & {
+    inset-block-start: calc(var(--film-side) + 4px);
+    inset-inline-end: calc(var(--film-edge) + 4px);
   }
 }
 
@@ -189,14 +228,15 @@
 }
 
 .small {
+  --film-edge: 0.5rem;
+  --film-side: 3px;
+
   position: relative;
-  padding: 4px;
-  background-color: var(--color-photo-frame);
-  box-shadow: var(--shadow-photo);
 
   /* A short, slightly crooked piece of tape on each */
   &::before {
     position: absolute;
+    z-index: 1;
     inset-block-start: -5px;
     inset-inline-start: 50%;
     inline-size: 1.75rem;
@@ -219,6 +259,24 @@
     max-block-size: 5.25rem;
     max-inline-size: 7.5rem;
     object-fit: cover;
+  }
+}
+
+/* Photos sit in a white frame */
+.framed {
+  background-color: var(--color-photo-frame);
+  box-shadow: var(--shadow-photo);
+
+  &.cover {
+    padding: 5px;
+
+    @container (inline-size >= 15rem) {
+      padding: 7px;
+    }
+  }
+
+  &.small {
+    padding: 4px;
   }
 }
 
