@@ -173,30 +173,22 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
               {album.title}
             </Link>
             <span className={styles.steps}>
-              {previous ? (
+              {previous && (
                 <Link href={visitHref(previous.code, preview, "page")}>
                   <span aria-hidden="true">←</span>
                   <span className={styles.stepWord}> Previous</span>
                   <span className="visuallyHidden"> page: {previous.title}</span>
                 </Link>
-              ) : (
-                <span className={styles.noStep} aria-hidden="true">
-                  ←<span className={styles.stepWord}> Previous</span>
-                </span>
               )}
               <span>
                 {index + 1} of {pages.length}
               </span>
-              {next ? (
+              {next && (
                 <Link href={visitHref(next.code, preview, "page")}>
                   <span className={styles.stepWord}>Next </span>
                   <span className="visuallyHidden">page: {next.title} </span>
                   <span aria-hidden="true">→</span>
                 </Link>
-              ) : (
-                <span className={styles.noStep} aria-hidden="true">
-                  <span className={styles.stepWord}>Next </span>→
-                </span>
               )}
             </span>
           </nav>

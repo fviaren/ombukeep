@@ -53,6 +53,8 @@ export const MediaGallery = ({ items, pageTitle }: MediaGalleryProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const swipeStartRef = useRef<number | null>(null);
+  // Where the visitor left each video, in seconds, to continue from there
+  const videoTimesRef = useRef(new Map<string, number>());
   const [index, setIndex] = useState<number | null>(null);
   const shown = index === null ? undefined : items[index];
 
@@ -159,8 +161,6 @@ export const MediaGallery = ({ items, pageTitle }: MediaGalleryProps) => {
             </li>
           );
         })}
-        {/* Keeps the last row from stretching to the full width */}
-        <li className={styles.filler} aria-hidden="true" />
       </ul>
 
       <dialog
@@ -221,6 +221,8 @@ export const MediaGallery = ({ items, pageTitle }: MediaGalleryProps) => {
                       width={shown.width}
                       height={shown.height}
                       label={videoName(shown)}
+                      startTime={() => videoTimesRef.current.get(shown.id) ?? 0}
+                      onTimeChange={(seconds) => videoTimesRef.current.set(shown.id, seconds)}
                     />
                   </FilmStrip>
                 </span>

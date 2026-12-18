@@ -48,7 +48,10 @@
   display: inline-flex;
   gap: 0.25rem;
   align-items: center;
-  padding: 0.1rem 0.45rem;
+
+  /* The font has more room below its capitals than above, so equal padding
+     would leave the text a little high. Symbols don't have that problem. */
+  padding: 0.175rem 0.45rem 0.025rem;
   font-size: 0.75rem;
   font-weight: var(--font-weight-strong);
   line-height: 1.3;
@@ -56,6 +59,10 @@
   border: 1.5px solid var(--color-label-border);
   border-radius: var(--radius-s);
   box-shadow: 0 1px 3px rgb(20 15 10 / 35%);
+
+  & svg {
+    translate: 0 -0.075rem;
+  }
 }
 
 .number {

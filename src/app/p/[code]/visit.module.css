@@ -161,6 +161,9 @@
 
   & a {
     display: inline-flex;
+
+    /* Between the arrow and the word: flex drops the space in the text */
+    gap: 0.3em;
     align-items: center;
     min-block-size: 2.75rem;
     color: inherit;
@@ -187,14 +190,14 @@
     min-inline-size: 2.75rem;
   }
 
+  /* "Next" ends where the line below it does */
+  & a:last-child {
+    justify-content: flex-end;
+  }
+
   @media (width >= 48rem) {
     gap: var(--space-m);
   }
-}
-
-/* Keeps "1 of 6" in place on the first and last page */
-.noStep {
-  visibility: hidden;
 }
 
 /* Phones show only the arrows */

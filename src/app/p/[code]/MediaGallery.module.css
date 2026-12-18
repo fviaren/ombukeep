@@ -1,5 +1,6 @@
 .rows {
   --row-height: 7.5rem;
+  --most-stretch: 2;
   --photo-frame: 6px;
   --film-edge: 0.75rem;
   --film-side: 4px;
@@ -8,11 +9,13 @@
   flex-wrap: wrap;
   gap: 1.25rem;
   align-items: flex-start;
+  justify-content: center;
   padding: 0;
   list-style: none;
 
   @media (width >= 48rem) {
     --row-height: 15rem;
+    --most-stretch: 1.5;
     --photo-frame: 10px;
     --film-edge: 1.5rem;
     --film-side: 6px;
@@ -30,6 +33,12 @@
       calc(var(--ratio) * (var(--row-height) - 2 * var(--above)) + 2 * var(--beside));
     min-inline-size: 0;
 
+    /* A row that isn't full grows only this much, and sits in the middle */
+    max-inline-size: calc(
+      var(--ratio) * (var(--row-height) * var(--most-stretch) - 2 * var(--above)) + 2 *
+        var(--beside)
+    );
+
     &:has([data-shape="wide"]) {
       --beside: var(--film-side);
       --above: var(--film-edge);
@@ -39,11 +48,6 @@
       --beside: var(--film-edge);
       --above: var(--film-side);
     }
-  }
-
-  & > .filler {
-    flex: 10 1 0;
-    block-size: 0;
   }
 }
 

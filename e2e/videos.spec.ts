@@ -73,6 +73,41 @@ test("videos open in the viewer among the photos", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
+test("a video continues where the visitor left it", async ({ page }) => {
+  // Stands in for a browser that plays the video: it remembers the time it's
+  // told, and says the video is ready
+  await page.addInitScript(() => {
+    const times = new WeakMap<object, number>();
+    Object.defineProperties(HTMLMediaElement.prototype, {
+      currentTime: {
+        get(this: object) {
+          return times.get(this) ?? 0;
+        },
+        set(this: object, seconds: number) {
+          times.set(this, seconds);
+        },
+      },
+      readyState: { get: () => HTMLMediaElement.HAVE_METADATA },
+    });
+  });
+  await previewTestVideos(page);
+  await page.getByRole("link", { name: /^Play video 2 of 4/ }).click();
+  const viewer = page.getByRole("dialog");
+  const player = viewer.locator("video");
+  await player.evaluate((video: HTMLVideoElement) => {
+    video.currentTime = 3;
+    video.dispatchEvent(new Event("timeupdate"));
+  });
+
+  await viewer.getByRole("button", { name: "Next video" }).click();
+  await player.dispatchEvent("loadedmetadata");
+  await expect(player).toHaveJSProperty("currentTime", 0);
+  await viewer.getByRole("button", { name: "Previous video" }).click();
+  await player.dispatchEvent("loadedmetadata");
+  await expect(player).toHaveJSProperty("currentTime", 3);
+  await expect(player).toHaveJSProperty("paused", true);
+});
+
 test("a video whose link has expired asks for a fresh one", async ({ page }) => {
   await page.route(videoFile, (route) => route.fulfill({ status: 403, body: "" }));
   await previewTestVideos(page);
