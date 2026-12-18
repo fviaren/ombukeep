@@ -64,6 +64,16 @@ test("videos open in the viewer among the photos", async ({ page }) => {
   await expect(player).toHaveCount(1);
   await expect(player).toHaveJSProperty("paused", true);
 
+  // A paused video shows our play circle to the mouse. Keyboards and screen
+  // readers have the player's own button.
+  const circle = viewer.locator('button[aria-hidden="true"]');
+  await expect(circle).toBeVisible();
+  await expect(circle).toHaveAttribute("tabindex", "-1");
+  await player.dispatchEvent("play");
+  await expect(circle).toHaveCount(0);
+  await player.dispatchEvent("pause");
+  await expect(circle).toBeVisible();
+
   // On a photo, no player is left to keep playing
   await page.keyboard.press("ArrowRight");
   await expect(viewer).toHaveAccessibleName("Photo 4 of 4, Balloon ride");
