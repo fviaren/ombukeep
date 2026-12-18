@@ -4,6 +4,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from "rea
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { FilmStrip } from "@/components/FilmStrip/FilmStrip";
+import { PlayCircle } from "@/components/PlayCircle/PlayCircle";
 import { SignedImage } from "@/components/SignedImage/SignedImage";
 import { SignedVideo } from "@/components/SignedVideo/SignedVideo";
 import { VideoBadge } from "@/components/VideoBadge/VideoBadge";
@@ -146,10 +147,8 @@ export const MediaGallery = ({ items, pageTitle }: MediaGalleryProps) => {
                   <FilmStrip width={item.width} height={item.height}>
                     <span className={styles.picture}>
                       {image}
-                      <span className={styles.play} aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                          <path d="M8 4.5v15l12-7.5z" />
-                        </svg>
+                      <span className={styles.play}>
+                        <PlayCircle />
                       </span>
                       <span className={styles.duration}>
                         <VideoBadge durationMs={item.durationMs} />

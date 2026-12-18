@@ -160,12 +160,10 @@
   border-block-end: 1px solid var(--color-sheet-rule);
 
   & a {
-    display: inline-flex;
-
-    /* Between the arrow and the word: flex drops the space in the text */
-    gap: 0.3em;
-    align-items: center;
-    min-block-size: 2.75rem;
+    /* Plain text, so one line runs under the arrow, the space and the word.
+       The line height makes it tall enough to tap. */
+    display: inline-block;
+    line-height: 2.75rem;
     color: inherit;
   }
 }
@@ -182,17 +180,17 @@
   display: flex;
   flex-shrink: 0;
   gap: var(--space-2xs);
-  align-items: center;
+  align-items: baseline;
   white-space: nowrap;
 
   & a {
-    justify-content: center;
     min-inline-size: 2.75rem;
+    text-align: center;
   }
 
   /* "Next" ends where the line below it does */
   & a:last-child {
-    justify-content: flex-end;
+    text-align: end;
   }
 
   @media (width >= 48rem) {

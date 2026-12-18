@@ -98,6 +98,12 @@
 .film {
   display: block;
 
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      --play-scale: 1.08;
+    }
+  }
+
   & img {
     display: block;
     inline-size: 100%;
@@ -115,30 +121,6 @@
   inset: 0;
   display: grid;
   place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  margin: auto;
-  color: var(--color-label-number);
-  background-color: var(--color-label-number-surface);
-  border: 2px solid var(--color-label-border);
-  border-radius: 50%;
-  transition: scale var(--duration-fast) var(--easing-standard);
-
-  @media (width >= 48rem) {
-    inline-size: 3.75rem;
-    block-size: 3.75rem;
-  }
-
-  & svg {
-    inline-size: 45%;
-    fill: currentcolor;
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .film:hover & {
-      scale: 1.08;
-    }
-  }
 }
 
 .frame:focus-visible,

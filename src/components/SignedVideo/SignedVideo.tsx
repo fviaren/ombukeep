@@ -2,7 +2,9 @@
 
 import type { SyntheticEvent } from "react";
 import { useRef, useState } from "react";
+import { PlayCircle } from "@/components/PlayCircle/PlayCircle";
 import { useFreshLinks } from "@/hooks/useFreshLinks";
+import styles from "./SignedVideo.module.css";
 
 // Every link works for at least an hour after the server gives it (ADR 0005)
 const linkLifetimeMs = 60 * 60 * 1000;
@@ -38,6 +40,8 @@ export const SignedVideo = ({
   // player, and other parts of the screen can refresh the links at any time.
   const [current, setCurrent] = useState(src);
   const [isRenewing, setIsRenewing] = useState(false);
+  const [isPaused, setIsPaused] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const givenAtRef = useRef<number | null>(null);
   // Where the player is, to go back to once a new link has loaded
   const playbackRef = useRef<{ time: number | null; isPlaying: boolean }>({
@@ -56,6 +60,7 @@ export const SignedVideo = ({
   };
 
   const handlePlay = () => {
+    setIsPaused(false);
     playbackRef.current.isPlaying = true;
     const isOld = givenAtRef.current !== null && Date.now() - givenAtRef.current > linkLifetimeMs;
     if (isOld) renew();
@@ -79,26 +84,45 @@ export const SignedVideo = ({
   };
 
   return (
-    <video
-      className={className}
-      src={current}
-      poster={poster}
-      width={width}
-      height={height}
-      aria-label={label}
-      controls
-      playsInline
-      preload="metadata"
-      onLoadStart={() => {
-        givenAtRef.current = Date.now();
-      }}
-      onLoadedMetadata={handleLoadedMetadata}
-      onPlay={handlePlay}
-      onPause={() => {
-        playbackRef.current.isPlaying = false;
-      }}
-      onTimeUpdate={handleTimeUpdate}
-      onError={renew}
-    />
+    <span className={styles.player}>
+      <video
+        ref={videoRef}
+        className={className}
+        src={current}
+        poster={poster}
+        width={width}
+        height={height}
+        aria-label={label}
+        controls
+        playsInline
+        preload="metadata"
+        onLoadStart={() => {
+          givenAtRef.current = Date.now();
+        }}
+        onLoadedMetadata={handleLoadedMetadata}
+        onPlay={handlePlay}
+        onPause={() => {
+          playbackRef.current.isPlaying = false;
+          setIsPaused(true);
+        }}
+        onTimeUpdate={handleTimeUpdate}
+        onError={renew}
+      />
+      {/* The player's own controls do the same for keyboards and screen
+          readers, so this one is only for the mouse */}
+      {isPaused && (
+        <button
+          className={styles.play}
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          // Keeps the focus where it was, as this button is about to go away
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => videoRef.current?.play().catch(() => undefined)}
+        >
+          <PlayCircle />
+        </button>
+      )}
+    </span>
   );
 };
