@@ -196,6 +196,11 @@ are now M8 and M9.
   opens the album's contents after the same password as its pages, has its
   own permanent short link, and appears on the Sharing screen and the
   stickers sheet.
+- Review how QR codes and passwords fit together, before building the
+  album's own code. Today each page has a code and the album has the
+  passwords, and scanning one page's code also leads to the album's other
+  pages, which can be confusing. Decide what a page's code opens and say it
+  clearly on the stickers, the Sharing screen and the visitor's pages.
 - **A favicon and app icon** that reads as a scrapbook at 16 px, in light
   and dark browser tabs: a framed photo held by the app's photo corners,
   in its own colours. Also used for the icon when the site is added to a
