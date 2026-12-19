@@ -174,4 +174,6 @@ test("says why a video wasn't added, and goes on with the next", async ({ page }
   // Trying again here would end the same way
   await expect(odd.getByRole("button")).toHaveCount(0);
   await expectNoAccessibilityViolations(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectNoAccessibilityViolations(page);
 });
