@@ -27,6 +27,30 @@ test("the album's contents show each page as a sheet", async ({ page }) => {
   await expect(page.getByText("No photos on this page yet")).toBeVisible();
 });
 
+test("a row with fewer sheets is centred", async ({ page }) => {
+  await openAlbumAsVisitor(page);
+  const list = page.getByRole("region", { name: "Pages" });
+  const sheets = list.getByRole("listitem");
+  await expect(sheets).toHaveCount(2);
+
+  const expectCentred = async () => {
+    const row = await list.boundingBox();
+    const first = await sheets.first().boundingBox();
+    const last = await sheets.last().boundingBox();
+    if (!row || !first || !last) throw new Error("The sheets aren't showing");
+    const before = first.x - row.x;
+    const after = row.x + row.width - (last.x + last.width);
+    expect(before).toBeGreaterThan(50);
+    // The spiral takes a little more room on the left
+    expect(Math.abs(before - after)).toBeLessThan(10);
+  };
+
+  // Two sheets where three fit, then one on its own
+  await expectCentred();
+  await sheets.last().evaluate((sheet) => sheet.remove());
+  await expectCentred();
+});
+
 test("page links keep their places on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openAlbumAsVisitor(page);
