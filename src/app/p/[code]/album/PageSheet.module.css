@@ -1,20 +1,31 @@
-/* Three sheets per row on wide screens, two on phones (ADR 0015) */
+/* Three sheets per row on wide screens, two on phones (ADR 0015). A row with
+   fewer sheets is centred, like everything else visitors see. */
 .list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-l) var(--space-m);
+  --per-row: 2;
+  --column-gap: var(--space-m);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-l) var(--column-gap);
+  justify-content: center;
   padding: 0 var(--space-2xs) 0 var(--space-xs);
   list-style: none;
 
   @media (width >= 56rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-xl) var(--space-2xl);
+    --per-row: 3;
+    --column-gap: var(--space-2xl);
+
+    row-gap: var(--space-xl);
   }
 }
 
 /* Its contents follow the sheet's own width, not the screen's */
 .item {
   position: relative;
+  flex: none;
+
+  /* Rounded down a little, so the last sheet of a full row never wraps */
+  inline-size: calc((100% - (var(--per-row) - 1) * var(--column-gap)) / var(--per-row) - 0.1px);
   container-type: inline-size;
 
   --tape: var(--color-tape-mint);
