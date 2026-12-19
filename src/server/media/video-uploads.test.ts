@@ -11,7 +11,7 @@ import type { AlbumMembership } from "@/server/members/membership";
 import { createPage } from "@/server/pages/queries";
 import type { LocalStorage } from "@/server/storage/local-storage";
 import { createLocalStorage } from "@/server/storage/local-storage";
-import { videoFileKey } from "@/server/storage/photo-files";
+import { photoFileKey, videoFileKey } from "@/server/storage/photo-files";
 import type { SignedUpload } from "@/server/storage/photo-storage";
 import { toUserIdFromVerifiedSession } from "@/server/user-id";
 import { exifSegment, jpegBytes } from "@/test/jpeg-bytes";
@@ -20,7 +20,12 @@ import { createTestDatabase, createTestUser } from "@/test/test-database";
 import { findItem, listItems } from "./queries";
 import { finishUpload } from "./uploads";
 import type { PartUpload, StartVideoUploadResult } from "./video-uploads";
-import { finishVideoUpload, renewVideoUpload, startVideoUpload } from "./video-uploads";
+import {
+  cancelVideoUpload,
+  finishVideoUpload,
+  renewVideoUpload,
+  startVideoUpload,
+} from "./video-uploads";
 
 describe("video uploads", () => {
   let db: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -254,7 +259,20 @@ describe("video uploads", () => {
     ).toEqual({ status: "demo" });
   });
 
-  it("gives another album nothing to start, renew or finish", async () => {
+  it("frees the storage of a cancelled video, but never removes a finished one", async () => {
+    const { itemId, poster: links } = await start(mp4Bytes());
+    await putPoster(links);
+    const { storageKey } = (await findItem(db, alice, itemId))!;
+    await cancelVideoUpload(db, local.storage, alice, itemId);
+    expect(await findItem(db, alice, itemId)).toBeNull();
+    expect(await local.storage.fileSize(photoFileKey(storageKey, "thumb"))).toBeNull();
+
+    const finished = await upload(mp4Bytes());
+    await cancelVideoUpload(db, local.storage, alice, finished.itemId);
+    expect((await findItem(db, alice, finished.itemId))?.status).toBe("ready");
+  });
+
+  it("gives another album nothing to start, renew, cancel or finish", async () => {
     const video = mp4Bytes();
     expect(
       await startVideoUpload(db, local.storage, bobsOwnAlbum, pageId, requestFor(video)),
@@ -267,6 +285,7 @@ describe("video uploads", () => {
     expect(await finishVideoUpload(db, local.storage, bobsOwnAlbum, itemId)).toEqual({
       status: "not-found",
     });
+    await cancelVideoUpload(db, local.storage, bobsOwnAlbum, itemId);
     expect((await findItem(db, alice, itemId))?.status).toBe("pending");
   });
 });

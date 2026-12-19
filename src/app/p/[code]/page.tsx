@@ -226,7 +226,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
               <MediaGallery items={items} pageTitle={page.title} />
             </section>
           ) : (
-            <p className={styles.noPhotos}>No photos on this page yet</p>
+            <p className={styles.noPhotos}>No photos or videos on this page yet</p>
           )}
         </article>
 

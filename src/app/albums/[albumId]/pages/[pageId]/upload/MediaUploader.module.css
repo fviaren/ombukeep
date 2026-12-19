@@ -32,6 +32,15 @@
   color: var(--color-text-muted);
 }
 
+.hints {
+  display: grid;
+  gap: var(--space-3xs);
+  padding: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
 .batch {
   display: grid;
   gap: var(--space-s);
@@ -123,6 +132,10 @@
   [data-status="failed"] & {
     color: var(--color-danger);
   }
+}
+
+.item button {
+  margin-block: var(--space-2xs);
 }
 
 .problem {

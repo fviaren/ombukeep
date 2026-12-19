@@ -106,7 +106,7 @@ test("visitors don't see a page until it has photos or words", async ({ page, br
   const { albumUrl } = await createSharedAlbum(page, "Kofi", "lake days 2026");
   await page.goto(albumUrl);
   await addPage(page, { title: "Fishing" });
-  await expect(page.getByText("No photos yet · Hidden from visitors")).toBeVisible();
+  await expect(page.getByText("No photos or videos yet · Hidden from visitors")).toBeVisible();
   const { shortLink: fishingLink } = await openPageAndReadShortLink(page, "Fishing");
 
   const visitor = await openVisitorPhone(browser);

@@ -49,9 +49,9 @@ test("a page's box says where to add photos or open it", async ({ page }) => {
   await signUpAndVerify(page, "Irene");
   await createAlbum(page, "Our wedding");
   await addPage(page, { title: "The ceremony" });
-  await page.getByRole("link", { name: "Add photos to “The ceremony”" }).click();
+  await page.getByRole("link", { name: "Add photos or videos to “The ceremony”" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "The ceremony" })).toBeVisible();
-  await expect(page.getByText("No photos on this page yet.")).toBeVisible();
+  await expect(page.getByText("No photos or videos on this page yet.")).toBeVisible();
 });
 
 test("a page with photos has a link to open it", async ({ page }) => {
@@ -152,9 +152,9 @@ test("the demo shows Fluffy's photos but can't add any", async ({ page }) => {
   await signIn(page, demo.email, demo.password);
   await page.getByRole("link", { name: demo.albums[0].title }).click();
   await page.getByRole("link", { name: demo.albums[0].pages[0]?.title ?? "", exact: true }).click();
-  await expect(page.getByText("The demo can't add photos")).toBeVisible();
+  await expect(page.getByText("The demo can't add photos or videos")).toBeVisible();
   await expect(page.getByRole("link", { name: "Create your own account" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose photos" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Choose photos or videos" })).toHaveCount(0);
   const photos = page.getByRole("list", { name: `Photos on ${demo.albums[0].pages[0]?.title}` });
   await expect(photos.getByRole("listitem")).toHaveCount(
     demo.albums[0].pages[0]?.photos.length ?? 0,
