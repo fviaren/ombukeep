@@ -27,6 +27,28 @@ test("the album's contents show each page as a sheet", async ({ page }) => {
   await expect(page.getByText("No photos on this page yet")).toBeVisible();
 });
 
+test("page links keep their places on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openAlbumAsVisitor(page);
+  await page.getByRole("link", { name: /Box inspector/ }).click();
+
+  const nav = page.getByRole("navigation", { name: "Pages" });
+  const distanceFromCentre = async (text: string) => {
+    const row = await nav.boundingBox();
+    const position = await nav.getByText(text).boundingBox();
+    if (!row || !position) throw new Error("The page links aren't showing");
+    return Math.abs(row.x + row.width / 2 - (position.x + position.width / 2));
+  };
+
+  // Only Next on the first page, only Previous on the last
+  await expect(nav.getByRole("link", { name: /Previous page/ })).toHaveCount(0);
+  expect(await distanceFromCentre("1 of 2")).toBeLessThan(1);
+  await nav.getByRole("link", { name: "Next page: Before the photos" }).click();
+  await expect(nav.getByRole("link", { name: "Previous page: Box inspector" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: /Next page/ })).toHaveCount(0);
+  expect(await distanceFromCentre("2 of 2")).toBeLessThan(1);
+});
+
 test("photos open full screen, one after another", async ({ page }) => {
   await openAlbumAsVisitor(page);
   await page.getByRole("link", { name: /Box inspector/ }).click();

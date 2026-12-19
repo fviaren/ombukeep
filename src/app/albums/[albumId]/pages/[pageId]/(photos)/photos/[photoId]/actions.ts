@@ -35,7 +35,7 @@ export type PhotoFormState = FormState | { status: "saved" } | { status: "unchan
 
 const notOnPage: InstantResult = {
   status: "failed",
-  message: "This photo isn't on the page any more.",
+  message: "It isn't on the page any more.",
 };
 
 // The grid and the editor both show what changed
@@ -44,7 +44,7 @@ const refresh = (albumId: string, pageId: string) =>
 
 const gone = (values: Record<string, string>): FormState => ({
   status: "error",
-  message: "This photo isn't on the page any more.",
+  message: "It isn't on the page any more.",
   fieldErrors: {},
   values,
 });
@@ -103,7 +103,7 @@ export const makePageCoverAction = async (
   const membership = await membershipOf(albumId);
   if (!membership || !(await setPageCover(db, membership, pageId, photoId))) return notOnPage;
   refresh(albumId, pageId);
-  return { status: "done", message: "This photo is now the page cover." };
+  return { status: "done", message: "This is now the page cover." };
 };
 
 export const movePhotoAction = async (

@@ -233,7 +233,7 @@ test.describe("editing photos", () => {
       page.getByText("Photo 1 is the cover now. This photo would replace it."),
     ).toBeVisible();
     await page.getByRole("button", { name: "Make this the page cover" }).click();
-    await expect(page.getByText("This photo is now the page cover.")).toBeVisible();
+    await expect(page.getByText("This is now the page cover.")).toBeVisible();
     await expect(tile(page, "Photo 2 of 3, Cover, No description")).toBeVisible();
     await expect(tile(page, "Photo 1 of 3, No description")).toBeVisible();
 

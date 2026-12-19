@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const photosDir = join(process.cwd(), "demo", "photos");
+const demoDir = join(process.cwd(), "demo");
+const photosDir = join(demoDir, "photos");
+const testVideosDir = join(demoDir, "test-videos");
 
 const listJpegs = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -28,14 +30,15 @@ const segmentMarkers = (bytes: Buffer): number[] => {
 // APP13 Photoshop and IPTC data, COM a free-text comment.
 const metadataMarkers = new Set([0xe1, 0xe2, 0xed, 0xfe]);
 
-const photos = listJpegs(photosDir);
+// The test videos' posters too
+const photos = [...listJpegs(photosDir), ...listJpegs(testVideosDir)];
 
 describe("demo photos (ADR 0014)", () => {
   it("exist", () => {
     expect(photos.length).toBeGreaterThan(0);
   });
 
-  it.each(photos.map((path) => [path.slice(photosDir.length + 1), path]))(
+  it.each(photos.map((path) => [path.slice(demoDir.length + 1), path]))(
     "%s is a JPEG with no metadata",
     (_name, path) => {
       const bytes = readFileSync(path);

@@ -9,7 +9,7 @@ export type PhotoStorage = {
   signUpload: (fileKey: string, bytes: number) => Promise<SignedUpload>;
   // A link to view a file. Only called after the access check (ADR 0013).
   signDownload: (fileKey: string) => Promise<string>;
-  // Stores a JPEG the server has itself, such as a demo photo (ADR 0014).
+  // Stores a file the server has itself, such as a demo photo (ADR 0014).
   // Everything people add goes through signUpload instead.
   putFile: (fileKey: string, bytes: Uint8Array) => Promise<void>;
   // The first bytes of a file, to check it without downloading all of it.

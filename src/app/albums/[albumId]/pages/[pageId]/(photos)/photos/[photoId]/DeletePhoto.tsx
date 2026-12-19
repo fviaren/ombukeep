@@ -6,6 +6,8 @@ import { Button, buttonClassName } from "@/components/Button/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 
 type DeletePhotoProps = Readonly<{
+  // "photo" or "video"
+  noun: string;
   number: number;
   pageTitle: string;
   // The confirmation screen, for when the dialog can't open
@@ -13,11 +15,11 @@ type DeletePhotoProps = Readonly<{
   action: () => Promise<void>;
 }>;
 
-const DeleteButton = () => {
+const DeleteButton = ({ noun }: Readonly<{ noun: string }>) => {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant="danger" isBusy={pending}>
-      Delete photo
+      Delete {noun}
     </Button>
   );
 };
@@ -25,7 +27,7 @@ const DeleteButton = () => {
 // Asks in a dialog over the editor, so nothing on the screen moves until the
 // owner confirms (ADR 0015). Without JavaScript the link opens the
 // confirmation screen instead.
-export const DeletePhoto = ({ number, pageTitle, href, action }: DeletePhotoProps) => {
+export const DeletePhoto = ({ noun, number, pageTitle, href, action }: DeletePhotoProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -37,18 +39,18 @@ export const DeletePhoto = ({ number, pageTitle, href, action }: DeletePhotoProp
           dialogRef.current?.showModal();
         }}
       >
-        Delete photo
+        Delete {noun}
       </a>
       <ConfirmDialog
         ref={dialogRef}
-        title={`Delete photo ${number}?`}
+        title={`Delete ${noun} ${number}?`}
         actions={
           <>
             <Button autoFocus onClick={() => dialogRef.current?.close()}>
               Keep it
             </Button>
             <form action={action}>
-              <DeleteButton />
+              <DeleteButton noun={noun} />
             </form>
           </>
         }

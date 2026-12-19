@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { QrCode } from "@/components/QrCode/QrCode";
 import { site } from "@/content/site";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
-import { storageQuotaBytes } from "@/lib/media";
+import { countByKind, itemCountLabel, storageQuotaBytes } from "@/lib/media";
 import { shortLinkPath } from "@/lib/short-code";
 import { stickerLabelFor } from "@/lib/sticker-label";
 import { findAlbum } from "@/server/albums/queries";
@@ -70,6 +70,8 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
   const coverId = photos.some((photo) => photo.id === page.coverPhotoId)
     ? page.coverPhotoId
     : (photos[0]?.id ?? null);
+  const counts = countByKind(photos);
+  const heading = counts.videos > 0 ? "Photos and videos" : "Photos";
   const undescribed = photos.filter((photo) => photo.altText === null);
   const usedShare = Math.min(100, Math.round((usedBytes / storageQuotaBytes) * 100));
   // Signed only after requireMembership above (ADR 0013)
@@ -80,6 +82,7 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
       src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "thumb")),
       isCover: photo.id === coverId,
       hasDescription: photo.altText !== null,
+      durationMs: photo.durationMs,
     })),
   );
 
@@ -133,9 +136,9 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
             <div className={styles.overview}>
               <div className={styles.photosHeader}>
                 <div>
-                  <h2 id="photos-heading">Photos</h2>
+                  <h2 id="photos-heading">{heading}</h2>
                   <p className={styles.summary}>
-                    {photos.length === 1 ? "1 photo" : `${photos.length} photos`}
+                    {itemCountLabel(counts) ?? "0 photos"}
                     {undescribed[0] && (
                       <>
                         {" · "}
@@ -179,7 +182,11 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
             <div className={styles.workspace}>
               <div className={styles.overview}>
                 {tiles.length > 0 ? (
-                  <PhotoGrid tiles={tiles} pageHref={pageHref} pageTitle={page.title} />
+                  <PhotoGrid
+                    tiles={tiles}
+                    pageHref={pageHref}
+                    label={`${heading} on ${page.title}`}
+                  />
                 ) : (
                   <p className={styles.hint}>No photos on this page yet.</p>
                 )}

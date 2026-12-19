@@ -4,12 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/Container/Container";
 import { shortLinkCopy } from "@/content/short-links";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
+import { countByKind, itemCountLabel } from "@/lib/media";
 import { scaledSize } from "@/lib/photo";
 import { db } from "@/server/db/client";
 import { listVisitorItems } from "@/server/media/queries";
-import { photoFileKey } from "@/server/storage/photo-files";
+import { photoFileKey, videoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
-import { PhotoGallery } from "./PhotoGallery";
+import { MediaGallery } from "./MediaGallery";
 import { readPreviewParam, resolveVisit, visitHref } from "./resolve-visit";
 import {
   ForgetDeviceForm,
@@ -37,6 +38,13 @@ const formatPhotoDate = (isoDate: string) => {
   const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number);
   return formatPartialDate({ precision: "day", year, month, day });
 };
+
+// Four small sheets. An arrow here would look like the one for the previous page.
+const PagesIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" />
+  </svg>
+);
 
 // Where a printed QR code leads (ADR 0001)
 const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
@@ -122,24 +130,37 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
   const previous = pages[index - 1];
   const next = pages[index + 1];
   // Signed only now, after resolveVisit checked this device may see the page
-  const photos = await Promise.all(
-    ((await listVisitorItems(db, visit.access, page.id)) ?? []).map(async (photo) => ({
-      id: photo.id,
-      src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "medium")),
-      ...scaledSize(photo, "medium"),
-      alt: photo.altText ?? "",
-      large: {
-        src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "large")),
-        ...scaledSize(photo, "large"),
-      },
-      caption: photo.caption,
-      date: photo.takenOn
-        ? { label: formatPhotoDate(photo.takenOn), dateTime: photo.takenOn }
-        : null,
-    })),
+  const items = await Promise.all(
+    ((await listVisitorItems(db, visit.access, page.id)) ?? []).map(async (item) => {
+      const shared = {
+        id: item.id,
+        src: await photoStorage.signDownload(photoFileKey(item.storageKey, "medium")),
+        ...scaledSize(item, "medium"),
+        alt: item.altText ?? "",
+        caption: item.caption,
+        date: item.takenOn
+          ? { label: formatPhotoDate(item.takenOn), dateTime: item.takenOn }
+          : null,
+      };
+      return item.kind === "video"
+        ? {
+            ...shared,
+            kind: item.kind,
+            videoSrc: await photoStorage.signDownload(videoFileKey(item.storageKey)),
+            durationMs: item.durationMs ?? 0,
+          }
+        : {
+            ...shared,
+            kind: item.kind,
+            large: {
+              src: await photoStorage.signDownload(photoFileKey(item.storageKey, "large")),
+              ...scaledSize(item, "large"),
+            },
+          };
+    }),
   );
-  const photoLabel =
-    photos.length === 0 ? null : photos.length === 1 ? "1 photo" : `${photos.length} photos`;
+  const counts = countByKind(items);
+  const countLabel = itemCountLabel(counts);
 
   return (
     <Container>
@@ -155,57 +176,54 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
         <article className={styles.sheet}>
           <nav className={styles.sheetNav} aria-label="Pages">
             <Link className={styles.toAlbum} href={visitHref(code, preview, "album")}>
-              <span aria-hidden="true">← </span>
-              {album.title}
+              <PagesIcon />
+              <span className={styles.albumTitle}>{album.title}</span>
             </Link>
-            <span className={styles.steps}>
-              {previous ? (
-                <Link href={visitHref(previous.code, preview, "page")}>
-                  <span aria-hidden="true">←</span>
-                  <span className={styles.stepWord}> Previous</span>
-                  <span className="visuallyHidden"> page: {previous.title}</span>
-                </Link>
-              ) : (
-                <span className={styles.noStep} aria-hidden="true">
-                  ←<span className={styles.stepWord}> Previous</span>
+            {pages.length > 1 && (
+              <span className={styles.steps}>
+                {previous && (
+                  <Link
+                    className={styles.previous}
+                    href={visitHref(previous.code, preview, "page")}
+                  >
+                    <span aria-hidden="true">← </span>
+                    Previous
+                    <span className="visuallyHidden"> page: {previous.title}</span>
+                  </Link>
+                )}
+                <span className={styles.position}>
+                  {index + 1} of {pages.length}
                 </span>
-              )}
-              <span>
-                {index + 1} of {pages.length}
+                {next && (
+                  <Link className={styles.next} href={visitHref(next.code, preview, "page")}>
+                    Next
+                    <span className="visuallyHidden"> page: {next.title}</span>
+                    <span aria-hidden="true"> →</span>
+                  </Link>
+                )}
               </span>
-              {next ? (
-                <Link href={visitHref(next.code, preview, "page")}>
-                  <span className={styles.stepWord}>Next </span>
-                  <span className="visuallyHidden">page: {next.title} </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              ) : (
-                <span className={styles.noStep} aria-hidden="true">
-                  <span className={styles.stepWord}>Next </span>→
-                </span>
-              )}
-            </span>
+            )}
           </nav>
 
           <header className={styles.card}>
-            {(page.date || photoLabel) && (
+            {(page.date || countLabel) && (
               <p className={styles.details}>
                 {page.date && (
                   <time dateTime={toDateTimeAttribute(page.date)}>
                     {formatPartialDate(page.date)}
                   </time>
                 )}
-                {page.date && photoLabel && " · "}
-                {photoLabel}
+                {page.date && countLabel && " · "}
+                {countLabel}
               </p>
             )}
             <h1>{page.title}</h1>
             {page.description && <p className={styles.description}>{page.description}</p>}
           </header>
 
-          {photos.length > 0 ? (
-            <section aria-label="Photos">
-              <PhotoGallery photos={photos} pageTitle={page.title} />
+          {items.length > 0 ? (
+            <section aria-label={counts.videos > 0 ? "Photos and videos" : "Photos"}>
+              <MediaGallery items={items} pageTitle={page.title} />
             </section>
           ) : (
             <p className={styles.noPhotos}>No photos on this page yet</p>

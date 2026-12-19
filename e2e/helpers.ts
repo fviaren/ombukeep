@@ -3,6 +3,8 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { demo } from "../src/content/demo";
+import { testVideoAlbum } from "../src/content/test-videos";
 
 const outbox = path.resolve("node_modules/.cache/scrapbook-e2e-outbox");
 
@@ -163,4 +165,18 @@ export const openAlbumAsVisitor = async (page: Page) => {
   await expect(page.getByText(/You're previewing what visitors will see/)).toBeVisible();
   await page.getByRole("link", { name: "Life with Fluffy" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Life with Fluffy" })).toBeVisible();
+};
+
+// The demo's page with two photos and two videos, as its owner
+export const openTestVideos = async (page: Page) => {
+  await assignOwnIpAddress(page);
+  await signIn(page, demo.email, demo.password);
+  await page.getByRole("link", { name: testVideoAlbum.title }).click();
+  return openPageAndReadShortLink(page, "Balloon ride");
+};
+
+export const previewTestVideos = async (page: Page) => {
+  await openTestVideos(page);
+  await page.getByRole("link", { name: "Preview as a visitor" }).click();
+  await expect(page.getByRole("complementary", { name: "Preview" })).toBeVisible();
 };

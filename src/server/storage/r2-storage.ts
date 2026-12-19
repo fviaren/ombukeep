@@ -1,5 +1,6 @@
 import "server-only";
 import { AwsClient, AwsV4Signer } from "aws4fetch";
+import { isVideoFileKey } from "./photo-files";
 import type { PhotoStorage, UploadedPart } from "./photo-storage";
 import { downloadLinkWindow, uploadLinkSeconds } from "./photo-storage";
 
@@ -102,7 +103,12 @@ export const createR2Storage = ({
     },
     signDownload: (fileKey) => presign("GET", fileKey, downloadLinkWindow(now())),
     putFile: async (fileKey, bytes) => {
-      const response = await send("PUT", objectUrl(fileKey), "image/jpeg", new Uint8Array(bytes));
+      const response = await send(
+        "PUT",
+        objectUrl(fileKey),
+        isVideoFileKey(fileKey) ? "video/mp4" : "image/jpeg",
+        new Uint8Array(bytes),
+      );
       if (!response.ok) throw new Error(`Storage write failed: ${response.status}`);
     },
     readStart: async (fileKey, length) => {

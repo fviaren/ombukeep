@@ -1,0 +1,41 @@
+/*
+ * Set from outside: --film-edge is how wide the rows of holes are,
+ * --film-side the plain sides, --film the strip's colour and --film-hole the
+ * colour of what's behind it. The holes are a repeated pattern; "round"
+ * stretches it a little so only whole holes show, at any size.
+ */
+.strip {
+  --hole: var(--film-hole, var(--color-sheet));
+  --across: calc(var(--film-edge) * 0.42);
+  --along: calc(var(--film-edge) * 1.1);
+  --inset: calc(var(--film-edge) * 0.29);
+
+  position: relative;
+  display: block;
+  background-color: var(--film, var(--color-film));
+  box-shadow: var(--shadow-photo);
+
+  &[data-shape="wide"] {
+    padding: var(--film-edge) var(--film-side);
+    background-image:
+      linear-gradient(90deg, transparent 23%, var(--hole) 23% 77%, transparent 77%),
+      linear-gradient(90deg, transparent 23%, var(--hole) 23% 77%, transparent 77%);
+    background-repeat: round no-repeat;
+    background-position:
+      left top var(--inset),
+      left bottom var(--inset);
+    background-size: var(--along) var(--across);
+  }
+
+  &[data-shape="tall"] {
+    padding: var(--film-side) var(--film-edge);
+    background-image:
+      linear-gradient(transparent 23%, var(--hole) 23% 77%, transparent 77%),
+      linear-gradient(transparent 23%, var(--hole) 23% 77%, transparent 77%);
+    background-repeat: no-repeat round;
+    background-position:
+      left var(--inset) top,
+      right var(--inset) top;
+    background-size: var(--across) var(--along);
+  }
+}

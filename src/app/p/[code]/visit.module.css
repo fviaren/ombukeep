@@ -153,55 +153,74 @@
 
 .sheetNav {
   display: flex;
-  gap: var(--space-xs);
+  flex-wrap: wrap;
+  column-gap: var(--space-m);
   align-items: center;
   justify-content: space-between;
   padding-block-end: var(--space-xs);
   border-block-end: 1px solid var(--color-sheet-rule);
 
   & a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
+    /* Plain text, so one line runs under the arrow, the space and the word.
+       The line height makes it tall enough to tap. */
+    display: inline-block;
+    line-height: 2.75rem;
     color: inherit;
+  }
+
+  @media (width >= 36rem) {
+    flex-wrap: nowrap;
   }
 }
 
 /* A long album title gives way to the page links */
-.toAlbum {
+.sheetNav .toAlbum {
+  display: flex;
+  gap: var(--space-2xs);
+  align-items: center;
   min-inline-size: 0;
+  text-decoration: none;
+
+  & svg {
+    flex-shrink: 0;
+  }
+}
+
+.albumTitle {
   overflow: hidden;
   text-overflow: ellipsis;
+  text-decoration: underline;
   white-space: nowrap;
 }
 
+/* Phones give the page links a row of their own, where each keeps its place
+   on every page, also when there is no previous or next page */
 .steps {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--space-2xs);
-  align-items: center;
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
   white-space: nowrap;
 
-  & a {
-    justify-content: center;
-    min-inline-size: 2.75rem;
-  }
-
-  @media (width >= 48rem) {
+  @media (width >= 36rem) {
+    display: flex;
+    flex: none;
     gap: var(--space-m);
   }
 }
 
-/* Keeps "1 of 6" in place on the first and last page */
-.noStep {
-  visibility: hidden;
+.previous {
+  grid-column: 1;
+  justify-self: start;
 }
 
-/* Phones show only the arrows */
-.stepWord {
-  @media (width < 36rem) {
-    display: none;
-  }
+.position {
+  grid-column: 2;
+}
+
+.next {
+  grid-column: 3;
+  justify-self: end;
 }
 
 /* At most about 65 characters wide: longer text makes it taller */

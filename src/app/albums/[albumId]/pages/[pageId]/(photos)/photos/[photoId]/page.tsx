@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { requireMembership } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { findPage } from "@/server/pages/queries";
+import type { MediaItem } from "@/server/media/queries";
 import { listItems } from "@/server/media/queries";
-import { photoFileKey } from "@/server/storage/photo-files";
+import { photoFileKey, videoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
 import {
   deletePhotoAction,
@@ -18,6 +19,8 @@ import { InstantForm, PhotoConfirmation, PhotoConfirmationProvider } from "./Pho
 import { PhotoDetailsForm } from "./PhotoDetailsForm";
 import styles from "./PhotoPanel.module.css";
 import { SignedImage } from "@/components/SignedImage/SignedImage";
+import { SignedVideo } from "@/components/SignedVideo/SignedVideo";
+import { itemNames } from "./item-names";
 
 type PhotoPageProps = Readonly<{
   params: Promise<{ albumId: string; pageId: string; photoId: string }>;
@@ -36,16 +39,17 @@ const loadPhoto = async (params: PhotoPageProps["params"]) => {
 };
 
 export const generateMetadata = async ({ params }: PhotoPageProps): Promise<Metadata> => {
-  const { page, photos, index } = await loadPhoto(params);
-  return { title: `Photo ${index + 1} of ${photos.length} · ${page.title}` };
+  const { page, photos, index, photo } = await loadPhoto(params);
+  return {
+    title: `${itemNames[photo.kind].title} ${index + 1} of ${photos.length} · ${page.title}`,
+  };
 };
 
 // Previous and Next arrive here with the number of the photo they saved
-const savedMessage = (saved: string | undefined, total: number) => {
+const savedMessage = (saved: string | undefined, photos: readonly MediaItem[]) => {
   const number = Number(saved);
-  return Number.isInteger(number) && number >= 1 && number <= total
-    ? `Photo ${number} saved.`
-    : null;
+  const item = Number.isInteger(number) ? photos[number - 1] : undefined;
+  return item ? `${itemNames[item.kind].title} ${number} saved.` : null;
 };
 
 // The chosen photo's editor: beside the grid on wide screens, a screen of its
@@ -53,6 +57,7 @@ const savedMessage = (saved: string | undefined, total: number) => {
 const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
   const { albumId, page, photos, index, photo } = await loadPhoto(params);
   const { saved } = await searchParams;
+  const name = itemNames[photo.kind];
   const number = index + 1;
   const total = photos.length;
   const pageHref = `/albums/${albumId}/pages/${page.id}`;
@@ -70,26 +75,40 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
   };
 
   return (
-    <PhotoConfirmationProvider initial={savedMessage(saved, total)}>
+    <PhotoConfirmationProvider initial={savedMessage(saved, photos)}>
       <section className={styles.panel} aria-labelledby="photo-heading" data-photo-panel>
         <Link className={styles.back} href={pageHref}>
-          ← All photos on {page.title}
+          ← All photos{photos.some((each) => each.kind === "video") && " and videos"} on{" "}
+          {page.title}
         </Link>
         <h2 id="photo-heading">
-          Photo {number} of {total}
+          {name.title} {number} of {total}
         </h2>
-        <SignedImage
-          className={styles.image}
-          src={src}
-          alt={photo.altText ?? `Photo ${number} of ${total} from ${page.title}`}
-          width={photo.width}
-          height={photo.height}
-        />
+        {photo.kind === "video" ? (
+          <SignedVideo
+            key={photo.id}
+            className={styles.image}
+            src={await photoStorage.signDownload(videoFileKey(photo.storageKey))}
+            poster={src}
+            width={photo.width}
+            height={photo.height}
+            label={photo.altText ?? `Video ${number} of ${total} from ${page.title}`}
+          />
+        ) : (
+          <SignedImage
+            className={styles.image}
+            src={src}
+            alt={photo.altText ?? `Photo ${number} of ${total} from ${page.title}`}
+            width={photo.width}
+            height={photo.height}
+          />
+        )}
         <PhotoConfirmation />
 
         <PhotoDetailsForm
           key={photo.id}
           action={savePhotoDetailsAction.bind(null, albumId, page.id, photo.id)}
+          kind={photo.kind}
           number={number}
           saved={details}
           hasPrevious={index > 0}
@@ -105,8 +124,8 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
             {isCover ? (
               <p>
                 {page.coverPhotoId === photo.id
-                  ? "This photo is the page cover."
-                  : "This photo is the page cover, as the first photo. Choose another photo to make it the cover instead."}
+                  ? `This ${name.noun} is the page cover.`
+                  : `This ${name.noun} is the page cover, because it comes first. Open another one to make it the cover instead.`}
               </p>
             ) : (
               <>
@@ -114,7 +133,8 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
                   Make this the page cover
                 </InstantForm>
                 <p className={styles.hint}>
-                  Photo {coverIndex + 1} is the cover now. This photo would replace it.
+                  {itemNames[photos[coverIndex]?.kind ?? "photo"].title} {coverIndex + 1} is the
+                  cover now. This {name.noun} would replace it.
                 </p>
               </>
             )}
@@ -148,6 +168,7 @@ const PhotoPage = async ({ params, searchParams }: PhotoPageProps) => {
 
           <div className={styles.end}>
             <DeletePhoto
+              noun={name.noun}
               number={number}
               pageTitle={page.title}
               href={`${pageHref}/photos/${photo.id}/delete`}

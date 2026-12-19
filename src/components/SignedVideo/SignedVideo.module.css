@@ -1,0 +1,33 @@
+.player {
+  position: relative;
+  display: block;
+
+  & video {
+    cursor: pointer;
+  }
+}
+
+/* Phones and tablets draw their own play button in the middle of a paused
+   video; with a mouse, browsers only have the small one in their controls */
+.play {
+  display: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: fit-content;
+    block-size: fit-content;
+    padding: 0;
+    margin: auto;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      --play-scale: 1.08;
+    }
+  }
+}

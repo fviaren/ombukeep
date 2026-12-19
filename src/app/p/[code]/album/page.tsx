@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/Container/Container";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
+import { itemCountLabel } from "@/lib/media";
 import { scaledSize } from "@/lib/photo";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
@@ -52,11 +53,12 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
   const sheets = await Promise.all(
     pages.map(async (page) => ({
       page,
-      photos: await Promise.all(
-        page.previews.map(async (photo) => ({
-          src: await photoStorage.signDownload(photoFileKey(photo.storageKey, "thumb")),
-          ...scaledSize(photo, "thumb"),
-          alt: photo.altText ?? "",
+      items: await Promise.all(
+        page.previews.map(async (item) => ({
+          src: await photoStorage.signDownload(photoFileKey(item.storageKey, "thumb")),
+          ...scaledSize(item, "thumb"),
+          alt: item.altText ?? "",
+          durationMs: item.durationMs,
         })),
       ),
     })),
@@ -86,7 +88,7 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
             Pages
           </h2>
           <ol className={sheetStyles.list}>
-            {sheets.map(({ page, photos }, index) => (
+            {sheets.map(({ page, items }, index) => (
               <PageSheet
                 key={page.id}
                 href={visitHref(page.code, preview, "page")}
@@ -100,8 +102,8 @@ const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => 
                       }
                     : null
                 }
-                photoCount={page.photoCount}
-                photos={photos}
+                countLabel={itemCountLabel(page.counts)}
+                items={items}
               />
             ))}
           </ol>

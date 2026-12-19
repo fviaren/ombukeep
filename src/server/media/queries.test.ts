@@ -385,7 +385,7 @@ describe("photo queries", () => {
 
       const { pages: shown, emptyPageIds } = await contents();
       expect(shown.map((page) => page.title)).toEqual(["Box inspector", "Only words"]);
-      expect(shown.find((page) => page.id === told.id)?.photoCount).toBe(0);
+      expect(shown.find((page) => page.id === told.id)?.itemCount).toBe(0);
       expect([...emptyPageIds]).toEqual([empty.id]);
     });
 
@@ -396,13 +396,28 @@ describe("photo queries", () => {
       await setPageCover(db, alice, pageId, fifth?.id ?? null);
 
       const [page] = (await contents()).pages;
-      expect(page?.photoCount).toBe(5);
+      expect(page?.itemCount).toBe(5);
       expect(page?.previews.map((photo) => photo.id)).toEqual([fifth?.id, first?.id, second?.id]);
       await setPageCover(db, alice, pageId, null);
       expect((await contents()).pages[0]?.previews.map((photo) => photo.id)).toEqual([
         first?.id,
         second?.id,
         third?.id,
+      ]);
+    });
+
+    it("counts videos apart, and a video can be the cover", async () => {
+      const photo = await addReadyPhoto();
+      const video = await addReadyPhoto(alice, pageId, { durationMs: 15_000 });
+      // Not ready yet, so it doesn't count
+      await createPendingItem(db, alice, pageId, newPhoto({ durationMs: 9_000 }));
+      await setPageCover(db, alice, pageId, video.id);
+
+      const [page] = (await contents()).pages;
+      expect(page?.counts).toEqual({ photos: 1, videos: 1 });
+      expect(page?.previews.map(({ id, durationMs }) => [id, durationMs])).toEqual([
+        [video.id, 15_000],
+        [photo.id, null],
       ]);
     });
 
