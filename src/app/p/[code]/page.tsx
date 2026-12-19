@@ -39,6 +39,13 @@ const formatPhotoDate = (isoDate: string) => {
   return formatPartialDate({ precision: "day", year, month, day });
 };
 
+// Four small sheets. An arrow here would look like the one for the previous page.
+const PagesIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" />
+  </svg>
+);
+
 // Where a printed QR code leads (ADR 0001)
 const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
   const visit = await resolveVisit((await params).code, await readPreviewParam(searchParams));
@@ -169,28 +176,33 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
         <article className={styles.sheet}>
           <nav className={styles.sheetNav} aria-label="Pages">
             <Link className={styles.toAlbum} href={visitHref(code, preview, "album")}>
-              <span aria-hidden="true">← </span>
-              {album.title}
+              <PagesIcon />
+              <span className={styles.albumTitle}>{album.title}</span>
             </Link>
-            <span className={styles.steps}>
-              {previous && (
-                <Link href={visitHref(previous.code, preview, "page")}>
-                  <span aria-hidden="true">←</span>
-                  <span className={styles.stepWord}> Previous</span>
-                  <span className="visuallyHidden"> page: {previous.title}</span>
-                </Link>
-              )}
-              <span>
-                {index + 1} of {pages.length}
+            {pages.length > 1 && (
+              <span className={styles.steps}>
+                {previous && (
+                  <Link
+                    className={styles.previous}
+                    href={visitHref(previous.code, preview, "page")}
+                  >
+                    <span aria-hidden="true">← </span>
+                    Previous
+                    <span className="visuallyHidden"> page: {previous.title}</span>
+                  </Link>
+                )}
+                <span className={styles.position}>
+                  {index + 1} of {pages.length}
+                </span>
+                {next && (
+                  <Link className={styles.next} href={visitHref(next.code, preview, "page")}>
+                    Next
+                    <span className="visuallyHidden"> page: {next.title}</span>
+                    <span aria-hidden="true"> →</span>
+                  </Link>
+                )}
               </span>
-              {next && (
-                <Link href={visitHref(next.code, preview, "page")}>
-                  <span className={styles.stepWord}>Next </span>
-                  <span className="visuallyHidden">page: {next.title} </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              )}
-            </span>
+            )}
           </nav>
 
           <header className={styles.card}>
