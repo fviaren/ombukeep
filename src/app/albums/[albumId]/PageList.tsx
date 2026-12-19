@@ -43,7 +43,9 @@ export const PageList = ({ albumId, pages }: PageListProps) => {
               {/* Visitors don't see a page until it has photos or words (ADR 0015) */}
               {page.photoCount === 0 && (
                 <p className={styles.seenBy}>
-                  {page.description ? "No photos yet" : "No photos yet · Hidden from visitors"}
+                  {page.description
+                    ? "No photos or videos yet"
+                    : "No photos or videos yet · Hidden from visitors"}
                 </p>
               )}
               {page.description && <p className={styles.excerpt}>{page.description}</p>}
@@ -99,7 +101,7 @@ const PageActions = ({ albumId, page, isFirst, isLast, onAnnounce }: PageActions
           screen, which a title alone doesn't tell */}
       {page.photoCount === 0 ? (
         <ButtonLink size="small" href={`/albums/${albumId}/pages/${page.id}`}>
-          Add photos<span className="visuallyHidden"> to “{page.title}”</span>
+          Add photos or videos<span className="visuallyHidden"> to “{page.title}”</span>
         </ButtonLink>
       ) : (
         <ButtonLink variant="secondary" size="small" href={`/albums/${albumId}/pages/${page.id}`}>

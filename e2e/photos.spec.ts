@@ -31,7 +31,7 @@ test.describe("adding photos", () => {
   });
 
   test("uploads picked photos and shows them on the page", async ({ page }) => {
-    await expect(page.getByText("No photos on this page yet.")).toBeVisible();
+    await expect(page.getByText("No photos or videos on this page yet.")).toBeVisible();
     await page
       .locator('input[type="file"]')
       .setInputFiles([demoPhoto("box-inspector-1.jpg"), demoPhoto("box-inspector-2.jpg")]);
@@ -71,7 +71,7 @@ test.describe("adding photos", () => {
       },
     ]);
     await expect(message).toHaveText(
-      "notes.txt was left out: only JPEG, PNG and WebP photos can be added.",
+      "notes.txt was left out: only videos and JPEG, PNG or WebP photos can be added.",
     );
     await expect(page.getByRole("status").filter({ hasText: "1 photo added." })).toBeVisible({
       timeout: 30_000,
@@ -98,7 +98,7 @@ test.describe("adding photos", () => {
       buffer: readFileSync(demoPhoto("box-inspector-5.jpg")),
     });
     // Shown to the person who picked it
-    await expect(page.getByRole("region", { name: "Photos being added" })).toContainText(
+    await expect(page.getByRole("region", { name: "Photos and videos being added" })).toContainText(
       privateName,
     );
     await expect(page.getByRole("status").filter({ hasText: "1 photo added." })).toBeVisible({
@@ -200,7 +200,7 @@ test.describe("editing photos", () => {
   });
 
   test("clears the list of added photos in one go", async ({ page }) => {
-    const list = page.getByRole("region", { name: "Photos being added" });
+    const list = page.getByRole("region", { name: "Photos and videos being added" });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await page.getByRole("button", { name: "Clear list" }).click();
     await expect(list).toHaveCount(0);

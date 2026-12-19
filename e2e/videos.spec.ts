@@ -9,7 +9,7 @@ import {
   unlock,
 } from "./helpers";
 
-// Nobody can upload a video yet, so these use the demo's "Test videos" album.
+// Showing videos, with the demo's "Test videos" album.
 // Whether a browser here can decode the video differs (Playwright's Chromium
 // can't), so nothing depends on the picture moving.
 

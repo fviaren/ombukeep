@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const screenshotTests = "**/screenshots.spec.ts";
+const conversionTests = "**/convert-video.spec.ts";
 
 // E2E_PORT picks another port when 3100 is taken by something else
 const port = Number(process.env.E2E_PORT ?? 3100);
@@ -23,8 +24,23 @@ export default defineConfig({
   },
   // WebKit stands in for Safari, which matters for iPhones
   projects: [
-    { name: "chromium", testIgnore: screenshotTests, use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", testIgnore: screenshotTests, use: { ...devices["Desktop Safari"] } },
+    {
+      name: "chromium",
+      testIgnore: [screenshotTests, conversionTests],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "webkit",
+      testIgnore: [screenshotTests, conversionTests],
+      use: { ...devices["Desktop Safari"] },
+    },
+    // Playwright's own browsers can't encode H.264, so converting videos is
+    // tested in a regular one: GitHub's runners have Chrome, Windows has Edge
+    {
+      name: "conversion",
+      testMatch: conversionTests,
+      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? "chrome" : "msedge" },
+    },
     // Fonts render a little differently on every system, so screenshots are
     // only compared on CI's Linux runners. The "Update screenshots" workflow
     // takes new ones when the design changes on purpose.

@@ -21,7 +21,7 @@ import { ensureShortLink } from "@/server/short-links/queries";
 import { getSiteOrigin } from "@/server/site-origin";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
-import { PhotoUploader } from "../upload/PhotoUploader";
+import { MediaUploader } from "../upload/MediaUploader";
 import { photosCopy } from "@/content/photos";
 import { isDemoUser } from "@/server/demo/is-demo-user";
 import styles from "./layout.module.css";
@@ -71,7 +71,6 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
     ? page.coverPhotoId
     : (photos[0]?.id ?? null);
   const counts = countByKind(photos);
-  const heading = counts.videos > 0 ? "Photos and videos" : "Photos";
   const undescribed = photos.filter((photo) => photo.altText === null);
   const usedShare = Math.min(100, Math.round((usedBytes / storageQuotaBytes) * 100));
   // Signed only after requireMembership above (ADR 0013)
@@ -136,9 +135,9 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
             <div className={styles.overview}>
               <div className={styles.photosHeader}>
                 <div>
-                  <h2 id="photos-heading">{heading}</h2>
+                  <h2 id="photos-heading">Photos and videos</h2>
                   <p className={styles.summary}>
-                    {itemCountLabel(counts) ?? "0 photos"}
+                    {itemCountLabel(counts) ?? "None yet"}
                     {undescribed[0] && (
                       <>
                         {" · "}
@@ -175,7 +174,7 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
                   <Link href="/sign-up">{photosCopy.demoUploads.signUp}</Link>
                 </div>
               ) : (
-                <PhotoUploader albumId={album.id} pageId={page.id} photoCount={photos.length} />
+                <MediaUploader albumId={album.id} pageId={page.id} itemCount={photos.length} />
               )}
             </div>
 
@@ -185,10 +184,10 @@ const PageLayout = async ({ children, params }: PageLayoutProps) => {
                   <PhotoGrid
                     tiles={tiles}
                     pageHref={pageHref}
-                    label={`${heading} on ${page.title}`}
+                    label={`${counts.videos > 0 ? "Photos and videos" : "Photos"} on ${page.title}`}
                   />
                 ) : (
-                  <p className={styles.hint}>No photos on this page yet.</p>
+                  <p className={styles.hint}>No photos or videos on this page yet.</p>
                 )}
               </div>
               {children}
