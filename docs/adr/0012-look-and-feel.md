@@ -32,9 +32,9 @@ Forces:
 1. **Palette.** A small set of paper colours with two accents:
    - Light: a cream ground, white photo frames, kraft (paper bag) for page
      backgrounds, deep navy for text and teal for links and labels.
-   - Dark: an espresso ground, cream photo frames (like printed photos on a
-     dark table), light warm text, a lighter mint for links and labels, and
-     a darker kraft.
+   - Dark: an espresso ground, cream photo frames (like printed photos
+     spread out on a dark wooden table), light warm text, a lighter mint for
+     links and labels, and a darker kraft.
    - The tape on photo frames is mint and yellow in both modes. Yellow is
      only ever decoration. Mint carries text only in dark mode, as the
      lighter shade for links and labels, where it passes contrast on
