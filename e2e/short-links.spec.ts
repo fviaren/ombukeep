@@ -33,7 +33,7 @@ test("a short link takes the owner to the page", async ({ page }) => {
   await page.getByRole("link", { name: "Edit page" }).click();
   await page.getByLabel("Title").fill("Tomatoes, at last");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Tomatoes, at last" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tomatoes, at last", exact: true })).toBeVisible();
   await page.goto(shortLink);
   await expect(page.getByRole("heading", { level: 1, name: "Tomatoes, at last" })).toBeVisible();
 });
