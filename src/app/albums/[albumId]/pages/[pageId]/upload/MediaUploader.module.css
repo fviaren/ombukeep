@@ -23,8 +23,18 @@
   }
 }
 
+/* Only where there's a mouse to drag with, or when something is dragged */
 .prompt {
+  display: none;
   font-weight: var(--font-weight-strong);
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+
+  [data-dragging] > & {
+    display: block;
+  }
 }
 
 .hint {

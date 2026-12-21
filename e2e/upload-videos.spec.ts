@@ -177,3 +177,16 @@ test("says why a video wasn't added, and goes on with the next", async ({ page }
   await page.emulateMedia({ colorScheme: "dark" });
   await expectNoAccessibilityViolations(page);
 });
+
+test("mentions dragging files with a mouse", async ({ page }) => {
+  await expect(page.getByText("Drag photos and videos here, or")).toBeVisible();
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+  test("only offers the button", async ({ page }) => {
+    await expect(page.getByRole("button", { name: "Choose photos or videos" })).toBeVisible();
+    await expect(page.getByText("Drag photos and videos here, or")).toBeHidden();
+  });
+});
