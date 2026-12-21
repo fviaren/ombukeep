@@ -170,6 +170,7 @@ test("someone without an account comes back to the invitation after signing up",
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(`scrapbook-${crypto.randomUUID()}`);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
   await page.goto((await readLatestEmail(email, /confirm your email/i)).link);
 
   await expect(page.getByRole("heading", { name: "Join “Wedding plans”" })).toBeVisible();

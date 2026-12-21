@@ -33,6 +33,7 @@ test("a short link takes the owner to the page", async ({ page }) => {
   await page.getByRole("link", { name: "Edit page" }).click();
   await page.getByLabel("Title").fill("Tomatoes, at last");
   await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tomatoes, at last" })).toBeVisible();
   await page.goto(shortLink);
   await expect(page.getByRole("heading", { level: 1, name: "Tomatoes, at last" })).toBeVisible();
 });
@@ -94,6 +95,7 @@ test("a deleted page's link says it's gone, and unknown links don't exist", asyn
   await page.getByRole("link", { name: "Edit page" }).click();
   await page.getByRole("link", { name: "Delete page" }).click();
   await page.getByRole("button", { name: "Delete page" }).click();
+  await expect(page).not.toHaveURL(/\/pages\//);
   await page.goto(shortLink);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "This page is no longer available",
