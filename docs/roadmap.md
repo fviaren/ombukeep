@@ -196,6 +196,13 @@ are now M8 and M9.
   opens the album's contents after the same password as its pages, has its
   own permanent short link, and appears on the Sharing screen and the
   stickers sheet.
+- **Warn about repeated files:** when a photo or video is already in the
+  album, say which page it's on and offer to add it anyway. A warning, never
+  a block, because the same photo on two pages can be on purpose. The
+  browser compares a fingerprint of the original file before converting it,
+  so nobody waits or uses storage for nothing. Copies that aren't identical,
+  such as ones sent through a chat app, aren't recognised. Its own pull
+  request once videos are finished, with a small database change.
 - Review how QR codes and passwords fit together, before building the
   album's own code. Today each page has a code and the album has the
   passwords, and scanning one page's code also leads to the album's other
