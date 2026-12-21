@@ -18,7 +18,7 @@ File name: `NNNN-short-title.md`. Sections:
 
 | ADR                                                        | Title                                      | Status                                             |
 | ---------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| [0001](0001-qr-code-access-model.md)                       | How people who scan a QR code get access   | Accepted, partly superseded by 0009 and 0011       |
+| [0001](0001-qr-code-access-model.md)                       | How people who scan a QR code get access   | Accepted, partly superseded by 0009, 0011, 0024    |
 | [0002](0002-free-tier-services-only.md)                    | Free-tier services only                    | Accepted                                           |
 | [0003](0003-database-and-database-library.md)              | Database and database library              | Accepted, partly superseded by 0008 and 0010       |
 | [0004](0004-owner-login.md)                                | Owner login                                | Accepted, partly superseded by 0010                |
@@ -28,7 +28,7 @@ File name: `NNNN-short-title.md`. Sections:
 | [0008](0008-pglite-for-development-and-tests.md)           | PGlite for local development and tests     | Accepted                                           |
 | [0009](0009-short-link-redirect-status.md)                 | Short-link redirect status                 | Accepted                                           |
 | [0010](0010-album-members-and-roles.md)                    | Album members and roles                    | Accepted                                           |
-| [0011](0011-audiences.md)                                  | Audiences                                  | Accepted                                           |
+| [0011](0011-audiences.md)                                  | Audiences                                  | Accepted, partly superseded by 0024                |
 | [0012](0012-look-and-feel.md)                              | Look and feel                              | Accepted, partly superseded by 0015                |
 | [0013](0013-photo-details.md)                              | Photo details                              | Accepted, partly superseded by 0014 and 0018       |
 | [0014](0014-demo-photos-of-the-owners-cat.md)              | Demo photos of the owner's cat             | Accepted, partly superseded by 0020                |
@@ -41,3 +41,4 @@ File name: `NNNN-short-title.md`. Sections:
 | [0021](0021-video-details.md)                              | Video details                              | Accepted                                           |
 | [0022](0022-video-frames.md)                               | Video frames                               | Accepted                                           |
 | [0023](0023-adding-videos.md)                              | Adding videos                              | Accepted                                           |
+| [0024](0024-codes-passwords-and-the-album-link.md)         | Codes, passwords and the album link        | Accepted                                           |

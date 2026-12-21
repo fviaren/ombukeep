@@ -192,10 +192,14 @@ are now M8 and M9.
   stays the fallback without JavaScript.
 - The page screen's QR code moves into a dialog, opened by a "QR code" button
   next to "Edit page" and "Delete page".
-- A QR code for the whole album, for example for the scrapbook's cover. It
-  opens the album's contents after the same password as its pages, has its
-  own permanent short link, and appears on the Sharing screen and the
-  stickers sheet.
+- **Codes, passwords and the album link** (ADR 0024), in two pull requests:
+  1. Clearer messages: the locked screen says the password opens the album,
+     a right password that doesn't open the scanned page says so, and a
+     deleted page's code leads to its album. The "General password" and
+     "Groups" names. Short links remember their album.
+  2. The album's own code and link, a cover sticker, and the Sharing screen
+     in a new order: the album link, the general password, then groups,
+     each saying how many pages it opens.
 - **Warn about repeated files:** when a photo or video is already in the
   album, say which page it's on and offer to add it anyway. A warning, never
   a block, because the same photo on two pages can be on purpose. The
@@ -203,11 +207,6 @@ are now M8 and M9.
   so nobody waits or uses storage for nothing. Copies that aren't identical,
   such as ones sent through a chat app, aren't recognised. Its own pull
   request once videos are finished, with a small database change.
-- Review how QR codes and passwords fit together, before building the
-  album's own code. Today each page has a code and the album has the
-  passwords, and scanning one page's code also leads to the album's other
-  pages, which can be confusing. Decide what a page's code opens and say it
-  clearly on the stickers, the Sharing screen and the visitor's pages.
 - **A favicon and app icon** that reads as a scrapbook at 16 px, in light
   and dark browser tabs: a framed photo held by the app's photo corners,
   in its own colours. Also used for the icon when the site is added to a
