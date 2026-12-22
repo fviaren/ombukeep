@@ -85,6 +85,13 @@
       "when": 1797000000000,
       "tag": "0011_media_items",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797918377244,
+      "tag": "0012_short_link_albums",
+      "breakpoints": true
     }
   ]
 }
