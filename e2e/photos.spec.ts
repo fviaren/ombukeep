@@ -264,6 +264,17 @@ test.describe("editing photos", () => {
     await expect(page.getByText("2 photos · 2 have no description")).toBeVisible();
   });
 
+  test("on phones, goes back to the photos after deleting one", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await tile(page, /^Photo 3/).click();
+    await page.getByRole("link", { name: "Delete photo" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete photo 3?" });
+    await dialog.getByRole("button", { name: "Delete photo" }).click();
+    await expect(tile(page, /^Photo \d of 2/)).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: /^Photos/ })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "QR sticker" })).not.toBeInViewport();
+  });
+
   test("warns before leaving with unsaved changes", async ({ page }) => {
     await tile(page, /^Photo 1/).click();
     await description(page).fill("Half-written");
