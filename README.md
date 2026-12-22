@@ -8,9 +8,9 @@ sign in as `demo@example.com` with the password `try-the-ombukeep-demo`. The
 demo can't add photos or videos, and it's put back as it was every night.
 
 > **Status:** in development, with nine of twelve milestones done. Albums of
-> pages with photos can be made together with co-owners and editors, printed
+> pages with photos and videos can be made together with co-owners and editors, printed
 > as QR stickers and shared with passwords, with some pages kept for some
-> audiences. Videos are next. See the [roadmap](docs/roadmap.md).
+> audiences. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
