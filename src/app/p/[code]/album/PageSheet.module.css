@@ -214,15 +214,22 @@
   }
 }
 
-/* In the corner of the picture, inside the strip */
+/* In the bottom corner of the picture, inside the strip and away from the
+   tape. Smaller on narrow sheets, where an upright picture has little room. */
 .badge {
+  --badge-size: 0.625rem;
+
   position: absolute;
-  inset-block-start: calc(var(--film-edge) + 4px);
+  inset-block-end: calc(var(--film-edge) + 4px);
   inset-inline-end: calc(var(--film-side) + 4px);
   display: flex;
 
+  @container (inline-size >= 15rem) {
+    --badge-size: 0.75rem;
+  }
+
   [data-shape="tall"] > & {
-    inset-block-start: calc(var(--film-side) + 4px);
+    inset-block-end: calc(var(--film-side) + 4px);
     inset-inline-end: calc(var(--film-edge) + 4px);
   }
 }
