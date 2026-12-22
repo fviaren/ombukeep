@@ -10,7 +10,7 @@ demo can't add photos, and it's put back as it was every night.
 > **Status:** in development, with nine of twelve milestones done. Albums of
 > pages with photos can be made together with co-owners and editors, printed
 > as QR stickers and shared with passwords, with some pages kept for some
-> audiences. Videos are next. See the [roadmap](docs/roadmap.md).
+> groups. Videos are next. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -102,19 +102,24 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
 
 ## Sharing with visitors
 
-- The owner sets a password for everyone the album is shared with. Visitors
-  enter it once on each device, and unlocking one page unlocks the album
+- One rule: the code decides where you land, the password decides what you see
+  ([ADR 0024](docs/adr/0024-codes-passwords-and-the-album-link.md)).
+- The owner sets a general password. Visitors enter it once on each device,
+  and unlocking one page unlocks the album
   ([ADR 0001](docs/adr/0001-qr-code-access-model.md)).
-- Owners can add audiences, such as "Family", each with its own password,
-  and keep pages for chosen audiences
-  ([ADR 0011](docs/adr/0011-audiences.md)). A device that enters several
-  passwords sees the pages of all of them. A page whose audiences are all
-  deleted stays hidden: access fails closed, never open.
-- A wrong password, an album without a password and a page this device's
-  audiences can't see all get the same answer, so the screen never reveals
-  anything about the album. Visitors never see audience names.
+- Owners can add groups, such as "Friends", "Family" or "Colleagues", each
+  with its own password, and keep pages for chosen groups
+  ([ADR 0011](docs/adr/0011-audiences.md), where they're called audiences). A
+  device that enters several passwords sees the pages of all of them. A page
+  whose groups are all deleted stays hidden: access fails closed, never open.
+- A wrong password and an album without a password get the same answer. A
+  right password that doesn't open the scanned page says so, and opens the
+  rest of the album. Visitors never see a hidden page's title or a group's
+  name.
+- The code of a deleted page leads to its album, so a printed sticker is
+  never a dead end while the album exists.
 - Passwords are stored as argon2id hashes, and a guess is checked against
-  every audience's password, so the answer takes the same time whichever
+  every group's password, so the answer takes the same time whichever
   matches. A device that enters one gets a random token in a cookie scripts
   can't read, and the database keeps only a hash of that token. Access lasts
   a year.
@@ -126,7 +131,7 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   it, and only those. A visitor can make a borrowed phone forget the album.
 - Visitors move between pages and the album's contents using short links only,
   and can't reach any editing screen. Members can preview exactly what each
-  audience sees.
+  group sees.
 
 ## Photos
 

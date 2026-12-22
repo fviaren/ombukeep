@@ -5,11 +5,12 @@ import {
   alertOn,
   assignOwnIpAddress,
   createAlbum,
-  expectLocked,
+  deleteOpenPage,
   expectNoAccessibilityViolations,
   openPageAndReadShortLink,
   openVisitorPhone,
   signUpAndVerify,
+  tryAnotherPassword,
   unlock,
 } from "./helpers";
 
@@ -25,22 +26,22 @@ const openSharing = async (page: Page, albumUrl: string) => {
 };
 
 const addAudience = async (page: Page, name: string, password: string) => {
-  await page.getByText("Add an audience").click();
-  const form = page.getByRole("region", { name: "Audiences" });
+  await page.getByText("Add a group").click();
+  const form = page.getByRole("region", { name: "Groups" });
   await form.getByLabel("Name").fill(name);
   await form.getByLabel("Password", { exact: true }).fill(password);
-  await form.getByRole("button", { name: "Add audience" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Audience added." })).toBeVisible();
+  await form.getByRole("button", { name: "Add group" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Group added." })).toBeVisible();
 };
 
-// An owner's album with a password for everyone, a "Family" audience, and a
+// An owner's album with a general password, a "Family" audience, and a
 // page for each
 const createAlbumWithAudiences = async (page: Page, name: string) => {
   await signUpAndVerify(page, name);
   await createAlbum(page, "Garden party", "Cake, lanterns and a bouncy castle.");
   const albumUrl = page.url();
   await openSharing(page, albumUrl);
-  const everyone = page.getByRole("region", { name: "Password for everyone" });
+  const everyone = page.getByRole("region", { name: "General password" });
   await everyone.getByLabel("Password").fill("lanterns in the garden");
   await everyone.getByRole("button", { name: "Set password" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Password saved." })).toBeVisible();
@@ -61,6 +62,16 @@ const createAlbumWithAudiences = async (page: Page, name: string) => {
   return { albumUrl, lanterns: lanterns.shortLink, cousins: cousins.shortLink };
 };
 
+// The screen for a right password that doesn't open the scanned page. Never
+// shows the page's title or the group's name.
+const expectNotShared = async (visitor: Page) => {
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
+    "This page isn't shared with your password",
+  );
+  await expect(visitor.getByText(/The cousins|Family/)).toHaveCount(0);
+  await expect(visitor).toHaveTitle("Private page · Ombukeep");
+};
+
 test("each audience sees its own pages, and one device can hold several", async ({
   page,
   browser,
@@ -69,8 +80,6 @@ test("each audience sees its own pages, and one device can hold several", async 
   test.slow();
   const { albumUrl, lanterns, cousins } = await createAlbumWithAudiences(page, "Ines");
 
-  // The password for everyone doesn't open the Family page, and shows nothing
-  // about it: the same locked screen as any private page
   const visitor = await openVisitorPhone(browser);
   await visitor.goto(lanterns);
   await unlock(visitor, "lanterns in the garden");
@@ -79,14 +88,23 @@ test("each audience sees its own pages, and one device can hold several", async 
   await visitor.getByRole("link", { name: "Garden party" }).click();
   await expect(visitor.getByRole("link", { name: "The cousins" })).toHaveCount(0);
 
+  // The general password doesn't open the Family page. The screen says so,
+  // without naming the page or the group (ADR 0024).
   await visitor.goto(cousins);
-  await expectLocked(visitor);
-  await expect(visitor.getByText("Family")).toHaveCount(0);
-  await unlock(visitor, "lanterns in the garden");
+  await expectNotShared(visitor);
+  await visitor.getByRole("link", { name: "See the album" }).click();
+  await expect(visitor.getByRole("heading", { level: 1, name: "Garden party" })).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "The cousins" })).toHaveCount(0);
+  await visitor.goto(cousins);
+  await tryAnotherPassword(visitor, "not a password", "Open the page");
   await expect(alertOn(visitor)).toHaveText(wrongPassword);
+  await tryAnotherPassword(visitor, "lanterns in the garden", "Open the page");
+  await expect(alertOn(visitor)).toHaveText(
+    "That password is right, but it doesn't open this page either.",
+  );
 
   // The Family password adds the Family pages, and keeps the others
-  await unlock(visitor, "aunt rosa bakes the cake");
+  await tryAnotherPassword(visitor, "aunt rosa bakes the cake", "Open the page");
   await expect(visitor.getByRole("heading", { level: 1, name: "The cousins" })).toBeVisible();
   await visitor.getByRole("link", { name: "Previous page: Lanterns" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: "Lanterns" })).toBeVisible();
@@ -98,10 +116,10 @@ test("each audience sees its own pages, and one device can hold several", async 
   await family.getByLabel("New password").fill("rosa bakes a new cake");
   await family.getByRole("button", { name: "Change password" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "The audience's devices are signed out." }),
+    page.getByRole("status").filter({ hasText: "The group's devices are signed out." }),
   ).toBeVisible();
   await visitor.goto(cousins);
-  await expectLocked(visitor);
+  await expectNotShared(visitor);
   await visitor.goto(lanterns);
   await expect(visitor.getByRole("heading", { level: 1, name: "Lanterns" })).toBeVisible();
   await visitor.context().close();
@@ -114,16 +132,16 @@ test("deleting an audience hides its pages instead of opening them", async ({ pa
   await openSharing(page, albumUrl);
   await page.getByText("Change “Family”").click();
   await page.getByRole("button", { name: "Delete “Family”" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Audience deleted." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Group deleted." })).toBeVisible();
   await page.goto(albumUrl);
   await expect(page.getByText("Hidden from visitors")).toBeVisible();
 
   const visitor = await openVisitorPhone(browser);
   await visitor.goto(cousins);
-  await unlock(visitor, "lanterns in the garden");
-  await expect(alertOn(visitor)).toHaveText(wrongPassword);
   await unlock(visitor, "aunt rosa bakes the cake");
   await expect(alertOn(visitor)).toHaveText(wrongPassword);
+  await unlock(visitor, "lanterns in the garden");
+  await expectNotShared(visitor);
   await visitor.context().close();
 });
 
@@ -132,9 +150,7 @@ test("members preview the album as each audience", async ({ page }) => {
   const { albumUrl, cousins } = await createAlbumWithAudiences(page, "Kai");
 
   await page.getByRole("link", { name: "Preview as a visitor" }).click();
-  await expect(
-    page.getByText(/seeing what visitors see with the password for everyone/),
-  ).toBeVisible();
+  await expect(page.getByText(/seeing what visitors see with the general password/)).toBeVisible();
   await expect(page.getByRole("link", { name: "The cousins" })).toHaveCount(0);
   await expectNoAccessibilityViolations(page);
 
@@ -152,19 +168,66 @@ test("members preview the album as each audience", async ({ page }) => {
 
 test.describe("audience screens are accessible", () => {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`in ${colorScheme} mode`, async ({ page }) => {
+    test(`in ${colorScheme} mode`, async ({ page, browser }) => {
       test.slow();
       await page.emulateMedia({ colorScheme });
-      const { albumUrl } = await createAlbumWithAudiences(page, "Lea");
+      const { albumUrl, cousins } = await createAlbumWithAudiences(page, "Lea");
       await expectNoAccessibilityViolations(page);
       await openSharing(page, albumUrl);
       await page.getByText("Change “Family”").click();
-      await page.getByText("Add an audience").click();
+      await page.getByText("Add a group").click();
       await expectNoAccessibilityViolations(page);
       await page.getByRole("link", { name: "Garden party" }).click();
       await page.getByRole("link", { name: "Add page" }).click();
-      await page.getByLabel("Only these audiences:").check();
+      await page.getByLabel("Only certain groups").check();
       await expectNoAccessibilityViolations(page);
+
+      const visitor = await openVisitorPhone(browser);
+      await visitor.emulateMedia({ colorScheme });
+      await visitor.goto(cousins);
+      await unlock(visitor, "lanterns in the garden");
+      await expectNotShared(visitor);
+      await expectNoAccessibilityViolations(visitor);
+      await visitor.context().close();
     });
   }
+});
+
+test("a right password that opens nothing says so, and accepts another", async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const { albumUrl, lanterns, cousins } = await createAlbumWithAudiences(page, "Mia");
+  await page.getByRole("link", { name: "Lanterns", exact: true }).click();
+  await deleteOpenPage(page);
+  await expect(page).toHaveURL(albumUrl);
+
+  // Only the Family page is left, and the general password doesn't open it
+  const visitor = await openVisitorPhone(browser);
+  await visitor.goto(cousins);
+  await unlock(visitor, "lanterns in the garden");
+  await expectNotShared(visitor);
+  await expect(visitor.getByText("No other pages are shared")).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "See the album" })).toHaveCount(0);
+
+  // The deleted page's code says the same, also on the album's own address
+  for (const link of [lanterns, `${lanterns}/album`]) {
+    await visitor.goto(link);
+    await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("This page was deleted");
+    await expect(visitor.getByText("No other pages are shared")).toBeVisible();
+    await expect(visitor.getByText(/The cousins|Family|Lanterns|Garden party/)).toHaveCount(0);
+  }
+  for (const colorScheme of ["light", "dark"] as const) {
+    await visitor.emulateMedia({ colorScheme });
+    await expectNoAccessibilityViolations(visitor);
+  }
+  await tryAnotherPassword(visitor, "lanterns in the garden", "Open the album");
+  await expect(alertOn(visitor)).toHaveText(
+    "That password is right, but it doesn't open any other pages either.",
+  );
+  await tryAnotherPassword(visitor, "aunt rosa bakes the cake", "Open the album");
+  await expect(visitor.getByRole("heading", { level: 1, name: "Garden party" })).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "The cousins" })).toBeVisible();
+  await visitor.context().close();
 });

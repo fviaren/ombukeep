@@ -70,7 +70,7 @@ const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
         </header>
 
         <section className={styles.section} aria-labelledby="everyone-heading">
-          <h2 id="everyone-heading">Password for everyone</h2>
+          <h2 id="everyone-heading">General password</h2>
           <p>{sharingCopy.everyone.intro}</p>
           {everyone && (
             <p className={styles.status}>{devicesText(devices.get(everyone.id) ?? 0)}</p>
@@ -87,7 +87,7 @@ const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
           )}
           {everyone && (
             <details className={styles.more}>
-              <summary>Remove the password for everyone</summary>
+              <summary>Remove the general password</summary>
               <p>{sharingCopy.everyone.remove}</p>
               <form action={removeAlbumPasswordAction.bind(null, album.id)}>
                 <Button type="submit" variant="danger">
@@ -99,7 +99,7 @@ const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
         </section>
 
         <section className={styles.section} aria-labelledby="audiences-heading">
-          <h2 id="audiences-heading">Audiences</h2>
+          <h2 id="audiences-heading">Groups</h2>
           <p>{sharingCopy.audiences.intro}</p>
           {named.length === 0 ? (
             <p>{sharingCopy.audiences.none}</p>
@@ -137,7 +137,7 @@ const SharingPage = async ({ params, searchParams }: SharingPageProps) => {
           )}
           {canAddMore ? (
             <details className={styles.more}>
-              <summary>Add an audience</summary>
+              <summary>Add a group</summary>
               <NewAudienceForm action={createAudienceAction.bind(null, album.id)} />
             </details>
           ) : (

@@ -49,7 +49,7 @@ const albumPasswordFormSchema = z.object({
 const audienceName = z
   .string()
   .trim()
-  .min(1, "Give the audience a name, like “Family”.")
+  .min(1, "Give the group a name, like “Friends”.")
   .max(audienceNameMaxLength, `Keep the name to ${audienceNameMaxLength} characters.`);
 
 const audienceFormSchema = z.object({
@@ -109,7 +109,7 @@ const seenBySchema = z
       context.addIssue({
         code: "custom",
         path: ["seenBy"],
-        message: "Choose at least one audience, or make the page for everyone.",
+        message: "Choose at least one group, or “Everyone with a password”.",
       });
       return z.NEVER;
     }

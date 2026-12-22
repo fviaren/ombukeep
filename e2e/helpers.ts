@@ -92,7 +92,7 @@ export const addPage = async (page: Page, { title, description, date, onlyFor }:
   if (description) await page.getByLabel("Description (optional)").fill(description);
   await date?.(page);
   if (onlyFor) {
-    await page.getByLabel("Only these audiences:").check();
+    await page.getByLabel("Only certain groups").check();
     await page.getByLabel(onlyFor, { exact: true }).check();
   }
   await page.getByRole("button", { name: "Add page" }).click();
@@ -137,6 +137,23 @@ export const unlock = async (visitor: Page, password: string) => {
     visitor.getByRole("button", { name: "Open the album" }).click(),
   ]);
   return response;
+};
+
+// The same, on the screens that offer a field for another password
+export const tryAnotherPassword = async (visitor: Page, password: string, submit: string) => {
+  await visitor.getByLabel("Another password").fill(password);
+  await Promise.all([
+    visitor.waitForResponse((answer) => answer.request().method() === "POST"),
+    visitor.getByRole("button", { name: submit }).click(),
+  ]);
+};
+
+// From the page's own screen, and ends in its album
+export const deleteOpenPage = async (page: Page) => {
+  await page.getByRole("link", { name: "Edit page" }).click();
+  await page.getByRole("link", { name: "Delete page" }).click();
+  await page.getByRole("button", { name: "Delete page" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Pages" })).toBeVisible();
 };
 
 export const expectLocked = async (visitor: Page) => {

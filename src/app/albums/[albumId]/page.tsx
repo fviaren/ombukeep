@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs/Breadcrumbs";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { Container } from "@/components/Container/Container";
+import { DismissibleMessage } from "@/components/FormMessage/DismissibleMessage";
 import { ScreenHeader } from "@/components/ScreenHeader/ScreenHeader";
 import { formatPartialDate, toDateTimeAttribute } from "@/lib/partial-date";
 import { findAlbum } from "@/server/albums/queries";
@@ -19,14 +20,17 @@ import { ensureShortLink } from "@/server/short-links/queries";
 import styles from "./page.module.css";
 import { PageList } from "./PageList";
 
-type AlbumPageProps = Readonly<{ params: Promise<{ albumId: string }> }>;
+type AlbumPageProps = Readonly<{
+  params: Promise<{ albumId: string }>;
+  searchParams: Promise<{ notice?: string | string[] }>;
+}>;
 
 export const generateMetadata = async ({ params }: AlbumPageProps): Promise<Metadata> => {
   const album = await findAlbum(db, await requireMembership((await params).albumId));
   return { title: album?.title ?? "Album" };
 };
 
-const AlbumPage = async ({ params }: AlbumPageProps) => {
+const AlbumPage = async ({ params, searchParams }: AlbumPageProps) => {
   const membership = await requireMembership((await params).albumId);
   const album = await findAlbum(db, membership);
   if (!album) notFound();
@@ -75,6 +79,11 @@ const AlbumPage = async ({ params }: AlbumPageProps) => {
         >
           {album.description && <p className={styles.description}>{album.description}</p>}
         </ScreenHeader>
+
+        {/* Members who scan a deleted page's code land here (ADR 0024) */}
+        {(await searchParams).notice === "page-deleted" && (
+          <DismissibleMessage>That page was deleted. Its code now leads here.</DismissibleMessage>
+        )}
 
         <section className={styles.pages} aria-labelledby="pages-heading">
           <h2 id="pages-heading">Pages</h2>

@@ -71,6 +71,12 @@
 }
 
 /* The audiences under "Only these audiences" */
+.choiceHint {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
 .nested {
   display: grid;
   gap: var(--space-2xs);
