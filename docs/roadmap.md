@@ -209,10 +209,10 @@ are now M8 and M9.
   request once videos are finished, with a small database change.
 - **Crop and rotate photos** in the photo's editor: quarter turns, and a crop
   that's free or keeps a shape, with a keyboard way to do both. The change is
-  made in the browser, like the resizing at upload. We don't keep original
-  files, so an ADR first decides whether to keep the uncropped photo: that
-  allows undoing, but takes storage. Visitors only ever get the cropped one,
-  because people may crop something out for privacy. Its own pull request.
+  made in the browser, like the resizing at upload. The uncropped photo is
+  kept, so a crop can be undone, and it counts towards the owner's storage.
+  Visitors only ever get the cropped one, because people may crop something
+  out for privacy. Its own ADR and pull request.
 - **A favicon and app icon** that reads as a scrapbook at 16 px, in light
   and dark browser tabs: a framed photo held by the app's photo corners,
   in its own colours. Also used for the icon when the site is added to a
