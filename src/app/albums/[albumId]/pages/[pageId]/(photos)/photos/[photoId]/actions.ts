@@ -128,5 +128,7 @@ export const deletePhotoAction = async (albumId: string, pageId: string, photoId
     await removeItemFiles(db, photoStorage, [deleted.storageKey]);
     refresh(albumId, pageId);
   }
-  redirect(pageHrefOf(albumId, pageId));
+  // Without the editor the page is much shorter, so staying put would leave
+  // the person at the QR code under the photos
+  redirect(`${pageHrefOf(albumId, pageId)}#photos-heading`);
 };
