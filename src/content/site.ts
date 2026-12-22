@@ -15,6 +15,6 @@ export const site = {
     body: "The link may be mistyped, or the page may have been removed.",
   },
   footer: {
-    note: "Private by default.",
+    note: "© 2026 Felicitas Viarenghi · Private by default",
   },
 } as const;
