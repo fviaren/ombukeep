@@ -221,3 +221,14 @@ test.describe("the demo account", () => {
     await otherVisitor.close();
   });
 });
+
+test("on phones, Sign in is beside the name", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const name = await header.getByRole("link", { name: "Ombukeep" }).boundingBox();
+  const signIn = await header.getByRole("link", { name: "Sign in" }).boundingBox();
+  if (!name || !signIn) throw new Error("The header has no links");
+  expect(signIn.x).toBeGreaterThan(name.x + name.width);
+  expect(signIn.y).toBeLessThan(name.y + name.height);
+});

@@ -11,7 +11,7 @@ export const SiteHeader = async () => {
   return (
     <header className={styles.header}>
       <Container>
-        <div className={styles.bar}>
+        <div className={styles.bar} data-signed-out={session ? undefined : true}>
           <Link className={styles.brand} href="/">
             {site.name}
           </Link>
