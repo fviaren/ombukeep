@@ -97,6 +97,22 @@ const encode = async (
   throw new Error("Too large after encoding");
 };
 
+// Draws the three stored sizes of a photo, or of a frame from a video. The
+// width and height are the large size's.
+export const drawPhotoSizes = async (
+  source: CanvasImageSource,
+  size: { width: number; height: number },
+): Promise<Record<PhotoSize, Blob>> => {
+  const medium = scaledSize(size, "medium");
+  const thumb = scaledSize(size, "thumb");
+  // Each size is drawn from the one above it, which looks smoother than
+  // shrinking the original in one step
+  const largeFile = await encode(source, size.width, size.height, "large");
+  const mediumFile = await encode(largeFile.canvas, medium.width, medium.height, "medium");
+  const thumbFile = await encode(mediumFile.canvas, thumb.width, thumb.height, "thumb");
+  return { large: largeFile.blob, medium: mediumFile.blob, thumb: thumbFile.blob };
+};
+
 export const processPhoto = async (file: File): Promise<ProcessResult> => {
   if (!isAccepted(file.type)) return { status: "unsupported" };
   if (file.size > maxOriginalBytes) return { status: "too-large" };
@@ -117,22 +133,13 @@ export const processPhoto = async (file: File): Promise<ProcessResult> => {
   try {
     if (bitmap.width * bitmap.height > maxOriginalPixels) return { status: "too-large" };
     const large = scaledSize(bitmap, "large");
-    const medium = scaledSize(large, "medium");
-    const thumb = scaledSize(large, "thumb");
-
-    // Each size is drawn from the one above it, which looks smoother than
-    // shrinking the original in one step
-    const largeFile = await encode(bitmap, large.width, large.height, "large");
-    const mediumFile = await encode(largeFile.canvas, medium.width, medium.height, "medium");
-    const thumbFile = await encode(mediumFile.canvas, thumb.width, thumb.height, "thumb");
-
     return {
       status: "processed",
       photo: {
         width: large.width,
         height: large.height,
         takenOn: file.type === "image/jpeg" ? readCaptureDate(start) : null,
-        files: { large: largeFile.blob, medium: mediumFile.blob, thumb: thumbFile.blob },
+        files: await drawPhotoSizes(bitmap, large),
       },
     };
   } catch {

@@ -23,7 +23,7 @@ File name: `NNNN-short-title.md`. Sections:
 | [0003](0003-database-and-database-library.md)              | Database and database library              | Accepted, partly superseded by 0008 and 0010       |
 | [0004](0004-owner-login.md)                                | Owner login                                | Accepted, partly superseded by 0010                |
 | [0005](0005-photo-processing-storage-and-delivery.md)      | Photo processing, storage and delivery     | Accepted, partly superseded by 0013, 0016 and 0017 |
-| [0006](0006-video-conversion-storage-and-playback.md)      | Video conversion, storage and playback     | Accepted                                           |
+| [0006](0006-video-conversion-storage-and-playback.md)      | Video conversion, storage and playback     | Accepted, partly superseded by 0023                |
 | [0007](0007-styling-and-design-tokens.md)                  | Styling and design tokens                  | Accepted                                           |
 | [0008](0008-pglite-for-development-and-tests.md)           | PGlite for local development and tests     | Accepted                                           |
 | [0009](0009-short-link-redirect-status.md)                 | Short-link redirect status                 | Accepted                                           |
@@ -40,4 +40,5 @@ File name: `NNNN-short-title.md`. Sections:
 | [0020](0020-demo-photos-and-daily-reset.md)                | Demo photos, uploads and a daily reset     | Accepted                                           |
 | [0021](0021-video-details.md)                              | Video details                              | Accepted                                           |
 | [0022](0022-video-frames.md)                               | Video frames                               | Accepted                                           |
+| [0023](0023-adding-videos.md)                              | Adding videos                              | Accepted                                           |
 | [0024](0024-codes-passwords-and-the-album-link.md)         | Codes, passwords and the album link        | Accepted                                           |

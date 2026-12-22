@@ -200,6 +200,19 @@ are now M8 and M9.
   2. The album's own code and link, a cover sticker, and the Sharing screen
      in a new order: the album link, the general password, then groups,
      each saying how many pages it opens.
+- **Warn about repeated files:** when a photo or video is already in the
+  album, say which page it's on and offer to add it anyway. A warning, never
+  a block, because the same photo on two pages can be on purpose. The
+  browser compares a fingerprint of the original file before converting it,
+  so nobody waits or uses storage for nothing. Copies that aren't identical,
+  such as ones sent through a chat app, aren't recognised. Its own pull
+  request once videos are finished, with a small database change.
+- **Crop and rotate photos** in the photo's editor: quarter turns, and a crop
+  that's free or keeps a shape, with a keyboard way to do both. The change is
+  made in the browser, like the resizing at upload. The uncropped photo is
+  kept, so a crop can be undone, and it counts towards the owner's storage.
+  Visitors only ever get the cropped one, because people may crop something
+  out for privacy. Its own ADR and pull request.
 - **A favicon and app icon** that reads as a scrapbook at 16 px, in light
   and dark browser tabs: a framed photo held by the app's photo corners,
   in its own colours. Also used for the icon when the site is added to a
@@ -248,6 +261,8 @@ are now M8 and M9.
   videos (drawn on the design canvas in M9, "Videos A"). Every theme defines
   light and dark colours and must pass the same contrast tests. In the code
   it is an `AlbumTheme`; users see the word "Theme".
+- **Photo filters and adjustments:** brightness, contrast, warmth and a few
+  filters, built on the same editor as crop and rotate.
 - **Ordering by date:** sort photos within a page, and pages within an album,
   by their dates.
 - **Timeline view:** show an album or a page along a timeline.

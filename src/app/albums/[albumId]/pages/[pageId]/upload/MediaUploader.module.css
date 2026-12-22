@@ -23,13 +23,32 @@
   }
 }
 
+/* Only where there's a mouse to drag with, or when something is dragged */
 .prompt {
+  display: none;
   font-weight: var(--font-weight-strong);
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+
+  [data-dragging] > & {
+    display: block;
+  }
 }
 
 .hint {
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
+}
+
+.hints {
+  display: grid;
+  gap: var(--space-3xs);
+  padding: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  list-style: none;
 }
 
 .batch {
@@ -123,6 +142,10 @@
   [data-status="failed"] & {
     color: var(--color-danger);
   }
+}
+
+.item button {
+  margin-block: var(--space-2xs);
 }
 
 .problem {

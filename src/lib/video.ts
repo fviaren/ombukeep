@@ -1,7 +1,10 @@
-// Video limits (ADR 0006, ADR 0021). Shared by the server checks and, later,
-// the upload screen, so both agree.
+// Video limits (ADR 0006, ADR 0021). Shared by the server checks and the
+// upload screen, so both agree.
 
 export const maxVideoDurationMs = 10 * 60 * 1000;
+
+// Checked on the original file, before it's converted in the browser
+export const maxOriginalVideoBytes = 500 * 1024 * 1024;
 
 // Videos are uploaded in parts of this size, so a dropped connection only
 // repeats one of them. R2 takes parts of 5 MB or more, all the same size
@@ -22,6 +25,10 @@ export const videoPartSizes = (bytes: number): number[] =>
   Array.from({ length: Math.ceil(bytes / videoPartBytes) }, (_, index) =>
     Math.min(videoPartBytes, bytes - index * videoPartBytes),
   );
+
+// Where a video's still picture is taken. The very first frame is often black
+// or blurred.
+export const posterSecond = (durationMs: number) => Math.min(1, durationMs / 2000);
 
 // Rounded to whole seconds, and never shown as nothing
 const wholeSeconds = (durationMs: number) => Math.max(1, Math.round(durationMs / 1000));

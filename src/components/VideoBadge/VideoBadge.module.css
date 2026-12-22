@@ -1,16 +1,14 @@
 /* Like the labels on photos (ADR 0015): a cream border and a shadow, so it
-   reads on any picture. Whoever shows it decides where it goes. */
+   reads on any picture. Whoever shows it decides where it goes, and can make
+   it smaller with --badge-size. */
 .badge {
   display: inline-flex;
-  gap: 0.25rem;
+  gap: 0.3em;
   align-items: center;
-
-  /* The font has more room below its capitals than above, so equal padding
-     would leave the text a little high. Symbols don't have that problem. */
-  padding: 0.175rem 0.45rem 0.025rem;
-  font-size: 0.75rem;
+  padding: 0.35em 0.55em;
+  font-size: var(--badge-size, 0.75rem);
   font-weight: var(--font-weight-strong);
-  line-height: 1.3;
+  line-height: 1;
   color: var(--color-label-number);
   white-space: nowrap;
   background-color: var(--color-label-number-surface);
@@ -19,6 +17,16 @@
   box-shadow: 0 1px 3px rgb(20 15 10 / 35%);
 
   & svg {
-    translate: 0 -0.075rem;
+    inline-size: 0.85em;
+    block-size: 0.85em;
+
+    /* Taller than the text, but the text alone sets the label's height */
+    margin-block: -0.1em;
   }
+}
+
+/* Only as tall as its digits, so the space above and below is equal whatever
+   room the font leaves around them */
+.text {
+  text-box: trim-both cap alphabetic;
 }

@@ -101,6 +101,12 @@ export const addPage = async (page: Page, { title, description, date, onlyFor }:
 
 // The WCAG rules every screen is checked against
 export const expectNoAccessibilityViolations = async (page: Page) => {
+  // Buttons fade between colours, and a colour halfway there can lack contrast
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
+    await Promise.allSettled(transitions.map((transition) => transition.finished));
+  });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

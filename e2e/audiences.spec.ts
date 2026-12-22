@@ -77,6 +77,7 @@ test("each audience sees its own pages, and one device can hold several", async 
   await expect(visitor.getByRole("heading", { level: 1, name: "Lanterns" })).toBeVisible();
   await expect(visitor.getByRole("link", { name: /Next page/ })).toHaveCount(0);
   await visitor.getByRole("link", { name: "Garden party" }).click();
+  await expect(visitor.getByRole("heading", { level: 1, name: "Garden party" })).toBeVisible();
   await expect(visitor.getByRole("link", { name: "The cousins" })).toHaveCount(0);
 
   await visitor.goto(cousins);

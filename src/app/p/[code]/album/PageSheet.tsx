@@ -128,10 +128,10 @@ export const PageSheet = ({ href, number, title, date, countLabel, items }: Page
           </span>
         )}
         {/* A page with only words: what a visitor most needs to know is
-            that its photos haven't come yet */}
+            that its photos and videos haven't come yet */}
         {!cover && (
           <span className={styles.noPhotos}>
-            No photos yet
+            No photos or videos yet
             <span className="visuallyHidden">,</span>
           </span>
         )}

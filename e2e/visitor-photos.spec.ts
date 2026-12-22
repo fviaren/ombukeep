@@ -11,7 +11,9 @@ test("the album's contents show each page as a sheet", async ({ page }) => {
   const links = sheets.getByRole("link");
   await expect(links).toHaveCount(2);
   await expect(links.nth(0)).toHaveAccessibleName(/^Page 1 ?, 3 photos ?, Box inspector$/);
-  await expect(links.nth(1)).toHaveAccessibleName(/^Page 2 ?, No photos yet ?, Before the photos$/);
+  await expect(links.nth(1)).toHaveAccessibleName(
+    /^Page 2 ?, No photos or videos yet ?, Before the photos$/,
+  );
   // The empty page isn't there at all
   await expect(page.getByRole("link", { name: /Naps/ })).toHaveCount(0);
   await expect(links.first().locator("img").first()).toBeVisible();
@@ -24,7 +26,7 @@ test("the album's contents show each page as a sheet", async ({ page }) => {
   await page.getByRole("link", { name: "Next page: Before the photos" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Before the photos" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Photos" })).toHaveCount(0);
-  await expect(page.getByText("No photos on this page yet")).toBeVisible();
+  await expect(page.getByText("No photos or videos on this page yet")).toBeVisible();
 });
 
 test("a row with fewer sheets is centred", async ({ page }) => {

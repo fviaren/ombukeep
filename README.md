@@ -5,12 +5,12 @@ a child growing up, a pet or a whole life story.
 
 **Live at [www.ombukeep.com](https://www.ombukeep.com).** To look around,
 sign in as `demo@example.com` with the password `try-the-ombukeep-demo`. The
-demo can't add photos, and it's put back as it was every night.
+demo can't add photos or videos, and it's put back as it was every night.
 
 > **Status:** in development, with nine of twelve milestones done. Albums of
-> pages with photos can be made together with co-owners and editors, printed
+> pages with photos and videos can be made together with co-owners and editors, printed
 > as QR stickers and shared with passwords, with some pages kept for some
-> audiences. Videos are next. See the [roadmap](docs/roadmap.md).
+> audiences. See the [roadmap](docs/roadmap.md).
 
 ## The idea
 
@@ -150,6 +150,23 @@ domain is the only cost ([ADR 0002](docs/adr/0002-free-tier-services-only.md)).
   that couldn't be deleted, and puts the demo back as it was
   ([ADR 0020](docs/adr/0020-demo-photos-and-daily-reset.md)).
 
+## Videos
+
+- Videos are converted in the browser, in a Web Worker, to H.264 MP4 at up
+  to 720p, with [Mediabunny](https://mediabunny.dev) and the browser's own
+  encoders. The result is a new file, so the location and everything else
+  the phone wrote stays on the device
+  ([ADR 0006](docs/adr/0006-video-conversion-storage-and-playback.md)).
+- They upload in parts. A dropped connection repeats one part, not the whole
+  video, and expired links are renewed.
+- The server reads the start of every stored video, box by box, and refuses
+  any that isn't a plain MP4 within the limits or that holds metadata.
+- A video can be up to 10 minutes long. A minute takes about 20 MB, so an
+  account's 1 GB holds roughly 45 minutes of video
+  ([ADR 0021](docs/adr/0021-video-details.md)).
+- Playwright's own browsers can't encode H.264, so one set of tests converts
+  real videos in an installed Chrome or Edge.
+
 ## Members and roles
 
 - An album can have several owners and editors
@@ -197,7 +214,7 @@ settings, no internet connection
   `try-the-ombukeep-demo` to see two albums of photos of Fluffy, the
   owner's cat ([ADR 0014](docs/adr/0014-demo-photos-of-the-owners-cat.md)).
   "Life with Fluffy" opens for visitors with `fluffy fits in every box`, and
-  its Family page with `fluffy wears a bow tie`. The demo can't add photos.
+  its Family page with `fluffy wears a bow tie`. The demo can't add photos or videos.
 - **Photos:** stored in `node_modules/.cache/scrapbook-photos`, served
   through signed links like the real storage.
 - **Settings:** `.env.example` lists every setting, with what it does. Copy it
@@ -208,6 +225,8 @@ To run the browser tests, install the test browsers once:
 ```sh
 npx playwright install chromium webkit
 ```
+
+Converting videos is tested in an installed Edge, or in Chrome on GitHub.
 
 Only one app server can use the local database at a time. Stop `npm run dev`
 before running `npm ci`.
@@ -286,3 +305,7 @@ The project started in a private repository, so commit messages such as
 © 2026 Felicitas Viarenghi. All rights reserved. The code is public so it can
 be read; it isn't licensed for reuse. The photos of Fluffy are the author's
 own and may not be reused.
+
+Videos are converted with [Mediabunny](https://github.com/Vanilagy/mediabunny)
+by Vanilagy and contributors, used unmodified under the Mozilla Public License
+2.0.

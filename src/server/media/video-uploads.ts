@@ -142,6 +142,20 @@ export type FinishVideoUploadResult = {
   status: "ready" | "incomplete" | "rejected" | "not-found";
 };
 
+// Removes a video that was cancelled or couldn't be sent, so it doesn't hold
+// storage until the daily cleanup. That cleanup removes the parts that had
+// arrived (ADR 0021).
+export const cancelVideoUpload = async (
+  db: Database,
+  storage: PhotoStorage,
+  membership: AlbumMembership,
+  itemId: string,
+): Promise<void> => {
+  const item = await findPendingVideo(db, membership, itemId);
+  const deleted = item && (await deleteItem(db, membership, item.id));
+  if (deleted) await removeItemFiles(db, storage, [deleted.storageKey]);
+};
+
 // Joins the parts and checks the result without decoding it (ADR 0006). A
 // video that fails is deleted with its files.
 export const finishVideoUpload = async (
