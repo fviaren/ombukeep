@@ -270,8 +270,11 @@ export const MediaUploader = ({ albumId, pageId, itemCount }: MediaUploaderProps
       kind: kindOf(file) ?? "photo",
       file,
     }));
+    // Nothing leaves the list while files are being added. Later, picking more
+    // only clears what's already on the page: the rest can still be retried.
+    const isIdle = inProgress.length === 0;
     setItems((current) => [
-      ...current.filter((item) => item.status !== "done" && item.status !== "cancelled"),
+      ...current.filter((item) => !(isIdle && item.status === "done")),
       ...queued.map(({ id, kind, file }) => ({
         id,
         kind,

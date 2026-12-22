@@ -41,7 +41,7 @@ const replaceConverter = (page: Page) =>
           }
           answer({ type: "progress", percent: 40 });
           // Never ends the first time, so there's something to cancel
-          if (message.name === "slow.mp4" && !tried.has(message.name)) {
+          if (message.name.startsWith("slow") && !tried.has(message.name)) {
             tried.add(message.name);
             return;
           }
@@ -146,8 +146,27 @@ test("a video can be cancelled and tried again", async ({ page }) => {
   const retry = slow.getByRole("button", { name: "Try again slow.mp4" });
   await expect(retry).toBeFocused();
   await page.keyboard.press("Enter");
-  // The worker it started over in has never seen the file
-  await expect(slow).toContainText(/Converting|Uploading|Checking|Added/);
+  await expect(slow).toContainText("Added", { timeout: 30_000 });
+});
+
+test("picking more keeps what isn't on the page yet in the list", async ({ page }) => {
+  await pick(page, [takesForever, video("slow-too.mp4")]);
+  await row(page, "slow.mp4").getByRole("button", { name: "Cancel slow.mp4" }).click();
+  await expect(row(page, "slow-too.mp4")).toContainText("Converting… 40%");
+
+  await pick(page, wentWell);
+  await expect(row(page, "slow.mp4")).toContainText("Cancelled");
+  await expect(row(page, "balloon.mp4")).toContainText("Waiting");
+  await row(page, "slow-too.mp4").getByRole("button", { name: "Cancel slow-too.mp4" }).click();
+  await expectAdded(page, "1 video");
+
+  // With nothing left to add, only what's on the page makes room
+  await pick(page, video("second.mp4"));
+  await expect(row(page, "second.mp4")).toContainText("Added", { timeout: 30_000 });
+  await expect(row(page, "balloon.mp4")).toHaveCount(0);
+  await expect(row(page, "slow.mp4").getByRole("button", { name: /^Try again/ })).toBeVisible();
+  await page.getByRole("button", { name: "Clear list" }).click();
+  await expect(list(page).getByRole("listitem")).toHaveCount(0);
 });
 
 test("cancelling an upload frees its storage", async ({ page }) => {
