@@ -6,8 +6,8 @@ import { itemCountLabel } from "@/lib/media";
 import { scaledSize } from "@/lib/photo";
 import { photoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
-import { readPreviewParam, resolveVisit, visitHref } from "../resolve-visit";
-import { ForgetDeviceForm, LockedNotice, PreviewNotice, UnavailableNotice } from "../VisitNotices";
+import { readPreviewParam, resolveAlbumVisit, visitHref } from "../resolve-visit";
+import { BlockedNotice, ForgetDeviceForm, PreviewNotice } from "../VisitNotices";
 import styles from "../visit.module.css";
 import { PageSheet } from "./PageSheet";
 import sheetStyles from "./PageSheet.module.css";
@@ -24,27 +24,21 @@ type ShortLinkAlbumProps = Readonly<{
 
 // The contents of the album a short link belongs to, for visitors
 const ShortLinkAlbum = async ({ params, searchParams }: ShortLinkAlbumProps) => {
-  const visit = await resolveVisit((await params).code, await readPreviewParam(searchParams));
+  const visit = await resolveAlbumVisit((await params).code, await readPreviewParam(searchParams));
 
   switch (visit.kind) {
     case "notFound":
       notFound();
     case "member":
       redirect(`/albums/${visit.albumId}`);
-    case "unavailable":
-      return (
-        <Container>
-          <UnavailableNotice />
-        </Container>
-      );
-    case "locked":
-      return (
-        <Container>
-          <LockedNotice code={visit.code} />
-        </Container>
-      );
     case "visitor":
       break;
+    default:
+      return (
+        <Container>
+          <BlockedNotice visit={visit} />
+        </Container>
+      );
   }
 
   const { code, preview, visitorAlbum } = visit;

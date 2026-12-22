@@ -53,7 +53,7 @@ const EditPagePage = async ({ params }: EditPagePageProps) => {
         />
         <section className={styles.deleteSection} aria-labelledby="delete-heading">
           <h2 id="delete-heading">Delete this page</h2>
-          <p>Its photos go with it, and its QR code stops working.</p>
+          <p>Its photos go with it. Its QR code will say it was deleted, and lead to the album.</p>
           <ButtonLink variant="dangerOutline" href={`/albums/${album.id}/pages/${page.id}/delete`}>
             Delete page
           </ButtonLink>

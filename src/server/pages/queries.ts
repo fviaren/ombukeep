@@ -4,7 +4,7 @@ import type { PartialDate } from "@/lib/partial-date";
 import { fromDateColumns, toDateColumns } from "@/lib/partial-date";
 import { isUuid, touchAlbum } from "@/server/albums/queries";
 import type { Database } from "@/server/db/client";
-import { albumAudiences, pageAudiences, pages, mediaItems } from "@/server/db/schema";
+import { albumAudiences, pageAudiences, pages, mediaItems, shortLinks } from "@/server/db/schema";
 import type { AlbumMembership } from "@/server/members/membership";
 
 export type PageInput = {
@@ -162,6 +162,18 @@ export const deletePage = async (db: Database, membership: AlbumMembership, page
       ),
     )
     .returning();
+  // Its printed code leads to the album from now on (ADR 0024). New codes
+  // already know their album; this covers one created while the version that
+  // records it was being released.
+  await db
+    .update(shortLinks)
+    .set({ albumId: membership.albumId })
+    .where(
+      inArray(
+        shortLinks.pageId,
+        db.select({ id: pages.id }).from(pages).where(inAlbum(membership, pageId)),
+      ),
+    );
   const deleted = await db.delete(pages).where(inAlbum(membership, pageId)).returning();
   const [first] = deleted;
   if (!first) return null;

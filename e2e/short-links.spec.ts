@@ -1,13 +1,18 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { demo } from "../src/content/demo";
 import {
   addPage,
+  alertOn,
   createAlbum,
+  deleteOpenPage,
   expectNoAccessibilityViolations,
   openPageAndReadShortLink,
+  openVisitorPhone,
   signIn,
   signUpAndVerify,
   assignOwnIpAddress,
+  unlock,
 } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -85,20 +90,95 @@ test("everyone else learns only that the album is private", async ({ page }) => 
   await expect(page).toHaveURL(pageUrl);
 });
 
-test("a deleted page's link says it's gone, and unknown links don't exist", async ({ page }) => {
+test("a deleted page's code still leads to its album", async ({ page, browser }) => {
+  // Many steps, some checking a slow password hash
+  test.slow();
   await signUpAndVerify(page, "Lior");
+  await createAlbum(page, "School years");
+  const albumUrl = page.url();
+  await addPage(page, { title: "First day", description: "A day to remember." });
+  await addPage(page, { title: "School play", description: "A day to remember." });
+  await page.goto(`${albumUrl}/sharing`);
+  const general = page.getByRole("region", { name: "General password" });
+  await general.getByLabel("Password").fill("chalk and crayons");
+  await general.getByRole("button", { name: "Set password" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Password saved." })).toBeVisible();
+  await page.goto(albumUrl);
+  const { shortLink } = await openPageAndReadShortLink(page, "First day");
+  const known = await openVisitorPhone(browser);
+  await known.goto(shortLink);
+  await unlock(known, "chalk and crayons");
+  await expect(known.getByRole("heading", { level: 1, name: "First day" })).toBeVisible();
+  await deleteOpenPage(page);
+
+  // Its owner lands in the album, and is told why
+  await page.goto(shortLink);
+  await expect(page.getByRole("heading", { level: 1, name: "School years" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "That page was deleted." }),
+  ).toBeVisible();
+
+  const expectDeleted = async (visitor: Page) => {
+    await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("This page was deleted");
+    await expect(visitor.getByText(/First day|School/)).toHaveCount(0);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await visitor.emulateMedia({ colorScheme });
+      await expectNoAccessibilityViolations(visitor);
+    }
+  };
+
+  // A device that opened the album before goes on to it
+  await known.goto(shortLink);
+  await expectDeleted(known);
+  await known.getByRole("link", { name: "See the album" }).click();
+  await expect(known.getByRole("heading", { level: 1, name: "School years" })).toBeVisible();
+  await known.getByRole("button", { name: "Forget this album on this device" }).click();
+
+  // Without access it asks for the password, and says nothing about the album
+  await expectDeleted(known);
+  await unlock(known, "wrong words");
+  await expect(alertOn(known)).toHaveText("That password isn't right. Check it and try again.");
+  await unlock(known, "chalk and crayons");
+  await expect(known.getByRole("heading", { level: 1, name: "School years" })).toBeVisible();
+  await expect(known.getByRole("link", { name: "School play" })).toBeVisible();
+
+  // Once the album is gone too, there's nowhere left to go
+  await page.goto(`${albumUrl}/delete`);
+  await page.getByRole("button", { name: "Delete album" }).click();
+  await expect(page.getByRole("heading", { name: "Your albums" })).toBeVisible();
+  for (const link of [shortLink, `${shortLink}/album`]) {
+    await known.goto(link);
+    await expect(known.getByRole("heading", { level: 1 })).toHaveText(
+      "This album is no longer available",
+    );
+    await expect(known.getByText(/First day|School/)).toHaveCount(0);
+  }
+  await expectNoAccessibilityViolations(known);
+  await known.context().close();
+});
+
+test("guessing is limited on a deleted page's code too", async ({ page, browser }) => {
+  test.slow();
+  await signUpAndVerify(page, "Noa");
   await createAlbum(page, "School years");
   await addPage(page, { title: "First day" });
   const { shortLink } = await openPageAndReadShortLink(page, "First day");
+  await deleteOpenPage(page);
 
-  await page.getByRole("link", { name: "Edit page" }).click();
-  await page.getByRole("link", { name: "Delete page" }).click();
-  await page.getByRole("button", { name: "Delete page" }).click();
-  await page.goto(shortLink);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "This page is no longer available",
+  const guesser = await openVisitorPhone(browser);
+  await guesser.goto(shortLink);
+  for (let guess = 1; guess <= 10; guess++) {
+    await unlock(guesser, `guess number ${guess}`);
+    await expect(alertOn(guesser)).toHaveText("That password isn't right. Check it and try again.");
+  }
+  await unlock(guesser, "one more guess");
+  await expect(alertOn(guesser)).toHaveText(
+    "Too many wrong passwords were tried. Wait a while and try again.",
   );
+  await guesser.context().close();
+});
 
+test("codes that were never handed out don't exist", async ({ page }) => {
   for (const path of ["/p/bcdfbcdf", "/p/not-a-code"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);

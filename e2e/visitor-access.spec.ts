@@ -28,7 +28,7 @@ const setPassword = async (page: Page, password: string) => {
     .first()
     .click();
   await expect(page.getByRole("heading", { level: 1, name: "Sharing" })).toBeVisible();
-  const everyone = page.getByRole("region", { name: "Password for everyone" });
+  const everyone = page.getByRole("region", { name: "General password" });
   await everyone.getByLabel(/^(New password|Password)$/).fill(password);
   await everyone.getByRole("button", { name: /^(Set|Change) password$/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Password saved." })).toBeVisible();
@@ -157,10 +157,10 @@ test("the owner signs everyone out, and changes or removes the password", async 
   await expect(visitor.getByRole("heading", { level: 1, name: "Canoes" })).toBeVisible();
 
   // Without a password, nobody but the owner gets in
-  await page.getByText("Remove the password for everyone").click();
+  await page.getByText("Remove the general password").click();
   await page.getByRole("button", { name: "Remove password" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Password for everyone removed." }),
+    page.getByRole("status").filter({ hasText: "General password removed." }),
   ).toBeVisible();
   await visitor.reload();
   await expectLocked(visitor);

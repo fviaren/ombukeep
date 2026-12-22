@@ -31,7 +31,7 @@ const NameField = ({
 }: Readonly<{ error: string | undefined; defaultValue: string | undefined }>) => (
   <TextField
     label="Name"
-    hint="For example, “Family”. Only members see it, never visitors."
+    hint="For example, “Friends”, “Family” or “Colleagues”. Only members see it, never visitors."
     name="name"
     autoComplete="off"
     required
@@ -100,7 +100,7 @@ export const NewAudienceForm = ({ action }: Readonly<{ action: Action }>) => {
       <NewPasswordField label="Password" error={errors.password} />
       <div className={styles.actions}>
         <Button type="submit" isBusy={isPending}>
-          Add audience
+          Add group
         </Button>
       </div>
     </form>

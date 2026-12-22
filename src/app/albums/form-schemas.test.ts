@@ -73,10 +73,10 @@ describe("parsePageForm", () => {
     expect(result.success && result.data.seenBy).toEqual({ visibility: "everyone" });
   });
 
-  it("asks for an audience when the page is only for some", () => {
+  it("asks for a group when the page is only for some", () => {
     expect(parsePageForm({ title: "Sunday lunch", seenBy: "audiences" })).toMatchObject({
       success: false,
-      fieldErrors: { seenBy: expect.stringMatching(/at least one audience/) },
+      fieldErrors: { seenBy: expect.stringMatching(/at least one group/) },
     });
     expect(parsePageForm({ title: "Sunday lunch", seenBy: "nobody" }).success).toBe(false);
   });

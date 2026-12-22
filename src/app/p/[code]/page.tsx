@@ -12,13 +12,7 @@ import { photoFileKey, videoFileKey } from "@/server/storage/photo-files";
 import { photoStorage } from "@/server/storage/storage";
 import { MediaGallery } from "./MediaGallery";
 import { readPreviewParam, resolveVisit, visitHref } from "./resolve-visit";
-import {
-  ForgetDeviceForm,
-  LockedNotice,
-  PreviewNotice,
-  previewLabel,
-  UnavailableNotice,
-} from "./VisitNotices";
+import { BlockedNotice, findPreviewed, ForgetDeviceForm, PreviewNotice } from "./VisitNotices";
 import styles from "./visit.module.css";
 
 // The same title for every code, so a browser tab or history entry doesn't
@@ -55,28 +49,26 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
       notFound();
     case "member":
       // A temporary redirect, so the code keeps following the page (ADR 0009)
-      redirect(`/albums/${visit.albumId}/pages/${visit.pageId}`);
-    case "unavailable":
-      return (
-        <Container>
-          <UnavailableNotice />
-        </Container>
-      );
-    case "locked":
-      return (
-        <Container>
-          <LockedNotice code={visit.code} />
-        </Container>
+      redirect(
+        visit.pageId
+          ? `/albums/${visit.albumId}/pages/${visit.pageId}`
+          : `/albums/${visit.albumId}?notice=page-deleted`,
       );
     case "visitor":
       break;
+    default:
+      return (
+        <Container>
+          <BlockedNotice visit={visit} />
+        </Container>
+      );
   }
 
   const { code, preview, visitorAlbum } = visit;
   const { album, pages } = visitorAlbum;
   const index = pages.findIndex((page) => page.id === visit.pageId);
   const page = pages[index];
-  const label = preview ? previewLabel(preview) : null;
+  const previewed = preview ? findPreviewed(preview) : undefined;
 
   if (!page && visitorAlbum.emptyPageIds.has(visit.pageId)) {
     return (
@@ -107,7 +99,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
 
   // Only a preview reaches here with a page its audience can't see (ADR 0011)
   if (!page) {
-    if (!preview || label === null) notFound();
+    if (!preview || !previewed) notFound();
     return (
       <Container>
         <div className={styles.visit}>
@@ -118,7 +110,7 @@ const ShortLinkPage = async ({ params, searchParams }: ShortLinkPageProps) => {
           />
           <section className={styles.hiddenPage} aria-labelledby="hidden-heading">
             <h1 id="hidden-heading">Hidden page</h1>
-            <p>{shortLinkCopy.preview.hiddenPage(label)}</p>
+            <p>{shortLinkCopy.preview.hiddenPage(previewed.name)}</p>
             <p>
               <Link href={visitHref(code, preview, "album")}>See the pages they can see</Link>
             </p>

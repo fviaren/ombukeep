@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { seenByEveryone } from "@/lib/audience";
 import type { ShortCode } from "@/lib/short-code";
@@ -118,14 +120,62 @@ describe("short links", () => {
     expect(await db.select().from(shortLinks)).toEqual([
       expect.objectContaining({ code, pageId: null }),
     ]);
+    // It leads to the album from now on (ADR 0024)
+    const deleted = { status: "page-deleted", albumId };
+    expect(await resolveShortLink(db, code, alice)).toEqual({ ...deleted, isMember: true });
+    expect(await resolveShortLink(db, code, bob)).toEqual({ ...deleted, isMember: false });
+    expect(await resolveShortLink(db, code, null)).toEqual({ ...deleted, isMember: false });
+  });
+
+  it("remembers the album of a code made before links did", async () => {
+    const page = await addPage("Coming home");
+    const code = await codeFor(page.id);
+    await db.update(shortLinks).set({ albumId: null });
+    expect(await resolveShortLink(db, code, null)).toMatchObject({ status: "found", albumId });
+
+    // Another album's member can't delete the page, or claim its code
+    expect(await deletePage(db, bobsAlbum, page.id)).toBeNull();
+    expect(await db.select().from(shortLinks)).toEqual([
+      expect.objectContaining({ albumId: null }),
+    ]);
+    await deletePage(db, album, page.id);
+    expect(await resolveShortLink(db, code, null)).toMatchObject({
+      status: "page-deleted",
+      albumId,
+    });
+  });
+
+  it("can't trace a page deleted before links remembered their album", async () => {
+    const page = await addPage("Coming home");
+    const code = await codeFor(page.id);
+    await deletePage(db, album, page.id);
+    await db.update(shortLinks).set({ albumId: null });
     expect(await resolveShortLink(db, code, alice)).toEqual({ status: "unavailable" });
-    expect(await resolveShortLink(db, code, null)).toEqual({ status: "unavailable" });
+  });
+
+  it("fills in the album of existing codes when the database is updated", async () => {
+    const page = await addPage("Coming home");
+    const kept = await codeFor(page.id);
+    const gone = await addPage("Long gone");
+    const goneCode = await codeFor(gone.id);
+    await deletePage(db, album, gone.id);
+    await db.update(shortLinks).set({ albumId: null });
+
+    const migration = readFileSync("drizzle/0012_short_link_albums.sql", "utf8");
+    const [, fillIn = ""] = migration.split("--> statement-breakpoint");
+    await db.execute(sql.raw(fillIn));
+    expect(await db.select().from(shortLinks)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: kept, albumId }),
+        expect.objectContaining({ code: goneCode, albumId: null }),
+      ]),
+    );
   });
 
   it("keeps the codes of a deleted album's pages", async () => {
     const code = await codeFor((await addPage("Coming home")).id);
     await deleteAlbum(db, album);
-    expect(await resolveShortLink(db, code, alice)).toEqual({ status: "unavailable" });
+    expect(await resolveShortLink(db, code, alice)).toEqual({ status: "album-deleted" });
   });
 
   it("doesn't recognise codes that were never handed out", async () => {

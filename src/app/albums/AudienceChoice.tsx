@@ -35,7 +35,12 @@ export const AudienceChoice = ({
           checked={seenBy === "everyone"}
           onChange={() => setSeenBy("everyone")}
         />
-        <span>Everyone the album is shared with</span>
+        <span>
+          Everyone with a password
+          <span className={styles.choiceHint}>
+            The general password and every group&apos;s password open it.
+          </span>
+        </span>
       </label>
       <label className={styles.choice}>
         <input
@@ -45,12 +50,15 @@ export const AudienceChoice = ({
           checked={seenBy === "audiences"}
           onChange={() => setSeenBy("audiences")}
         />
-        <span>Only these audiences:</span>
+        <span>
+          Only certain groups
+          <span className={styles.choiceHint}>The general password doesn&apos;t open it.</span>
+        </span>
       </label>
       {audiences.length === 0 ? (
         <p className={styles.nested}>
-          No audiences yet. Owners create them on the album&apos;s Sharing screen. Until one is
-          chosen, the page is hidden from every visitor.
+          No groups yet. Owners create them on the album&apos;s Sharing screen. Until one is chosen,
+          the page is hidden from every visitor.
         </p>
       ) : (
         <div className={styles.nested}>

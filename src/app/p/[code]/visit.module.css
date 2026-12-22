@@ -1,7 +1,11 @@
+/* Centred, like every visitor screen (ADR 0019), with fields and buttons as
+   wide as the column */
 .notice {
   display: grid;
   gap: var(--space-m);
-  max-inline-size: var(--measure);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  text-align: center;
 
   & h1 {
     font-size: var(--font-size-heading-2);
@@ -11,7 +15,19 @@
 .unlock {
   display: grid;
   gap: var(--space-m);
-  max-inline-size: 24rem;
+  text-align: start;
+}
+
+.wideButton {
+  display: grid;
+}
+
+/* A second choice, apart from the first */
+.anotherPassword {
+  display: grid;
+  gap: var(--space-m);
+  padding-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .note {
@@ -22,6 +38,7 @@
 .otherAccount {
   display: grid;
   gap: var(--space-xs);
+  justify-items: center;
 }
 
 .visit {
@@ -83,6 +100,8 @@
   display: grid;
   gap: var(--space-s);
   max-inline-size: var(--measure);
+  margin-inline: auto;
+  text-align: center;
 }
 
 .description {

@@ -346,7 +346,7 @@ export const pendingFileDeletes = pgTable("pending_file_deletes", {
 
 // The permanent short link behind each page's QR code (ADR 0001). A code is
 // never deleted or reused: when its page is deleted, page_id becomes null and
-// the link says the page is no longer available.
+// the link leads to the album (ADR 0024).
 export const shortLinks = pgTable(
   "short_links",
   {
@@ -354,6 +354,10 @@ export const shortLinks = pgTable(
     pageId: uuid("page_id")
       .unique()
       .references(() => pages.id, { onDelete: "set null" }),
+    // Where the code leads once its page is deleted (ADR 0024). Not a foreign
+    // key: it outlives the album too, so a code can tell a deleted album from
+    // a deleted page. Null when the page was deleted before this was recorded.
+    albumId: uuid("album_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
